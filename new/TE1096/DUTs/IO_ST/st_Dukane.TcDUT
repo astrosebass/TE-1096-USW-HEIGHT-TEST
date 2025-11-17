@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_Dukane" Id="{0a53584a-fe55-43ef-ac0a-5ff81a9e85f3}">
+    <Declaration><![CDATA[TYPE st_Dukane :
+STRUCT
+// Input From Dukane
+bAlarm                : BOOL;
+bAny_Fault            : BOOL;
+bBad_Part             : BOOL;
+bGood_Part            : BOOL;
+bHome                 : BOOL;
+bInCycle              : BOOL;
+bOverload             : BOOL;
+bReady                : BOOL;
+bTeaching             : BOOL;
+bTopOfStroke          : BOOL;
+bUltrasound           : BOOL;
+bDukaneEstop          : BOOL;
+	
+// Output to Dukane
+bRelayActiveWeldCycle : BOOL;
+bFrontPanelLockOut    : BOOL;
+bAutoCycleStop        : BOOL;
+bSystemLatchReset     : BOOL;
+bUltraSoundActC_Start : BOOL;
+bRemoteBit_0          : BOOL;
+bRemoteBit_1          : BOOL;
+bRemoteBit_2          : BOOL;
+bRemoteBit_3          : BOOL;
+bRemoteBit_4          : BOOL;
+
+// Retry Number
+nRetryHome            : UINT;
+bPartPresentDetct     : BOOL;
+bPartToWeld           : BOOL;
+bPartWeld             : BOOL;
+bNestWeldPos          : BOOL;
+bNestRequest          : BOOL;
+bNestRequestUnlock    : BOOL;
+bDukaneProcesDone     : BOOL;
+bNestProcessDone      : BOOL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_EL9410" Id="{e0b5f442-fdd9-4fc1-8309-18e48eb1326d}">
+    <Declaration><![CDATA[TYPE st_EL9410 :
+STRUCT
+		//--------------------------------------------------------------------------------------------------------
+	sTerminalName                                           :   STRING(200):= 'EL9410 | Power supply terminal for E-bus, with diagnostics';
+    //============================================================================================================================	
+	// TERMINAL - EL1809 16-Channel Digital Input Terminal 
+    (*Terminal 08*)
+	i24VDCUsUndervoltage                			AT %I*			: 	BOOL;	// EL9410 channel 1
+	i24VDCUpUndervoltage                            AT %I*			: 	BOOL;	// EL9410 channel 2	
+
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

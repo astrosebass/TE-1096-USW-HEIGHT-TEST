@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_DL_PN1" Id="{a7faa52f-a2e1-4459-83d4-3f945276cf65}">
+    <Declaration><![CDATA[TYPE st_DL_PN1 :
+STRUCT
+// Terminal 	
+dldCurrValProp   AT %I*  :BOOL;
+dldWarningStat   AT %I*  :BOOL;
+dldErrorStt      AT %I*  :BOOL;
+dldExtInpResp    AT %I*  :ARRAY[1..5] OF BOOL;
+dldExtInpRespOut AT %Q*  :ARRAY[1..5] OF BOOL;
+//GT2 Keyence Sensor 1
+gt21Output       AT %I*  :ARRAY[1..5] OF BOOL;
+gt21CurrValInv   AT %I*  :BOOL;
+gt21CurrValUndR  AT %I*  :BOOL;
+gt21CurrValOvrR  AT %I*  :BOOL;
+gt21WarningStat  AT %I*  :BOOL;
+gt21ErrorStat    AT %I*  :BOOL;
+gt21ExtInpRes    AT %I*  :ARRAY[1..5] OF BOOL;
+gt21CurrentValue AT %I*  :DINT;
+gt21ExtInpResOut AT %Q*  :ARRAY[1..5] OF BOOL;
+//GT2 Keyence Sensor 2	
+gt22Output       AT %I*  :ARRAY[1..5] OF BOOL;
+gt22CurrValInv   AT %I*  :BOOL;
+gt22CurrValUndR  AT %I*  :BOOL;
+gt22CurrValOvrR  AT %I*  :BOOL;
+gt22WarningStat  AT %I*  :BOOL;
+gt22ErrorStat    AT %I*  :BOOL;
+gt22ExtInpRes    AT %I*  :ARRAY[1..5] OF BOOL;
+gt22CurrentValue AT %I*  :DINT;
+gt22ExtInpResOut AT %Q*  :ARRAY[1..5] OF BOOL;
+//GT2 Keyence Sensor 3
+gt23Output       AT %I*  :ARRAY[1..5] OF BOOL;
+gt23CurrValInv   AT %I*  :BOOL;
+gt23CurrValUndR  AT %I*  :BOOL;
+gt23CurrValOvrR  AT %I*  :BOOL;
+gt23WarningStat  AT %I*  :BOOL;
+gt23ErrorStat    AT %I*  :BOOL;
+gt23ExtInpRes    AT %I*  :ARRAY[1..5] OF BOOL;
+gt23CurrentValue AT %I*  :DINT;
+gt23ExtInpResOut AT %Q*  :ARRAY[1..5] OF BOOL;
+//GT2 Keyence Sensor 4
+gt24Output       AT %I*  :ARRAY[1..5] OF BOOL;
+gt24CurrValInv   AT %I*  :BOOL;
+gt24CurrValUndR  AT %I*  :BOOL;
+gt24CurrValOvrR  AT %I*  :BOOL;
+gt24WarningStat  AT %I*  :BOOL;
+gt24ErrorStat    AT %I*  :BOOL;
+gt24ExtInpRes    AT %I*  :ARRAY[1..5] OF BOOL;
+gt24CurrentValue AT %I*  :DINT;
+gt24ExtInpResOut AT %Q*  :ARRAY[1..5] OF BOOL;
+
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

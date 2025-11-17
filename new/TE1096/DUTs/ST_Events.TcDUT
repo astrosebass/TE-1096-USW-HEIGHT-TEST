@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="ST_Events" Id="{9d21d623-ba43-4f8f-bfe4-b4ec4027ee9a}">
+    <Declaration><![CDATA[TYPE ST_Events :
+STRUCT
+	bImmediateFault				:BOOL;
+	bCycleStopFault				:BOOL;
+	bCycleStopRequest			:BOOL;
+
+	bEventTextsSet				:BOOL; //True after event texts are set 
+	aEventFlags					:ARRAY[0..127] OF BOOL;
+	aEventTimers				:ARRAY[0..127] OF TON;
+	aEventTexts					:ARRAY[0..127] OF T_MaxString;
+	aEventColor                 :ARRAY[0..127] OF DWORD;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

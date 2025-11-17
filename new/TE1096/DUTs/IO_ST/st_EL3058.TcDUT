@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_EL3058" Id="{e1a21ce2-0e4b-4ecf-9274-f753be9fb08a}">
+    <Declaration><![CDATA[TYPE st_EL3058 :
+STRUCT
+	iMainAirPressure      					AT %I*	 		: 	INT;	// EL3058 channel 01	
+	iEL3058_Ch02							AT %I*	 		:   INT;	// EL3058 channel 02 
+    iEL3058_Ch03        			        AT %I*	 		: 	INT;	// EL3058 channel 03 
+	iEL3058_Ch04                            AT %I*	 		: 	INT;	// EL3058 channel 04 	
+	iEL3058_Ch05         					AT %I*	 		: 	INT;	// EL3058 channel 05	
+	iEL3058_Ch06							AT %I*	 		: 	INT;	// EL3058 channel 06 
+    iEL3058_Ch07        			        AT %I*	 		: 	INT;	// EL3058 channel 07 
+	iEL3058_Ch08                            AT %I*	 		: 	INT;	// EL3058 channel 08 
+
+	iUnderrange                             AT %I*          :   ARRAY[1..8] OF BOOL;
+	iOverrange                              AT %I*          :   ARRAY[1..8] OF BOOL;
+	iError                                  AT %I*          :   ARRAY[1..8] OF BOOL;
+//	iLimit_1                                AT %I*          :   ARRAY[1..8] OF BOOL;
+//	iLimit_2                                AT %I*          :   ARRAY[1..8] OF BOOL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

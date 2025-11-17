@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_EL1889_A" Id="{e3fcbb2a-ed77-4709-bba7-ca824473eb3c}">
+    <Declaration><![CDATA[TYPE st_EL1889_A :
+STRUCT
+		//--------------------------------------------------------------------------------------------------------
+	sTerminalName                                           :   STRING(200):= 'EL1809 | 16-Channel Digital Input';
+    //============================================================================================================================	
+	// TERMINAL - EL1809 16-Channel Digital Input Terminal 	EtherCAT Terminal,24 V DC, 3 ms, ground
+	iDukane_Home_ProgStatOut_1          	AT %I*			: 	BOOL;	// EL1809 channel 1
+	iDukane_Teaching_ProgStatOut_2          AT %I*			: 	BOOL;	// EL1809 channel 2
+	iDukane_Alarm_ProgStatOut_3				AT %I*	 		: 	BOOL;	// EL1809 channel 3
+	iDukane_InCycle_ProgStatOut_4          	AT %I*	 		: 	BOOL;	// EL1809 channel 4
+	iDukane_UltrasoundStatus                AT %I*	 		: 	BOOL;	// EL1809 channel 5 		     			
+	iDukane_AnyFaultStatus    				AT %I*			: 	BOOL;	// EL1809 channel 6
+	iDukane_OverloadStatus                  AT %I*          :   BOOL;   // EL1809 channel 7 
+    iDukane_BadPartStatus                   AT %I*          :   BOOL;   // EL1809 channel 8
+    iDukane_GoodPartStatus                  AT %I*          :   BOOL;   // EL1809 channel 9
+	iDukane_ReadyStatus                     AT %I*          :   BOOL;   // EL1809 channel 10
+	iDukane_TopofStrokeStatus               AT %I*          :   BOOL;   // EL1809 channel 11
+	iEL1809_Ch12                            AT %I*          :   BOOL;   // EL1809 channel 12	   
+	iEL1809_Ch13         		    		AT %I*	 		: 	BOOL;	// EL1809 channel 13   
+	iEL1809_Ch14         					AT %I*	 		: 	BOOL;	// EL1809 channel 14 
+	iEL1809_Ch15  							AT %I*			: 	BOOL;	// EL1809 channel 15  
+	iEL1809_Ch16  							AT %I*	 		: 	BOOL;	// EL1809 channel 16  	
+
+
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

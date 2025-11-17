@@ -1,0 +1,61 @@
+{
+  "parameters": [
+    {
+      "name": "data-tchmi-nestvalue",
+      "displayName": "NestValue",
+      "allowSymbolExpressionsInObject": false,
+      "visible": true,
+      "type": "tchmi:general#/definitions/INT",
+      "category": "",
+      "description": "",
+      "defaultValue": 0,
+      "requiredOnCompile": false,
+      "readOnly": false,
+      "bindable": true,
+      "heritable": true,
+      "propertyName": "NestValue",
+      "propertySetterName": "setNestValue",
+      "propertyGetterName": "getNestValue",
+      "refTo": ""
+    },
+    {
+      "name": "data-tchmi-nestid",
+      "displayName": "NestID",
+      "allowSymbolExpressionsInObject": false,
+      "visible": true,
+      "type": "tchmi:general#/definitions/INT",
+      "category": "",
+      "description": "",
+      "defaultValue": 0,
+      "requiredOnCompile": false,
+      "readOnly": false,
+      "bindable": true,
+      "heritable": true,
+      "propertyName": "NestID",
+      "propertySetterName": "setNestID",
+      "propertyGetterName": "getNestID",
+      "refTo": ""
+    },
+    {
+      "name": "data-tchmi-orientation_deg",
+      "displayName": "Orientation_deg",
+      "allowSymbolExpressionsInObject": false,
+      "visible": true,
+      "type": "tchmi:general#/definitions/INT",
+      "category": "",
+      "description": "",
+      "defaultValue": 0,
+      "requiredOnCompile": false,
+      "readOnly": false,
+      "bindable": true,
+      "heritable": true,
+      "propertyName": "Orientation_deg",
+      "propertySetterName": "setOrientation_deg",
+      "propertyGetterName": "getOrientation_deg",
+      "refTo": ""
+    }
+  ],
+  "virtualRights": [],
+  "$schema": "./../../Packages/Beckhoff.TwinCAT.HMI.Framework.12.760.59/runtimes/native1.12-tchmi/Schema/UserControlConfig.Schema.json",
+  "description": ""
+}

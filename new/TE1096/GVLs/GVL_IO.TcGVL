@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <GVL Name="GVL_IO" Id="{6b9c434a-0802-4286-9f5a-94c8f7d0933d}">
+    <Declaration><![CDATA[VAR_GLOBAL
+    //--------------------------------------------------------------------------------------------------------
+
+    dwTerminalInfo                                          : ARRAY[0..20] OF  st_Terminal_Info; // all terminal's status information 
+	dwBoxInfo                                               : ARRAY[15..16] OF st_Box_Info;
+	//--------------------------------------------------------------------------------------------------------
+	
+	(* Terminal *)
+//	dw_T01_EK1100                                                | EtherCAT Coupler 
+//	dw_T02_EL6070-0033                                           | EtherCAT Terminal, license key for TwinCAT 3.1
+//	dw_T03_EL6910                                                | EtherCAT Terminal communication interface, TwinSAFE Logic - Data for dwSafety	
+	dw_T04_EL1918                                                : st_EL1918_A;     // | 4-channel digital output, 24 V DC, 0.5 A, TwinSAFE Logic
+	dw_T05_EL1918                                                : st_EL1918_B;     // | 4-channel digital output, 24 V DC, 0.5 A, TwinSAFE Logic
+	dw_T06_EL2904                                                : st_EL2904_A;     // | 4-channel digital output, 24 V DC, 0.5 A, TwinSAFE	
+	dw_T07_EL1809                                                : st_EL1809_A;     // | 16 Channel Digital Input ( 24VDC ) 
+(**)dw_T0A_EL9188                                                : st_EL9188_EL9189;// | Potential distribution terminal, 16 x 24 V DC
+(**)dw_T0B_EL9189                                                : st_EL9188_EL9189;// | Potential distribution terminal, 16 x 0 V DC
+    dw_T08_EL1889                                                : st_EL1889_A;       // | 16 Channel Digital Input EtherCAT Terminal, 24 V DC, 3 ms, ground
+(**)dw_T0D_EL9189                                                : st_EL9188_EL9189;// | Potential distribution terminal, 16 x 0 V DC
+    dw_T09_EL2809                                                : st_EL2809_A;     // | 16 Channel Digital Output ( 24VDC )
+    dw_T10_EL2809                                                : st_EL2809_B;     // | 16 Channel Digital Output ( 24VDC )	
+    dw_T12_EL3058                                                : st_EL3058;       // |Power supply terminal for E-bus, with diagnostics
+//  dw_T13_EL6631                                                | EtherCAT Terminal, 2-port communication interface, PROFINET RT, controller - Data for Box's MDU1020 and SR2000W
+//  dw_T14_EL9011                                                | Bus end cover for E-bus contacts
+    (* BOX *)
+	dw_B01_DL_PN1                                                : st_DL_PN1; // Keyence GT2 Position Sensors 
+	//------------------ Safety PLC --------------------------------------------------------------------------
+	dw_SAFETY                                                    : st_Safety;
+	
+	//------------------ Safety PLC --------------------------------------------------------------------------	
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

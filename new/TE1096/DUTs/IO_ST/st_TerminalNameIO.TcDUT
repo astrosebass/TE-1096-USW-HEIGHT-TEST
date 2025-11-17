@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_TerminalNameIO" Id="{ee0e0f2c-6f65-464c-931a-49a3e9e03c61}">
+    <Declaration><![CDATA[TYPE st_TerminalNameIO :
+STRUCT
+	
+
+
+
+
+
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="ST_ActiveEvent" Id="{ae19cc72-dedd-4568-be6f-341df6fc69cb}">
+    <Declaration><![CDATA[TYPE ST_ActiveEvent :
+STRUCT
+	ActiveEvent				   :  T_MaxSTring;
+	ActivEventColour               :  string(8);
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

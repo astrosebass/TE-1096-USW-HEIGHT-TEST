@@ -1,0 +1,862 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.13">
+  <POU Name="PRG_MachineStatus" Id="{3ccfc534-593d-41e6-9157-e10011477bba}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM PRG_MachineStatus
+VAR
+	tonSystemInitialising			:TON;
+	tonSystemInitialisingTimeout	:TON;
+	tonManuModeOffDelay             :TON;
+	rtrigManualMode                 :R_TRIG;
+	rtrigManualModeOFF              :ARRAY[1..3] OF R_TRIG;
+	nTestState						:INT := 100;
+	bMemoSystemReadyToStart			:BOOL; //flag set only once to establissh if system was in ready to start state after powerUP
+	rtrig_Reset						:R_TRIG ;
+	bStoppingFlag: BOOL;
+	
+	// =========== Master Time =============
+		//Variables
+	bReadyToRead				:BOOL;
+	bFirstScan					:BOOL := TRUE;
+	bUpdateSysTime				:BOOL; //Output of pulse generator
+	tSysTimeUpdatePeriod		:TIME := T#5S;
+	stTimeStamp					:TIMESTRUCT;
+	stNullTimeStamp				:TIMESTRUCT;
+	sRawDateTime				:STRING;
+
+	
+
+	
+	
+	sDateTime					:STRING;
+	sDateTimeSpaces				:STRING;
+	
+	stTimeTest                  :TIMESTRUCT;
+	sttimeTest2                 :TIMESTRUCT;
+	sTestTime                   :STRING;
+	nSectTest                   :DINT;
+	bStartTest                  :BOOL;
+	bStsrtTest2                 :BOOL;
+	
+	
+	//Functions
+	fbGetSystemTime				:TC2_Utilities.NT_GetTime;
+	fbRTClock					:TC2_Utilities.RTC_EX2;		//Local real-time clock
+	tonTimeUpdateGen			:TC2_Utilities.TON;			//Pulse generator for triggering fbGetSystemTime function
+	rtrigSysTimeCollected		:TC2_Utilities.R_TRIG;		//System time collected
+
+    fbTimerControl              :FB_TimeControl;
+	bStartTimeTest              :BOOL;
+	bResetTimeTest              :BOOL;
+	nTimeHourTest               :DINT;
+	nTimeMinTest                :DINT;
+	nTimeSecTest                :DINT;
+	nTimeTotalSecTest           :DINT;	
+	// =====================================
+
+
+	fb_Month          :  FB_Month;
+	fbDayStamp        :  FB_DayOfYear;
+	fbDayCheck        :  FB_DayOfYear;
+	ftrigSysInit      :  Tc2_Standard.F_TRIG; 
+	ftrigSysTimeReset :  Tc2_Standard.F_TRIG;
+	
+	sRawDateTemp      : STRING;
+	sYearTemp         : STRING;
+	sMonthTemp        : STRING;
+	sDayTemp          : STRING;
+
+	nMonthTemp        : UINT;
+ 	nDayTemp          : UINT;
+
+	sBatchDateTemp    : STRING;
+	sBatchDateTempB   : STRING;
+	sBatchDateTempCap : STRING;
+	sBatchNameTemp    : ARRAY[1..6] OF STRING;
+	sBatchMonthTemp   : STRING;
+	sBatchMonthTempA  : STRING;
+	sBatchMonthTempB  : STRING;
+	sBatchDateSetup   : STRING;
+	sBatchDaySetup    : STRING;
+	sBatchYearSetup   : STRING;
+	sBatchMonthTp     : STRING;
+	rtrigNumb1On      : Tc2_Standard.R_TRIG;
+	rtrigNumb2On      : Tc2_Standard.R_TRIG;
+	rtrigCycleErr     : Tc2_Standard.R_TRIG;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[ACT_Stopping();
+ACT_ManualMode();
+ACT_MasterTime();
+ACT_MachineStatusBaner();
+
+(********************************(Triggers )**********************************************************)
+rtrig_Reset(CLK := stButtonsLamps.bResetButtonFallingEdge );
+
+(********************************(Timers )**********************************************************)
+(* System Power Up Timer *)
+tonPowerUp( IN := TRUE, PT := T#5S,	Q => stMasterControl.bPowerUpTimerComplete);
+
+(* System Initialising Timer *)
+tonSystemInitialising( IN := (stMachineStatus.eMachineState = E_MachineState.SYSTEM_INITIALISING),
+	PT := T#1S,
+	Q => stMasterControl.bSystemInitialisingTimerComplete);
+	
+	(* System Initialising Timeout Timer *)
+tonSystemInitialisingTimeout(IN := (stMachineStatus.eMachineState = E_MachineState.SYSTEM_INITIALISING),
+	PT := T#5M,
+	Q => stMasterControl.bSystemInitialisingTimeoutComplete);
+	
+	(********************************( Inputs - Init )**********************************************************)
+(* Set Machine State to Power Up while waiting for Power Up Timer to Complete *)
+IF NOT stMasterControl.bPowerUpTimerComplete THEN
+	stMachineStatus.eMachineState := E_MachineState.SYSTEM_POWER_UP;
+END_IF
+(* All Stations Homed and ready to Start *)
+stMasterControl.bAllStationsHomed := GVL_Master.stStationSruct[1].bStationHomed AND GVL_Master.stStationSruct[2].bStationHomed AND GVL_Master.stStationSruct[3].bStationHomed AND GVL_Master.stStationSruct[4].bStationHomed;
+stMasterControl.bAllStationsCycledStopped := (GVL_Master.stStationSruct[1].bStationCycleStopped AND GVL_Master.stStationSruct[2].bStationCycleStopped AND GVL_Master.stStationSruct[3].bStationCycleStopped AND GVL_Master.stStationSruct[4].bStationCycleStopped)
+       OR stButtonsLamps.bStopButtonRisingEdge ; // Only for test =========================================================================================================================
+(***************************(Freeze Machine Status by Master)***********************************)
+IF stMasterControl.bFreezeMachineStatus	THEN
+	RETURN;
+END_IF
+
+(********************************(Sequence )*******************************************************)
+(* Move to Immediate Stopped once there is an Immediate Fault *)
+IF NOT stMasterControl.bNoMachineImmediateFault AND NOT GVL_Master.iEstopFlag THEN		
+	stMachineStatus.eMachineState := E_MachineState.IMMEDIATE_STOPPED;
+ELSIF NOT stMasterControl.bNoCycleStopFault THEN
+	stMachineStatus.eMachineState := E_MachineState.CYCLE_STOP_FAULT;	
+END_IF
+
+CASE stMachineStatus.eMachineState OF
+	
+E_MachineState.SYSTEM_POWER_UP:
+	bMemoSystemReadyToStart:=FALSE;
+	(* Move to Immediate Stopped once Power Up Timer has completed *)
+	IF stMasterControl.bPowerUpTimerComplete THEN			
+		stMachineStatus.eMachineState := E_MachineState.IMMEDIATE_STOPPED;
+	END_IF
+	
+E_MachineState.IMMEDIATE_STOPPED:	
+	(* Move to System Initialising once there is no Immediate Fault *)
+	IF stMasterControl.bNoMachineImmediateFault AND GVL_Master.iAccessDoorFlag  AND GVL_Master.iEstopFlag AND GVL_IO.dw_SAFETY.bSafety_StatusOK THEN	
+		stMachineStatus.eMachineState := E_MachineState.SYSTEM_INITIALISING;
+	(* Move to Immediate Fault once there is an Immediate Fault *)
+	ELSIF NOT stMasterControl.bNoMachineImmediateFault THEN
+		stMachineStatus.eMachineState := E_MachineState.IMMEDIATE_FAULT;	
+	END_IF
+	
+E_MachineState.SYSTEM_INITIALISING:		
+	IF stMasterControl.bNoMachineImmediateFault	 AND stMasterControl.bSystemInitialisingTimerComplete AND GVL_Master.iAccessDoorFlag AND GVL_Master.iEstopFlag  AND stMasterControl.bAllStationsHomed THEN		
+		stMachineStatus.eMachineState := E_MachineState.SYSTEM_READY_TO_START;
+	
+	//Move to Cycle Stopped once there is a Cycle Stop Request AND All Stations are Cycle Stopped AND there is No Immediate Fault*)
+	ELSIF stButtonsLamps.bStopButtonFallingEdge
+		OR (stMasterControl.bNoMachineImmediateFault 
+		AND (stMasterControl.bSystemInitialisingTimeoutComplete OR stMasterControl.bCycleStopRequest) AND stMasterControl.bAllStationsCycledStopped)
+	THEN		
+		stMachineStatus.eMachineState := E_MachineState.CYCLE_STOPPED;			
+	ELSIF stMasterControl.bNoMachineImmediateFault AND NOT stMasterControl.bNoCycleStopFault THEN		
+		stMachineStatus.eMachineState := E_MachineState.CYCLE_STOP_FAULT;	
+	ELSIF NOT stMasterControl.bNoStationImmediateFault THEN
+         stMachineStatus.eMachineState := E_MachineState.IMMEDIATE_FAULT;
+    ELSIF NOT stMasterControl.bNoMachineImmediateFault THEN
+         stMachineStatus.eMachineState := E_MachineState.IMMEDIATE_FAULT;
+  
+	END_IF
+	
+E_MachineState.SYSTEM_READY_TO_START:
+	bMemoSystemReadyToStart := TRUE;
+//	PRG_MasterReset.bMachineReset := TRUE ;
+	
+	//Move to System Auto if the Start Button has been pressed
+	IF stMasterControl.bManualModeRequest THEN
+		stMachineStatus.eMachineState := E_MachineState.MANUAL_MODE;
+	
+	ELSIF NOT GVL_Master.iAccessDoorFlag THEN
+		stMachineStatus.eMachineState := E_MachineState.IMMEDIATE_STOPPED;
+	ELSIF stButtonsLamps.bStopButtonRisingEdge THEN
+        stMachineStatus.eMachineState := E_MachineState.STOPPING; 
+	ELSIF stButtonsLamps.bStartButtonRisingEdge  THEN			
+		stMachineStatus.eMachineState := E_MachineState.SYSTEM_AUTO_CYCLE;
+		
+	//Move to Cycle Stopped once there is a Cycle Stop Request AND All Stations are Cycle Stopped AND there is No Immediate Fault
+	ELSIF (stMasterControl.bCycleStopRequest OR NOT	stMasterControl.bNoCycleStopFault) 
+		 AND stMasterControl.bNoMachineImmediateFault
+	THEN				
+		stMachineStatus.eMachineState := E_MachineState.CYCLE_STOPPED;			
+	ELSIF NOT stMasterControl.bNoCycleStopFault THEN
+		stMachineStatus.eMachineState := E_MachineState.CYCLE_STOP_FAULT;
+	ELSIF NOT stMasterControl.bNoMachineImmediateFault OR NOT stMasterControl.bNoStationImmediateFault THEN
+       stMachineStatus.eMachineState := E_MachineState.IMMEDIATE_FAULT ;		
+	END_IF
+	
+E_MachineState.SYSTEM_AUTO_CYCLE:	
+	//Move to System Dwell once there is a Dwell Request
+	IF stMasterControl.bDwellRequest THEN
+		stMachineStatus.eMachineState := E_MachineState.SYSTEM_DWELL;
+	
+	//Move to Cycle Stopped once there is a Cycle Stop Request AND All Stations are Cycle Stopped AND there is No Immediate Fault OR when cycle done
+	ELSIF NOT stMasterControl.bNoCycleStopFault OR NOT GVL_Master.iAccessDoorFlag THEN //Fast cycle stop	
+		stMachineStatus.eMachineState := E_MachineState.CYCLE_STOP_FAULT;
+	ELSIF GVL_Master.bMachineCycleDone   THEN 
+		stMachineStatus.eMachineState := E_MachineState.CYCLE_STOPPED; //Instant cycle stop
+		//GlobalVariables.bSoftStopButton := FALSE;
+	ELSIF stButtonsLamps.bStopButtonFallingEdge (*OR PRG_MasterCycle.bAutoCycleStop*) THEN
+		stMachineStatus.eMachineState := E_MachineState.STOPPING; //Stopping sequence 
+	ELSIF NOT stMasterControl.bNoStationImmediateFault OR NOT stMasterControl.bNoMachineImmediateFault THEN
+     	stMachineStatus.eMachineState := E_MachineState.IMMEDIATE_FAULT;
+	 
+	END_IF			
+	
+E_MachineState.SYSTEM_DWELL:		
+	(* Move to System Auto Cycle once the Start Button is Pressed AND there is No Dwell Request *)
+	IF NOT stMasterControl.bDwellRequest THEN
+		stMachineStatus.eMachineState := E_MachineState.SYSTEM_AUTO_CYCLE;	
+	(* Move to Cycle Stopped once there is a Cycle Stop Request AND All Stations are Cycle Stopped AND there is No Immediate Fault*)
+	ELSIF (stMasterControl.bCycleStopRequest OR	NOT	stMasterControl.bNoCycleStopFault) 
+		AND stMasterControl.bAllStationsCycledStopped AND stMasterControl.bNoMachineImmediateFault
+	THEN				
+		stMachineStatus.eMachineState := E_MachineState.CYCLE_STOPPED;	
+	END_IF
+	
+E_MachineState.STOPPING: //Special stopping feature with clearing parts from rods & caps on Pickers
+	IF  stMasterControl.bAllStationsCycledStopped THEN
+		stMachineStatus.eMachineState := E_MachineState.CYCLE_STOPPED;
+	ELSIF NOT stMasterControl.bNoCycleStopFault THEN
+		stMachineStatus.eMachineState := E_MachineState.CYCLE_STOP_FAULT;
+	ELSIF NOT stMasterControl.bNoMachineImmediateFault OR NOT stMasterControl.bNoStationImmediateFault THEN
+        stMachineStatus.eMachineState := E_MachineState.IMMEDIATE_FAULT ;
+	END_IF
+	
+E_MachineState.CYCLE_STOPPED:
+	IF stMasterControl.bManualModeRequest THEN
+		stMachineStatus.eMachineState := E_MachineState.MANUAL_MODE;			
+	(* Move to System Initialising once there is no Cycle Stop Fault AND the Reset Button is Pressed *)
+	//ELSIF stMasterControl.bNoCycleStopFault AND	stButtonsLamps.bResetButtonFallingEdge or (stMasterControl.bNoCycleStopFault	AND GlobalVariables.bSoftResetButton) THEN
+	ELSIF (stMasterControl.bNoCycleStopFault AND rtrig_Reset.Q ) OR (stMasterControl.bNoCycleStopFault	AND rtrig_Reset.Q ) THEN
+		stMachineStatus.eMachineState := E_MachineState.SYSTEM_INITIALISING;		
+		GVL_Master.bMachineCycleDone := FALSE;
+	ELSIF NOT stMasterControl.bNoStationImmediateFault OR NOT stMasterControl.bNoMachineImmediateFault THEN
+       	stMachineStatus.eMachineState := E_MachineState.IMMEDIATE_FAULT;
+	END_IF	
+	
+E_MachineState.MANUAL_MODE:
+	IF NOT stMasterControl.bManualModeRequest THEN
+		stMachineStatus.eMachineState := E_MachineState.CYCLE_STOPPED;
+	ELSIF NOT GVL_Master.iAccessDoorFlag THEN
+		stMachineStatus.eMachineState := E_MachineState.IMMEDIATE_STOPPED;	
+	END_IF
+	
+E_MachineState.IMMEDIATE_FAULT:	
+		//PRG_MasterReset.bMachineReset := FALSE;
+	(* Move to Immediate Stopped once there is an Immediate Fault *)
+	IF stMasterControl.bNoMachineImmediateFault and  stMasterControl.bNoStationImmediateFault THEN
+		stMachineStatus.eMachineState := E_MachineState.IMMEDIATE_STOPPED;		
+	ELSIF		GVL_Master.bManualMode 	THEN
+		stMachineStatus.eMachineState	:=	E_MachineState.MANUAL_MODE;
+	END_IF	
+	
+E_MachineState.CYCLE_STOP_FAULT:	
+	(* Move to Cycle Stopped once there no Cycle Stop Fault AND there is No Immediate Fault*)
+	IF stMasterControl.bNoCycleStopFault THEN
+		stMachineStatus.eMachineState := E_MachineState.CYCLE_STOPPED;
+	END_IF	
+ELSE 	
+	stMachineStatus.eMachineState := E_MachineState.SYSTEM_POWER_UP;	
+	
+END_CASE
+
+(************************************* write all system states to variables ***********************)
+
+stMachineStatus.bSystemPowerUp :=(stMachineStatus.eMachineState = E_MachineState.SYSTEM_POWER_UP);
+stMachineStatus.bImmediateStopped :=(stMachineStatus.eMachineState = E_MachineState.IMMEDIATE_STOPPED);
+stMachineStatus.bSystemInitialising :=(stMachineStatus.eMachineState = E_MachineState.SYSTEM_INITIALISING);
+stMachineStatus.bSystemReadyToStart := (stMachineStatus.eMachineState = E_MachineState.SYSTEM_READY_TO_START);
+stMachineStatus.bSystemAutoCycle := (stMachineStatus.eMachineState = E_MachineState.SYSTEM_AUTO_CYCLE);
+stMachineStatus.bSystemDwell := (stMachineStatus.eMachineState = E_MachineState.SYSTEM_DWELL);
+stMachineStatus.bSystemStopping := (stMachineStatus.eMachineState = E_MachineState.STOPPING);
+stMachineStatus.bCycleStopped := (stMachineStatus.eMachineState = E_MachineState.CYCLE_STOPPED);
+stMachineStatus.bManualMode := (stMachineStatus.eMachineState = E_MachineState.MANUAL_MODE);
+stMachineStatus.bImmediateFault := (stMachineStatus.eMachineState = E_MachineState.IMMEDIATE_FAULT);
+stMachineStatus.bCycleStopFault := (stMachineStatus.eMachineState = E_MachineState.CYCLE_STOP_FAULT);
+
+
+
+(*
+IF stMachineStatus.bImmediateFault THEN
+	nSelectedProdFrame :=0;
+ELSIF stMachineStatus.bSystemInitialising OR stMachineStatus.bSystemReadyToStart THEN
+    nSelectedProdFrame := 1;
+ELSIF stMachineStatus.bSystemAutoCycle THEN
+    nSelectedProdFrame := 5;
+ELSE
+    nSelectedProdFrame :=0;	
+END_IF
+*)
+
+
+]]></ST>
+    </Implementation>
+    <Action Name="ACT_MachineStatusBaner" Id="{0dc7bcd3-753a-4f06-be0f-fec0a8964021}">
+      <Implementation>
+        <ST><![CDATA[//Machine status banner action
+//SYSTEM POWER UP
+IF stMachineStatus.bSystemPowerUp THEN	
+	stMachineStatus.sMachineStatusText := 'SYSTEM POWER UP';		// fill colour WHITE, text colour BLACK
+	stMachineStatus.nMachineStatusColour := nWHITE;
+	stMachineStatus.nMachineStatusTxtCol := nBLACK;
+	stMachineStatus.sBannerBckColor := sWHITE;
+	stMachineStatus.sBannerTextColor := sBLACK;
+END_IF
+
+(* IMMEDIATE STOPPED *)
+IF stMachineStatus.bImmediateStopped THEN	
+	stMachineStatus.sMachineStatusText := 'IMMEDIATE STOPPED';		// fill colour BLACK, text colour WHITE
+	stMachineStatus.nMachineStatusColour := nBLACK;
+	stMachineStatus.nMachineStatusTxtCol := nWHITE;
+	stMachineStatus.sBannerBckColor := sBLACK;
+	stMachineStatus.sBannerTextColor := sWHITE;	
+END_IF
+
+(* SYSTEM INITIALISING *)
+IF stMachineStatus.bSystemInitialising THEN	
+	stMachineStatus.sMachineStatusText := 'SYSTEM INITIALIZING';		// fill colour YELLOW, text colour BLACK
+	stMachineStatus.nMachineStatusColour := nYELLOW;
+	stMachineStatus.nMachineStatusTxtCol := nBLACK;
+	stMachineStatus.sBannerBckColor := sYELLOW;
+	stMachineStatus.sBannerTextColor := sBLACK;
+END_IF
+(*
+(* SYSTEM IN STANDBY *)
+IF stMachineStatus.bSystemStandby THEN
+	stMachineStatus.sMachineStatusText := 'SYSTEM IN STANDBY';
+	stMachineStatus.nMachineStatusColour := nORANGE;
+	stMachineStatus.nMachineStatusTxtCol := nWHITE;
+END_IF
+*)
+(* SYSTEM READY TO START FLASH ON *)
+IF stMachineStatus.bSystemReadyToStart AND bFlash1Hz THEN
+	stMachineStatus.sMachineStatusText := 'SYSTEM READY TO START';		// fill colour GREEN, text colour WHITE
+	stMachineStatus.nMachineStatusColour := nGREEN;
+	stMachineStatus.nMachineStatusTxtCol := nWHITE;
+	stMachineStatus.sBannerBckColor := sGREEN;
+	stMachineStatus.sBannerTextColor := sWHITE;
+END_IF
+
+(* SYSTEM READY TO START FLASH OFF *)
+IF stMachineStatus.bSystemReadyToStart AND NOT bFlash1Hz THEN	
+	stMachineStatus.sMachineStatusText := 'SYSTEM READY TO START';		// fill colour WHITE, text colour GREEN
+	stMachineStatus.nMachineStatusColour := nWHITE;
+	stMachineStatus.nMachineStatusTxtCol := nGREEN;
+	stMachineStatus.sBannerBckColor := sWHITE;
+	stMachineStatus.sBannerTextColor := sGREEN;
+END_IF
+
+(* SYSTEM AUTO CYCLE *)
+IF stMachineStatus.bSystemAutoCycle THEN	
+	stMachineStatus.sMachineStatusText := 'SYSTEM AUTO CYCLE';		// fill colour GREEN, text colour WHITE
+	stMachineStatus.nMachineStatusColour := nGREEN;
+	stMachineStatus.nMachineStatusTxtCol := nWHITE;
+	stMachineStatus.sBannerBckColor := sGREEN;
+	stMachineStatus.sBannerTextColor := sWHITE;	
+END_IF
+
+(* SYSTEM DWELL *)
+IF stMachineStatus.bSystemDwell THEN	
+	stMachineStatus.sMachineStatusText := 'SYSTEM DWELL';		// fill colour ORANGE, text colourWHITE
+	stMachineStatus.nMachineStatusColour := nORANGE;
+	stMachineStatus.nMachineStatusTxtCol := nWHITE;
+	stMachineStatus.sBannerBckColor := sORANGE;
+	stMachineStatus.sBannerTextColor := sWHITE;	
+END_IF
+
+(* STOPPING *)
+IF stMachineStatus.bSystemStopping AND bFlash1Hz THEN	
+	stMachineStatus.sMachineStatusText := 'STOPPING';		// fill colour BLACK, text colour WHITE
+	stMachineStatus.nMachineStatusColour := nBLACK;
+	stMachineStatus.nMachineStatusTxtCol := nWHITE;
+	stMachineStatus.sBannerBckColor := sBLACK;
+	stMachineStatus.sBannerTextColor := sWHITE;	
+END_IF
+
+(* STOPPING *)
+IF stMachineStatus.bSystemStopping AND NOT bFlash1Hz THEN	
+	stMachineStatus.sMachineStatusText := 'STOPPING';		// fill colour WHITE, text colour BLACK
+	stMachineStatus.nMachineStatusColour := nWHITE;
+	stMachineStatus.nMachineStatusTxtCol := nBLACK;
+	stMachineStatus.sBannerBckColor := sWHITE;
+	stMachineStatus.sBannerTextColor := sBLACK;	
+END_IF
+
+(* CYCLE STOPPED *)
+IF stMachineStatus.bCycleStopped THEN	
+	stMachineStatus.sMachineStatusText := 'CYCLE STOPPED';		// fill colour BLACK, text colour WHITE
+	stMachineStatus.nMachineStatusColour := nBLACK;
+	stMachineStatus.nMachineStatusTxtCol := nWHITE;
+	stMachineStatus.sBannerBckColor := sBLACK;
+	stMachineStatus.sBannerTextColor := sWHITE;	
+END_IF
+
+(* IMMEDIATE FAULT FLASH ON *)
+IF stMachineStatus.bImmediateFault AND bFlash1Hz THEN	
+	stMachineStatus.sMachineStatusText := 'IMMEDIATE FAULT';		// fill colour RED, text colour WHITE
+	stMachineStatus.nMachineStatusColour := nRED;
+	stMachineStatus.nMachineStatusTxtCol := nWHITE;
+	stMachineStatus.sBannerBckColor := sRED;
+	stMachineStatus.sBannerTextColor := sWHITE;	
+END_IF
+
+(* IMMEDIATE FAULT FLASH OFF *)
+IF stMachineStatus.bImmediateFault AND NOT bFlash1Hz THEN	
+	stMachineStatus.sMachineStatusText := 'IMMEDIATE FAULT';		// fill colour WHITE, text colour BLACK
+	stMachineStatus.nMachineStatusColour := nWHITE;
+	stMachineStatus.nMachineStatusTxtCol := nBLACK;
+	stMachineStatus.sBannerBckColor := sWHITE;
+	stMachineStatus.sBannerTextColor := sBLACK;	
+END_IF
+
+(* CYCLE STOP FAULT FLASH ON *)
+IF stMachineStatus.bCycleStopFault AND bFlash1Hz THEN	
+	stMachineStatus.sMachineStatusText := 'CYCLE STOP FAULT';		// fill colour RED, text colour WHITE
+	stMachineStatus.nMachineStatusColour := nRED;
+	stMachineStatus.nMachineStatusTxtCol := nWHITE;
+	stMachineStatus.sBannerBckColor := sRED;
+	stMachineStatus.sBannerTextColor := sWHITE;	
+END_IF
+
+(* CYCLE STOP FAULT FLASH OFF *)
+IF stMachineStatus.bCycleStopFault AND NOT bFlash1Hz THEN	
+	stMachineStatus.sMachineStatusText := 'CYCLE STOP FAULT';		// fill colour WHITE, text colour RED
+	stMachineStatus.nMachineStatusColour := nWHITE;
+	stMachineStatus.nMachineStatusTxtCol := nRED;
+	stMachineStatus.sBannerBckColor := sWHITE;
+	stMachineStatus.sBannerTextColor := sRED;	
+END_IF
+
+(* MANUAL MODE *)
+IF stMachineStatus.bManualMode THEN	
+	stMachineStatus.sMachineStatusText := 'MANUAL MODE';		// fill colour BLUE text colour WHITE
+	stMachineStatus.nMachineStatusColour := nBLUE;
+	stMachineStatus.nMachineStatusTxtCol := nWHITE;
+	stMachineStatus.sBannerBckColor := sBLUE;
+	stMachineStatus.sBannerTextColor := sWHITE;	
+END_IF
+
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_ManualMode" Id="{64e7256d-a15e-4252-94f4-8baadc0e840f}">
+      <Implementation>
+        <ST><![CDATA[//stMasterControl.bManualModeRequest := (nMainFrameNumber = 5) OR (nMainFrameNumber = 6);
+tonManuModeOffDelay(IN:= stMasterControl.bManualModeRequest,PT:=T#100MS);
+rtrigManualMode(CLK:= GVL_HMI.bManualModeToggle AND stMachineStatus.bSystemReadyToStart);
+rtrigManualModeOFF[1](CLK:=stMachineStatus.bManualMode AND ( nMainFrameNumber<>9 AND nMainFrameNumber<>6));
+rtrigManualModeOFF[2](CLK:=stMachineStatus.bManualMode AND stButtonsLamps.bStopButtonFallingEdge);
+rtrigManualModeOFF[3](CLK:=stMachineStatus.bManualMode AND (NOT stMasterControl.bNoStationImmediateFault) );
+IF rtrigManualMode.Q THEN 
+	stMasterControl.bManualModeRequest := TRUE;
+	//GVL_HMI.nMainFrameNumber	:=	9;
+ELSIF rtrigManualModeOFF[1].Q OR rtrigManualModeOFF[2].Q OR rtrigManualModeOFF[3].Q THEN
+	stMasterControl.bManualModeRequest := FALSE ;
+	nMainFrameNumber := 1;
+	GVL_HMI.bManualModeToggle	:=	FALSE;
+END_IF
+
+IF stMasterControl.bManualModeRequest AND  stButtonsLamps.bStopButtonFallingEdge THEN	
+	nMainFrameNumber := 0;
+ELSIF stMachineStatus.bSystemAutoCycle AND (nMainFrameNumber = 6) THEN
+	nMainFrameNumber := 0;
+	bManualModeError:= TRUE;
+END_IF
+IF stButtonsLamps.bResetButtonRisingEdge THEN
+	bManualModeError:= FALSE;
+END_IF
+
+
+IF stMachineStatus.bManualMode THEN
+	GVL_Master.stStationSruct[1].bStationManualRequestHMI := TRUE;
+	GVL_Master.stStationSruct[2].bStationManualRequestHMI := TRUE;
+	GVL_Master.stStationSruct[3].bStationManualRequestHMI := TRUE;
+	GVL_Master.stStationSruct[4].bStationManualRequestHMI := TRUE;
+ELSE
+    GVL_Master.stStationSruct[1].bStationManualRequestHMI := FALSE;
+	GVL_Master.stStationSruct[2].bStationManualRequestHMI := FALSE;
+	GVL_Master.stStationSruct[3].bStationManualRequestHMI := FALSE;
+	GVL_Master.stStationSruct[4].bStationManualRequestHMI := FALSE;	
+END_IF
+
+	GVL_Master.stStationSruct[1].bStationManualRequest := GVL_Master.stStationSruct[1].bStationManualRequestHMI;
+	GVL_Master.stStationSruct[2].bStationManualRequest := GVL_Master.stStationSruct[2].bStationManualRequestHMI;
+	GVL_Master.stStationSruct[3].bStationManualRequest := GVL_Master.stStationSruct[3].bStationManualRequestHMI;
+	GVL_Master.stStationSruct[4].bStationManualRequest := GVL_Master.stStationSruct[4].bStationManualRequestHMI;
+	]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_MasterTime" Id="{00a94f1d-519a-4975-b138-c7e5b50fcf32}">
+      <Implementation>
+        <ST><![CDATA[//Aux functions call
+tonTimeUpdateGen(	IN := NOT bUpdateSysTime,
+					PT := tSysTimeUpdatePeriod,
+					Q => bUpdateSysTime);
+
+//bReadyToRead :=  Tc2_System.MEMCMP( ADR( stTimeStamp), ADR (stNullTimeStamp), SIZEOF(stTimeStamp)) <> 0 AND NOT  fbGetSystemTime.BUSY;	
+			(*keczi*)	(*zrobione po to zeby w wypadku jak po starcie PLC na HMI mial pokazywac czas alarmu '00:00:00', zebyb poczekal az faktycznie pokazuje date i czas*)
+
+//Get Current System Time
+fbGetSystemTime(NETID := ,
+				START := bFirstScan OR bUpdateSysTime,
+				TMOUT := ,
+				BUSY => ,
+				ERR => ,
+				ERRID => ,
+				TIMESTR => );
+				
+//Get system time done detection - one-shot
+rtrigSysTimeCollected(CLK := NOT fbGetSystemTime.BUSY);
+
+//Synchronize Real-Time clock with system time
+fbRTClock(	EN := rtrigSysTimeCollected.Q, 
+			PDT := fbGetSystemTime.TIMESTR,
+			CDT => stTimeStamp, 
+			Q => bReadyToRead);
+
+// System Date and Time in Proper Order 
+IF bReadyToRead THEN
+	sRawDateTime := SYSTEMTIME_TO_STRING(stTimeStamp);  // format: YYYY-MM-DD-hh:mm:ss.xxx
+	sSystemDate := CONCAT(CONCAT(CONCAT(CONCAT(MID(sRawDateTime, 2, 9), '.'),  MID(sRawDateTime, 2, 6)), '.'), LEFT(sRawDateTime, 4));
+	sSystemTime := MID(sRawDateTime, 8, 12);
+	sDateTime := CONCAT(CONCAT(sSystemDate, '  '), sSystemTime);
+	sDateTimeSpaces	:= CONCAT(sDateTime, '    ');
+END_IF;
+
+bFirstScan := FALSE;
+
+				
+IF bFlash5sec THEN
+	sRawDateStamp := SYSTEMTIME_TO_STRING(stTimeStamp);  // format: YYYY-MM-DD-hh:mm:ss.xxx			
+	sDayStamp     := MID(sRawDateStamp, 2, 9);       
+	sMonthStamp   := MID(sRawDateStamp, 2, 6);         
+	sYearStamp	  := LEFT(sRawDateStamp, 4);		
+    nYearStamp    := STRING_TO_UINT(sYearStamp);	
+	nMonthStamp   := STRING_TO_UINT(sMonthStamp);
+	nDayStamp     := STRING_TO_UINT(sDayStamp);		
+
+fbDayStamp (nMonth    := nMonthStamp,
+	        nDay      := nDayStamp,
+			nDayOfYear => nDayOFYearStamp);	
+bStampDate := FALSE;	
+END_IF
+
+
+//fb_Month(nMonth        := nMonthStamp,
+//	     sNameMonthCap  => sBatchMonthCap,
+//         sNameMonthStan => sBatchMonthTemp);
+IF nBatchMonth <10 THEN
+sBatchMonthTp:= UINT_TO_STRING(nBatchMonth);
+sBatchMonthCap:= CONCAT('0',sBatchMonthTp);
+ELSIF nBatchMonth >=10 THEN 
+sBatchMonthCap := UINT_TO_STRING(nBatchMonth);
+END_IF
+
+
+
+
+IF bSynchroDateWithPLC THEN
+nBatchDay:= nDayStamp;
+nBatchMonth := nMonthStamp;//sBatchMonthTemp;
+nBatchYear:=nYearStamp;
+   IF nMonthStamp<10 THEN
+      nBatchMonthA := 0;
+      nBatchMonthB := nMonthStamp;
+   ELSIF nMonthStamp= 11 THEN   
+         nBatchMonthA := 1;
+         nBatchMonthB := 1; 
+   ELSIF nMonthStamp= 12 THEN   
+         nBatchMonthA := 1;
+         nBatchMonthB := 2; 
+   END_IF  
+END_IF
+sBatchDaySetup := UINT_TO_STRING(nBatchDay);
+sBatchYearSetup:= UINT_TO_STRING(nBatchYear);
+sBatchMonthTempA := UINT_TO_STRING(nBatchMonthA);
+sBatchMonthTempB := UINT_TO_STRING(nBatchMonthB);
+
+rtrigNumb1On(CLK:=(nBatchMonthA=1));
+rtrigNumb2On(CLK:=(nBatchMonthB>2));
+IF rtrigNumb1On.Q AND (nBatchMonthB>2) THEN
+   nBatchMonthB := 0;
+ELSIF rtrigNumb2On.Q AND (nBatchMonthA=1) THEN
+   nBatchMonthA := 0;
+END_IF
+
+
+// ======== For Scan Batch Date =====================
+sBatchDateTemp:= Concat(sBatchYearSetup,'-');
+sBatchDateTempB := Concat(sBatchDateTemp,sBatchMonthTempA);
+sBatchDate:=Concat(sBatchDateTempB,sBatchMonthTempB);			
+sBatchDateTempCap:= Concat(sBatchYearSetup,'-');
+sBatchDateCap:= Concat(sBatchDateTempCap,sBatchMonthCap);
+// ==================================================
+
+IF NOT bBatchNumbOffA THEN
+sBatchVariabNumb[1]:= UINT_TO_STRING(nBatchVariabNumb[1]);
+ELSIF bBatchNumbOffA THEN
+sBatchVariabNumb[1]:='';
+nBatchVariabNumb[1]:=0;	
+END_IF
+IF NOT bBatchNumbOffB THEN
+sBatchVariabNumb[2]:= UINT_TO_STRING(nBatchVariabNumb[2]);
+ELSIF bBatchNumbOffB THEN
+sBatchVariabNumb[2]:='';
+nBatchVariabNumb[2]:=0;	
+END_IF	
+sBatchVariabNumb[3]:= UINT_TO_STRING(nBatchVariabNumb[3]);
+sBatchVariabNumb[4]:= UINT_TO_STRING(nBatchVariabNumb[4]);
+sBatchVariabNumb[5]:= UINT_TO_STRING(nBatchVariabNumb[5]);
+sBatchVariabNumb[6]:= UINT_TO_STRING(nBatchVariabNumb[6]);
+sBatchNameTemp[1]:= Concat(sBatchVariabNumb[1],sBatchVariabNumb[2]);
+sBatchNameTemp[2]:= Concat(sBatchNameTemp[1],sBatchVariabNumb[3]);
+sBatchNameTemp[3]:= Concat(sBatchNameTemp[2],sBatchVariabNumb[4]);
+sBatchNameTemp[4]:= Concat(sBatchNameTemp[3],sBatchVariabNumb[5]);
+sBatchNameTemp[5]:= Concat(sBatchNameTemp[4],sBatchVariabNumb[6]);
+sBatchNameTemp[6]:= Concat(sBatchNameTemp[5],sBatchVariabLet[1]);
+sBatchName:= Concat(sBatchNameTemp[6],sBatchVariabLet[2]);
+
+
+ftrigSysInit(CLK:= stMachineStatus.bSystemInitialising);
+ftrigSysTimeReset(CLK:= bStampDate);
+IF ftrigSysInit.Q OR ftrigSysTimeReset.Q  THEN
+	sRawDateTemp := SYSTEMTIME_TO_STRING(stTimeStamp);  // format: YYYY-MM-DD-hh:mm:ss.xxx			
+	sDayTemp     := MID(sRawDateStamp, 2, 9);       
+	sMonthTemp   := MID(sRawDateStamp, 2, 6);         
+	sYearTemp	  := LEFT(sRawDateStamp, 4);		
+    nYearTemp    := STRING_TO_UINT(sYearStamp);	
+	nMonthTemp   := STRING_TO_UINT(sMonthStamp);
+	nDayTemp     := STRING_TO_UINT(sDayStamp);	
+
+	fbDayCheck(nMonth    := nMonthTemp,
+	           nDay      := nDayTemp,
+			   nDayOfYear => nDayOFYearTemp);	
+END_IF
+
+IF nYearStamp > nYearTemp THEN
+nDaysToFinished:= (365 - nDayOFYearTemp) +  nDayOFYearStamp;				
+ELSIF  nYearStamp = nYearTemp AND nDayOFYearTemp <= nDayOFYearStamp THEN
+nDaysToFinished	:= nDayOFYearStamp - nDayOFYearTemp;
+ELSIF nYearStamp = nYearTemp AND  nDayOFYearTemp > nDayOFYearStamp  THEN
+nDaysToFinished	:= 0;	
+END_IF	
+
+
+
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_Stopping" Id="{97c8a2bd-8091-4afb-9b42-dc95c58039c1}">
+      <Implementation>
+        <ST><![CDATA[IF stButtonsLamps.bStopButtonFallingEdge THEN
+	bStoppingFlag := TRUE;
+END_IF
+
+]]></ST>
+      </Implementation>
+    </Action>
+    <LineIds Name="PRG_MachineStatus">
+      <LineId Id="330" Count="26" />
+      <LineId Id="825" Count="1" />
+      <LineId Id="357" Count="0" />
+      <LineId Id="991" Count="0" />
+      <LineId Id="358" Count="42" />
+      <LineId Id="606" Count="2" />
+      <LineId Id="610" Count="0" />
+      <LineId Id="609" Count="0" />
+      <LineId Id="401" Count="42" />
+      <LineId Id="680" Count="0" />
+      <LineId Id="444" Count="73" />
+      <LineId Id="908" Count="1" />
+      <LineId Id="526" Count="1" />
+      <LineId Id="749" Count="0" />
+      <LineId Id="751" Count="5" />
+      <LineId Id="750" Count="0" />
+      <LineId Id="528" Count="2" />
+      <LineId Id="271" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_MachineStatus.ACT_MachineStatusBaner">
+      <LineId Id="2" Count="5" />
+      <LineId Id="144" Count="0" />
+      <LineId Id="143" Count="0" />
+      <LineId Id="8" Count="6" />
+      <LineId Id="146" Count="0" />
+      <LineId Id="145" Count="0" />
+      <LineId Id="15" Count="6" />
+      <LineId Id="147" Count="1" />
+      <LineId Id="22" Count="13" />
+      <LineId Id="149" Count="1" />
+      <LineId Id="36" Count="6" />
+      <LineId Id="152" Count="0" />
+      <LineId Id="151" Count="0" />
+      <LineId Id="43" Count="6" />
+      <LineId Id="154" Count="0" />
+      <LineId Id="153" Count="0" />
+      <LineId Id="50" Count="6" />
+      <LineId Id="156" Count="0" />
+      <LineId Id="155" Count="0" />
+      <LineId Id="57" Count="6" />
+      <LineId Id="158" Count="0" />
+      <LineId Id="157" Count="0" />
+      <LineId Id="64" Count="6" />
+      <LineId Id="160" Count="0" />
+      <LineId Id="159" Count="0" />
+      <LineId Id="71" Count="6" />
+      <LineId Id="162" Count="0" />
+      <LineId Id="161" Count="0" />
+      <LineId Id="78" Count="6" />
+      <LineId Id="164" Count="0" />
+      <LineId Id="163" Count="0" />
+      <LineId Id="85" Count="6" />
+      <LineId Id="166" Count="0" />
+      <LineId Id="165" Count="0" />
+      <LineId Id="92" Count="6" />
+      <LineId Id="168" Count="0" />
+      <LineId Id="167" Count="0" />
+      <LineId Id="99" Count="6" />
+      <LineId Id="170" Count="0" />
+      <LineId Id="169" Count="0" />
+      <LineId Id="106" Count="6" />
+      <LineId Id="172" Count="0" />
+      <LineId Id="171" Count="0" />
+      <LineId Id="113" Count="0" />
+      <LineId Id="139" Count="0" />
+      <LineId Id="141" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_MachineStatus.ACT_ManualMode">
+      <LineId Id="1" Count="0" />
+      <LineId Id="18" Count="0" />
+      <LineId Id="52" Count="0" />
+      <LineId Id="29" Count="1" />
+      <LineId Id="28" Count="0" />
+      <LineId Id="20" Count="0" />
+      <LineId Id="23" Count="0" />
+      <LineId Id="53" Count="0" />
+      <LineId Id="25" Count="2" />
+      <LineId Id="54" Count="0" />
+      <LineId Id="24" Count="0" />
+      <LineId Id="17" Count="0" />
+      <LineId Id="2" Count="0" />
+      <LineId Id="4" Count="0" />
+      <LineId Id="7" Count="1" />
+      <LineId Id="10" Count="0" />
+      <LineId Id="5" Count="0" />
+      <LineId Id="13" Count="0" />
+      <LineId Id="16" Count="0" />
+      <LineId Id="15" Count="0" />
+      <LineId Id="31" Count="2" />
+      <LineId Id="35" Count="0" />
+      <LineId Id="37" Count="3" />
+      <LineId Id="42" Count="2" />
+      <LineId Id="41" Count="0" />
+      <LineId Id="36" Count="0" />
+      <LineId Id="55" Count="0" />
+      <LineId Id="45" Count="0" />
+      <LineId Id="57" Count="0" />
+      <LineId Id="59" Count="0" />
+      <LineId Id="61" Count="0" />
+      <LineId Id="64" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_MachineStatus.ACT_MasterTime">
+      <LineId Id="2" Count="36" />
+      <LineId Id="50" Count="1" />
+      <LineId Id="56" Count="2" />
+      <LineId Id="52" Count="1" />
+      <LineId Id="62" Count="0" />
+      <LineId Id="60" Count="0" />
+      <LineId Id="97" Count="2" />
+      <LineId Id="96" Count="0" />
+      <LineId Id="54" Count="0" />
+      <LineId Id="158" Count="0" />
+      <LineId Id="133" Count="0" />
+      <LineId Id="175" Count="1" />
+      <LineId Id="180" Count="1" />
+      <LineId Id="209" Count="0" />
+      <LineId Id="213" Count="1" />
+      <LineId Id="211" Count="0" />
+      <LineId Id="215" Count="0" />
+      <LineId Id="212" Count="0" />
+      <LineId Id="210" Count="0" />
+      <LineId Id="177" Count="2" />
+      <LineId Id="174" Count="0" />
+      <LineId Id="156" Count="0" />
+      <LineId Id="186" Count="0" />
+      <LineId Id="157" Count="0" />
+      <LineId Id="226" Count="4" />
+      <LineId Id="225" Count="0" />
+      <LineId Id="232" Count="1" />
+      <LineId Id="231" Count="0" />
+      <LineId Id="234" Count="0" />
+      <LineId Id="188" Count="0" />
+      <LineId Id="190" Count="1" />
+      <LineId Id="206" Count="0" />
+      <LineId Id="205" Count="0" />
+      <LineId Id="219" Count="0" />
+      <LineId Id="216" Count="0" />
+      <LineId Id="222" Count="0" />
+      <LineId Id="217" Count="0" />
+      <LineId Id="220" Count="0" />
+      <LineId Id="223" Count="1" />
+      <LineId Id="218" Count="0" />
+      <LineId Id="221" Count="0" />
+      <LineId Id="185" Count="0" />
+      <LineId Id="184" Count="0" />
+      <LineId Id="131" Count="0" />
+      <LineId Id="235" Count="0" />
+      <LineId Id="128" Count="0" />
+      <LineId Id="182" Count="1" />
+      <LineId Id="192" Count="1" />
+      <LineId Id="161" Count="1" />
+      <LineId Id="196" Count="1" />
+      <LineId Id="203" Count="0" />
+      <LineId Id="194" Count="0" />
+      <LineId Id="198" Count="0" />
+      <LineId Id="159" Count="0" />
+      <LineId Id="195" Count="0" />
+      <LineId Id="201" Count="0" />
+      <LineId Id="204" Count="0" />
+      <LineId Id="199" Count="0" />
+      <LineId Id="160" Count="0" />
+      <LineId Id="55" Count="0" />
+      <LineId Id="163" Count="1" />
+      <LineId Id="166" Count="0" />
+      <LineId Id="170" Count="0" />
+      <LineId Id="167" Count="0" />
+      <LineId Id="171" Count="0" />
+      <LineId Id="168" Count="0" />
+      <LineId Id="172" Count="1" />
+      <LineId Id="169" Count="0" />
+      <LineId Id="165" Count="0" />
+      <LineId Id="64" Count="0" />
+      <LineId Id="125" Count="0" />
+      <LineId Id="67" Count="0" />
+      <LineId Id="106" Count="5" />
+      <LineId Id="102" Count="3" />
+      <LineId Id="100" Count="1" />
+      <LineId Id="68" Count="1" />
+      <LineId Id="63" Count="0" />
+      <LineId Id="1" Count="0" />
+      <LineId Id="113" Count="0" />
+      <LineId Id="126" Count="1" />
+      <LineId Id="112" Count="0" />
+      <LineId Id="115" Count="0" />
+      <LineId Id="124" Count="0" />
+      <LineId Id="118" Count="0" />
+      <LineId Id="114" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_MachineStatus.ACT_Stopping">
+      <LineId Id="9" Count="0" />
+      <LineId Id="11" Count="1" />
+      <LineId Id="10" Count="0" />
+      <LineId Id="6" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

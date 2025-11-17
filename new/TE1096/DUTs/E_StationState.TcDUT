@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.10">
+  <DUT Name="E_StationState" Id="{1d4cd515-f97d-4ae4-b713-d7431131eba0}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+
+TYPE E_StationState :
+(
+	RESETTING := 0,
+	PRE_ELIMINARY_CHECKS,
+	TRY_HOMING,
+	HOMING,
+	HOMING_DONE,
+	READY,
+	STARTING,
+	DWELL,
+	OPERATING,
+	
+//VALUES FOR UCB
+	
+//standard steps
+	ERROR,
+	COMPLETE
+	
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

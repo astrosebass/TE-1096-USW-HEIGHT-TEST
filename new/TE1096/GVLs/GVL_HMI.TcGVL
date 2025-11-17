@@ -1,0 +1,183 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.13">
+  <GVL Name="GVL_HMI" Id="{021df650-a3b5-47ce-a82c-ccc457e33b32}">
+    <Declaration><![CDATA[VAR_GLOBAL
+
+	// HMI System Info
+	sSoftwareVersion				:	STRING := ' 1.0 ';
+	sSoftwareDate					:	STRING := ' 10.April.2025 ';
+	sTC3Version						:	STRING := ' v3.1.4024.53, Runtime v3.1.4024.40 ';
+	sVisualStudioVersion			:	STRING := ' TcXaeShell Version 15.0.28010.2050 D15.8 ';
+	sSystemName						:	STRING := ' Eagle Manual Assembly Line Consumable ' ;
+	sProjectID						:	STRING := ' TE 1096 (EMALC)' ;
+	sAplication                     :   STRING := ' ---- ';
+	sHMIServer                		:	STRING := ' 1.12.760.59 ';
+	sHMIVersion                		:	STRING := ' B 1.0 ';
+	(*-----------------------------------------------------------------------------------------------------------------*)
+    	// HMI power up and load
+	NetAmsId        	       		: 	T_AmsNetId := '172.18.233.21.1.1'; // AMS-ID for com port setup 
+	NetAmsIdDevice                  :   T_AmsNetId := '172.18.233.21.3.1';
+	tonPowerUp				   		: 	Tc2_Standard.TON;
+	tonLoading				   		: 	Tc2_Standard.TON;	
+	(*-----------------------------------------------------------------------------------------------------------------*)
+	//Active events and event texts
+	bEventTextsSet				    :   BOOL;							//Event texts set 
+	aEventFlags					    :   ARRAY [0..767] OF BOOL;		//All event states combined from master na stations
+	aEventColour                    :   ARRAY [0..767] OF DWORD;    // All event Status colour 
+	aEventTexts					    :   ARRAY [0..767] OF T_MaxSTring; //Event texts - set only once
+	aActiveEvents				    :   ARRAY [0..39] OF T_MaxSTring;	//Active events - connected to Alarm scree in HMI	
+    aActivEventColour               :   ARRAY [0..39] OF DWORD;    // All event Status colour 
+	// data compilation of events
+	stActiveEvents					:	ARRAY [0..39] OF ST_ActiveEvent;
+	stHistoricEvents				:	ARRAY [0..250] OF ST_EventLogHistoric;
+	(*-----------------------------------------------------------------------------------------------------------------*)		
+	sSystemDate					    :   STRING;
+	sSystemTime					    :   STRING;
+	nSystemTime					    :   STRING;
+	sSystemText                     :   STRING;	
+	sLotNumberScan                  :   STRING;
+	sDataLotScan                    :   STRING;
+	
+	// ------ Screen Info / Data -----------	
+	nMainFrameNumber                :   INT;
+	nSelectedProdFrame              :   INT;
+	nSelectedIOID                   :   INT;	
+	nManualFrameNumber              :   INT;
+	nFileManFrame                   :   INT;
+	nMessageFrameNumb               :   INT;
+	nMessageFrameNumbA              :   INT;
+    nPictureFrame                   :   INT;	
+
+	
+	bStampDate                      :   BOOL;
+    sMessageToOperator				:   STRING(200);
+	sCurrentUser					:   STRING(200);
+	sCurrentUserGroup				:   STRING(200);
+	sCurrentUserGroupValid			:   STRING(200);
+	bDisableAutoCycle				:   BOOL;
+	bHMIAlive						:   BOOL;
+	
+	bResetStatistic                 :   ARRAY[0..8] OF BOOL;
+	rMinValStatistic                :   ARRAY[1..4] OF REAL;
+	rMaxValStatistic                :   ARRAY[1..4] OF REAL;
+	bNoUserLogIn					:   BOOL;
+	bResetDataLogID		            :   BOOL;
+	//Welder
+	bWelderInCycle					:   BOOL;
+	bWelderCylinderExtended			:   BOOL;
+		
+	//Infeed nest
+	sFailedReason					:   STRING(100):='Unknown';
+	bShowArrows						:   BOOL;
+	bLeftTouchButtonStatus			:   BOOL;
+	bRightTouchButtonStatus			:   BOOL;
+	
+	//Inspection
+	bInspection_Passed				:   BOOL;
+	bInspection_Failed				:   BOOL;
+	
+	rInspection_Sensor				:   ARRAY [1..4 ]OF REAL;
+	rInspection_HeightCal			:   ARRAY [1..4 ]OF REAL;
+	bInspection_Pass_Sensor			:   ARRAY [1..4 ]OF BOOL;
+	
+	bInspection_Sensor_Extended		:   BOOL;
+	bInspection_Sensor_Retracted	:   BOOL;
+
+	bOpenLastPicture				:   BOOL;
+	sInspectionMesure               :   ARRAY[1..4] OF STRING;
+	nStatusInspection               :   ARRAY[1..4] OF INT;  // 0 - No ispection, 1 - Pass, 2- Fail, 3 - ERROR. 
+	
+	bProbesPositionOk				:  	BOOL;
+	//Index table
+    stHMINest                       :   ARRAY [1..4] OF ST_Nest;
+	
+	//Safety
+	bSafetyFlapStatus				:   BOOL;
+	bSafetyFlapBlink				:   BOOL;
+	bSafetyDoorBlink				:   BOOL;
+	bSafetyDoorClosed				:   BOOL;
+	bSafetyDoorLocked				:   BOOL;
+	bSafetyEStopStatus				:   BOOL;
+	
+	//IO
+	rAirPressure					:   REAL;
+
+		// Shuting down the PLC safely
+	fbSystemShutDown     	        :   NT_Shutdown;
+	dShutdownDelay                  :   DWORD := 5;
+	bShutdownRequest                :   BOOL;
+	bShutdownConfirm                :   BOOL;
+	bShutDownCancel                 :   BOOL;
+
+//==========================================================================================================
+
+	//Quit HMI
+	bQuitHMI						:   BOOL;
+
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////		
+	// ------ IO Info -----------	
+	
+	nIOFrameNumber                	:   INT;
+	aIOList							:   ARRAY[0..16] OF STRING(200);
+	
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////		
+	// ------ Dialogs -----------	
+	bGoodPart_ResquestOpenDialog	:   BOOL;
+	bGoodPart_OpenDialog			:   BOOL;
+	//bGoodPart_Confirmation			:   BOOL; Modification 26/05/25 Sebastian Ulloa (No acknowledge in good parts)
+	bFailedPart_ResquestOpenDialog	:   BOOL;
+	bFailedPart_OpenDialog			:   BOOL;
+	bFailedPart_Confirmation		:   BOOL;
+	bWaitingHands_OpenDialog		:   BOOL;
+	bWaitingHands_CloseDialog		:   BOOL;
+	bWaitingHandsHoming_OpenDialog	:   BOOL;
+	bResetCounters_OpenDialog		:   BOOL;
+	bResetCounters_Confirmation		:   BOOL;
+	bContactTechReject_OpenDialog		:   BOOL;
+	bContactTechReject_CloseDialog		:   BOOL;
+	bContactTechReject_Confirmation		:   BOOL;
+	bContactTechProbes_OpenDialog		:   BOOL;
+	bContactTechRejectDukane_OpenDialog	:   BOOL;
+	bContactTechProbesStuck_OpenDialog		:   BOOL;
+	
+	
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////		
+	// ------ Manual commands -----------	
+	stManualModeCmds				:   ST_ManualMode_Cmds;
+	bManualModeToggle				:   BOOL ;
+	bManualMode_ButtonEnable		:   BOOL;
+
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////		
+	// ------ SetParameters commands -----------	
+	
+	bSetNewparameters 				: BOOL	;
+	bHMIExtendCylinder				: BOOL  ;
+	bHMIRetractCylinder				: BOOL  ;
+	bsettingmanualExtendCyl			: BOOL  ; 
+	
+END_VAR
+VAR_GLOBAL PERSISTENT
+
+//	nTimeRun                        :DINT;
+//	tTimeRun                        :TIME;
+
+    dwNest                          :   ARRAY [0..4] OF ST_Nest;
+
+	nNumberParts                    :   DINT;
+	fPPM_Calc                       :   REAL;
+	
+	aEventLog					    :   ARRAY [0..250] OF T_MaxSTring;	//Event log - connected to alarm history in HMI	
+	aEventCoulrLog                  :   ARRAY [0..250] OF DWORD;	
+	bStationOn                      :   ARRAY[1..10] OF BOOL;
+	                                 // Station 1 - Table
+	                                 // Station 2 - Dukane Welding
+								     // Station 3 - Inspection Camera
+	                                 // Station 4 - Infeed Nest
+ 
+	stSetUp		                    :   ST_SetUp;
+	stDataLogProbesIns				:   ARRAY [0..50] OF ST_DataLogProbesIns;
+	nID                             :   UDINT;
+	
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

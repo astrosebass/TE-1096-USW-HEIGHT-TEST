@@ -1,0 +1,1214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Clean;Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\Microsoft.TypeScript.MSBuild.4.9.5\build\Microsoft.TypeScript.MSBuild.props" Condition="Exists('..\packages\Microsoft.TypeScript.MSBuild.4.9.5\build\Microsoft.TypeScript.MSBuild.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <TcHmiDirectory>$(registry:HKEY_CURRENT_USER\Software\Beckhoff\TwinCAT3\3.1@InstallDir)\..\Functions\TE2000-HMI-Engineering</TcHmiDirectory>
+    <TcHmiDirectory Condition="'$(TcHmiDirectory)'==''">$(registry:HKEY_LOCAL_MACHINE\Software\Beckhoff\TwinCAT3\3.1@InstallDir)\..\Functions\TE2000-HMI-Engineering</TcHmiDirectory>
+    <TcHmiDirectory Condition="'$(TcHmiDirectory)'==''">$(registry:HKEY_LOCAL_MACHINE\Software\Wow6432Node\Beckhoff\TwinCAT3\3.1@InstallDir)\..\Functions\TE2000-HMI-Engineering</TcHmiDirectory>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">15.0</VisualStudioVersion>
+    <AvailablePlatforms>TwinCAT HMI</AvailablePlatforms>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+    <HmiTitle>TE_1096_HMI_A</HmiTitle>
+    <HmiVerboseLevel>2</HmiVerboseLevel>
+    <HmiVersion>1.0.0.0</HmiVersion>
+    <HmiCommunicationServerPort>3005</HmiCommunicationServerPort>
+    <HmiLogTcHmiServerMessages>false</HmiLogTcHmiServerMessages>
+    <HmiLogDesignerModeComMessages>false</HmiLogDesignerModeComMessages>
+    <HmiServerVersion>Latest</HmiServerVersion>
+    <HmiUseX64>True</HmiUseX64>
+    <HmiDefaultLanguage>client</HmiDefaultLanguage>
+    <TargetFrameworkMoniker>native,Version=v1.12.0,Profile=tchmi</TargetFrameworkMoniker>
+    <TargetFramework>native1.12-tchmi</TargetFramework>
+    <AzureFunctionsVersion>v2</AzureFunctionsVersion>
+    <HmiViewportInitialScale>1.0</HmiViewportInitialScale>
+    <HmiViewportMinimumScale />
+    <HmiViewportMaximumScale />
+    <HmiViewportUserScaleable>Default</HmiViewportUserScaleable>
+    <HmiPostProcessing>True</HmiPostProcessing>
+    <Name>TE_1096_HMI_B</Name>
+    <HmiCommunicationRouterPort>10115</HmiCommunicationRouterPort>
+    <HmiCommunicationServerAuthPort>13005</HmiCommunicationServerAuthPort>
+    <HmiInitial>1.12.760.59</HmiInitial>
+    <HmiRecent>1.12.762.46</HmiRecent>
+    <HmiServerNodeAdvancedView>False</HmiServerNodeAdvancedView>
+    <HmiTmcFiles>[]</HmiTmcFiles>
+    <HmiCompanyName>Tegan Innovations LTD.</HmiCompanyName>
+    <HmiCompanyWebsite>https://tegan.ie/</HmiCompanyWebsite>
+    <PinVersion>True (Version 1.12.762.46)</PinVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+    <TwinCATHmi_Tasks>$(TcHmiDirectory)\MSBuild\Beckhoff.TwinCAT.HMI.tasks</TwinCATHmi_Tasks>
+    <TwinCATHmi_Targets>$(TcHmiDirectory)\MSBuild\Beckhoff.TwinCAT.HMI.targets</TwinCATHmi_Targets>
+  </PropertyGroup>
+  <Import Project="$(TwinCATHmi_Tasks)" />
+  <Import Project="$(TwinCATHmi_Targets)" />
+  <PropertyGroup>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>594419ea-db74-42b7-a634-59fbfddcc638</ProjectGuid>
+    <RootNamespace>TwinCAT3HmiProject</RootNamespace>
+    <AssemblyName>TwinCAT3HmiProject</AssemblyName>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">TwinCAT HMI</Platform>
+  </PropertyGroup>
+  <!-- Any CPU -->
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|TwinCAT HMI' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>TwinCAT HMI</PlatformTarget>
+    <DefaultNamespace>TE_1096_HMI_A</DefaultNamespace>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|TwinCAT HMI' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>TwinCAT HMI</PlatformTarget>
+    <DefaultNamespace>TE_1096_HMI_A</DefaultNamespace>
+  </PropertyGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" Condition="'$(RestoreProjectStyle)' == 'PackageReference'" />
+  <PropertyGroup>
+    <PreBuildEventDependsOn />
+  </PropertyGroup>
+  <Target Name="PreBuildEvent" Condition="'$(PreBuildEvent)'!=''" DependsOnTargets="$(PreBuildEventDependsOn)">
+    <Exec WorkingDirectory="$(OutDir)" Command="$(PreBuildEvent)" />
+  </Target>
+  <PropertyGroup>
+    <PostBuildEventDependsOn />
+  </PropertyGroup>
+  <Target Name="PostBuildEvent" Condition="'$(PostBuildEvent)' != '' and ('$(RunPostBuildEvent)'=='Always' or '$(RunPostBuildEvent)'=='OnOutputUpdated')" DependsOnTargets="$(PostBuildEventDependsOn)">
+    <Exec WorkingDirectory="$(OutDir)" Command="$(PostBuildEvent)" />
+  </Target>
+  <Target Name="GetFrameworkPaths" />
+  <PropertyGroup>
+    <BuiltProjectOutputGroupDependsOn>
+			PreBuildEvent;
+			CoreBuild;
+			PostBuildEvent
+		</BuiltProjectOutputGroupDependsOn>
+    <CleanDependsOn>
+			BaseClean
+		</CleanDependsOn>
+  </PropertyGroup>
+  <PropertyGroup>
+    <TcHmi_ProjectDirectory Condition="'$(TcHmi_ProjectDirectory)' == ''">$(MSBuildProjectDirectory)</TcHmi_ProjectDirectory>
+    <TcHmi_ServerAddress Condition="'$(TcHmi_ServerAddress)' == ''">127.0.0.1</TcHmi_ServerAddress>
+    <TcHmi_ServerPort Condition="'$(TcHmi_ServerPort)' == ''">1010</TcHmi_ServerPort>
+  </PropertyGroup>
+  <Target Name="CoreBuild">
+    <TcHmiMSBuild.Publish.TcHmiBuild TaskAction="Clean" ProjectDirectory="$(TcHmi_ProjectDirectory)" OutputPath="$(OutputPath)" />
+    <TcHmiMSBuild.Publish.TcHmiBuild TaskAction="Build" ProjectDirectory="$(TcHmi_ProjectDirectory)" OutputPath="$(OutputPath)" ProjectFiles="@(Content)" VirtualMappings="$(TcHmi_VirtualMappings)" PostProcessing="$(HmiPostProcessing)" />
+    <TcHmiMSBuild.Publish.TcHmiGenerator TaskAction="EntryPage" ProjectDirectory="$(TcHmi_ProjectDirectory)" OutputPath="$(OutputPath)" TcHmiServerAddress="$(TcHmi_ServerAddress)" TcHmiServerPort="$(TcHmi_ServerPort)">
+      <Output TaskParameter="Result" PropertyName="TaskResult0" />
+    </TcHmiMSBuild.Publish.TcHmiGenerator>
+    <Message Text="Generating the Default.html within OutputPath('$(OutputPath)'): $(TaskResult0)" />
+  </Target>
+  <Target Name="Build" DependsOnTargets="$(BuiltProjectOutputGroupDependsOn)" />
+  <Target Name="Clean" DependsOnTargets="$(CleanDependsOn)" />
+  <Target Name="ReBuild" DependsOnTargets="Clean; Build" />
+  <ItemGroup>
+    <Content Include="Images\IO\el1889.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\calenderdate.svg">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\clock.svg">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\dukane head.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\left_hand - green.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\left_hand.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\padlock.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Part.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\PartType4.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\PartType5_2.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Probe.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\ProbeAmpli.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\PuckTrans.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\right_hand - green.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\right_hand.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\user.svg">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\VisionButton.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Warning Icon.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\WelderTrans.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Imports\Images\curve-arrow-right-0.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Imports\Images\curve-arrow-right.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Imports\Images\NestEmpty.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Imports\Images\NestEmptyBlue.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Imports\Images\NestEmptyBrown.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Imports\Images\NestEmptyGreen.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Imports\Images\NestEmptyRed-0.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Imports\Images\NestEmptyRed.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Imports\Images\NestEmptyTurq.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Imports\Images\user-0.svg">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Imports\Images\user.svg">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="LoginPage1.html">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Dialogs\BlankDialog.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Dialogs\FailedPart.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Dialogs\GoodPart.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Dialogs\ProbesNewValue.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Dialogs\ResetCounters.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Dialogs\ShutdownDialog.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Dialogs\TechnicianResquested.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Dialogs\TechnicianResquestedProbes.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Dialogs\TechnicianResquestedProbesFails.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Dialogs\TechnicianResquestedUW.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Dialogs\UW_Teaching.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Dialogs\WaitingHands.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Height measure\Cylinder.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Height measure\Calibration.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Height measure\DistanceTolTab.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Height measure\LimitsTab.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Height measure\Position.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ProbesLog.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\CSS\BoxScrollSize.css">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\CSS\ScrollSize.css">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManageUsers.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\IO.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\ManualModeInfeedNest.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\ManualModeInspection.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\ManualModeIndexTable.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\ManualModeUltrasonic.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\Notes\NoteInspRetractCMD.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\Notes\NoteINUnlockCMD.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\Notes\NoteUWJogDownCMD.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\Notes\NoteUWJogUpCMD.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\Notes\NoteInspExtendCMD.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\Notes\NoteUWTeachCMD.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\Notes\NoteUWCycleCMD.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\Notes\NoteIndexTableChangeNestInfo.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\Notes\NoteNestRetractCMD.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\Notes\NoteNestExtrendCMD.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\Notes\NoteIndexTableCMD.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\ManualMode\Notes\BlankNote.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Menu.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Settings.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Settings\LimitsTabContent.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Settings\StatisticTabContent.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Settings\TargetTabContent.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Themes\Base\ScrollSize.css">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\16_Ch_Digital.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\16_Ch_Digital.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\16_Ch_Digital.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\4_Ch_Digital.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\4_Ch_Digital.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\4_Ch_Digital.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\8_Notes.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\8_Notes.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\8_Notes.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\8_Ch_Digital.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\8_Ch_Digital.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\8_Ch_Digital.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\8_Ch_Analog_INT.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\8_Ch_Analog_INT.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\8_Ch_Analog_INT.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\BlueIndicatorSelectionHome.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\BlueIndicatorSelectionHome.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\BlueIndicatorSelectionHome.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\BlueIndicatorSelection.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\BlueIndicatorSelection.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\BlueIndicatorSelection.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\DukaneUltrasonic.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\DukaneUltrasonic.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\DukaneUltrasonic.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\EStopIndicatorSelection.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\EStopIndicatorSelection.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\EStopIndicatorSelection.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\GreenIndicatorHomeRef.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\GreenIndicatorHomeRef.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\GreenIndicatorHomeRef.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\GreenIndicatorHome.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\GreenIndicatorHome.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\GreenIndicatorHome.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\GreenIndicator.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\GreenIndicator.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\GreenIndicator.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\GreenIndicatorSelection.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\GreenIndicatorSelection.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\GreenIndicatorSelection.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\HandIndicator.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\HandIndicator.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\HandIndicator.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\HandIndicatorRight.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\HandIndicatorRight.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\HandIndicatorRight.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\IndexTable.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\IndexTable.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\IndexTable.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\NestPos1.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\NestPos1.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\NestPos1.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\NestStatus.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\NestStatus.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\NestStatus.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\PartType4.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\PartType4.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\PartType4.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\PartType5.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\PartType5.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\PartType5.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\RedIndicatorHome.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\RedIndicatorHome.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\RedIndicatorHome.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\RedIndicator.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\RedIndicator.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\RedIndicator.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\SensorValSta.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\SensorValSta.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\SensorValSta.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\WhiteIndicatorHome.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\WhiteIndicatorHome.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\WhiteIndicatorHome.usercontrol</DependentUpon>
+    </Content>
+    <Content Include="User Control\WhiteIndicatorSelection.usercontrol">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="User Control\WhiteIndicatorSelection.usercontrol.json">
+      <SubType>Content</SubType>
+      <DependentUpon>User Control\WhiteIndicatorSelection.usercontrol</DependentUpon>
+    </Content>
+    <Folder Include="Fonts\" />
+    <Folder Include="Images" />
+    <Folder Include="Images\Manifest" />
+    <Folder Include="Images\MachineIMG" />
+    <Folder Include="Images\IO" />
+    <Folder Include="Imports" />
+    <Folder Include="Imports\Images" />
+    <Folder Include="Imports\Videos" />
+    <Folder Include="KeyboardLayouts\" />
+    <Folder Include="Localization" />
+    <Folder Include="IO_Content" />
+    <Folder Include="Main_Content" />
+    <Folder Include="Main_Content\CSS" />
+    <Folder Include="Main_Content\Dialogs" />
+    <Folder Include="Main_Content\Height measure" />
+    <Folder Include="Main_Content\ManualMode" />
+    <Folder Include="Main_Content\ManualMode\Notes" />
+    <Folder Include="Main_Content\Settings" />
+    <Folder Include="User Control" />
+    <Folder Include="Themes" />
+    <Folder Include="Themes\Base-Dark\Images\" />
+    <Folder Include="Themes\Base\" />
+    <Folder Include="Themes\Base-Dark\" />
+    <Folder Include="Server">
+      <WorkingDirectory>TE_1096_HMI_B</WorkingDirectory>
+    </Folder>
+    <Folder Include="Properties" />
+    <Content Include=".eslintrc.json">
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="Images\IO\C6015-0010.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\C6015-0010_2.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\C6015-0010_detail.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\c6015_A.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\c6015_main2.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\c6030-0060en1.jpg">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\C6030_2.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\CMMP-AS.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\Cognex2802cA.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\CP2216_small.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\CP2912-0000.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\cp2924_Connection.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\CPX Block.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\CU2005A.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\CU8801-0000.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EK1100.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EK1100A.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EK1100_Detail.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EK1110.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EK1122.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL1809.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL1809details.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL1889_D.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL1904.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL1904fullDetails.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL1918.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL1918_Detail.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL2809.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL2809details.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL2904.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL2904full.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL3054_Detail.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL3058.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL3058_D.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL3064_Detail.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL4004.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL4024.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL6002.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL6070.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL6070A.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL6631.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL6631detail.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL6652-0000.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL6652_DetailPNG.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL6910.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL6910_Detail.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\el7211.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL7221-9014.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL9181.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL9188_Detail.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL9189.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL9189detail.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL9410.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EL9576.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\EP2316_0003.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\LR-TB5000.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\LR-W500.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\LV-N12P.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\MU-N12.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\NU-EC1.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\OVERVIEW PLC - 2.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\RJ45A.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\Servobeckhoff.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\IO\Wieland_Switch.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\AboutButton.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\AlarmButton.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\button-emergencyA.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\button-emergencyB.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Coding-icon.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\gear icon.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\giphy.gif">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\HomeButton.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\info.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\info1.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\IOButton.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\JabilMasterLogo.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Loading_icon.gif">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\LoginButton.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\ManualMode.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\MenuButton - Copy.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\MenuButton.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\NOTOK1.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\OK2.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\OKA.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_1.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_10.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_11.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_12.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_13.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_14.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_2.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_3.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_4.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_5.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_6.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_7.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_8_A.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_8_B.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_8_C.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_8_D.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Pic_9.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\processing-solid - Copy.gif">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\processing-solid.gif">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Safety SwitchICO.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Shutdown_Box_Red.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\TeganInfo.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\TeganQR.PNG">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\users icon.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Images\MachineIMG\Wndow10s.png">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_00_Overview.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_01_HMI.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_02_PLC.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_03_EK1100.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_04_EL6070.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_05_EL6910.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_06_EL1918.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_07_EL1918.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_08_EL2904.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_09_EL1809.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_10_EL1889.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_11_EL2809.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_12_EL2809.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_13_EL3058.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_14_EL6631.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_15_Keyence.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="IO_Content\IO_16_Dukane.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\About.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Alarms.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Main_Content\Home.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\TcHmiLua\TcHmiLua.Config.default.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\TcHmiLua\TcHmiLua.Config.remote.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\TcHmiLua\TcHmiLua.Storage.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\TcHmiSqliteLogger\TcHmiSqliteLogger.Config.default.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\TcHmiSqliteLogger\TcHmiSqliteLogger.Config.remote.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\TcHmiSqliteLogger\TcHmiSqliteLogger.Storage.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\TcHmiUserManagement\TcHmiUserManagement.Config.default.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\TcHmiUserManagement\TcHmiUserManagement.Config.remote.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\TcHmiUserManagement\TcHmiUserManagement.Storage.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="tsconfig.tpl.json">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="tsconfig.json">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+      <DependentUpon>tsconfig.tpl.json</DependentUpon>
+    </Content>
+    <Content Include="packages.config">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="packages.xsd">
+      <SubType>Content</SubType>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="Properties\tchmiconfig.json">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Properties\tchmi.framework.Schema.tpl.json">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Properties\tchmi.framework.Schema.json">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+      <DependentUpon>Properties\tchmi.framework.Schema.tpl.json</DependentUpon>
+    </Content>
+    <Content Include="Properties\tchmi.project.Schema.tpl.json">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Properties\tchmi.project.Schema.json">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+      <DependentUpon>Properties\tchmi.project.Schema.tpl.json</DependentUpon>
+    </Content>
+    <Content Include="Properties\tchmipublish.config.json">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Properties\tchmimanifest.json">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Properties\Default.tpl">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include=".tfignore">
+      <SubType>Content</SubType>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include=".gitignore">
+      <SubType>Content</SubType>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="Fonts\Fonts.css">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Fonts\Roboto-Condensed-webfont.woff">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Themes\Base\Base.theme">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Themes\Base\BaseStyle.css">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Themes\Base\Images\Splash-320x534.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Themes\Base\Images\Splash-420x200.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Themes\Base\Images\Splash-800x600.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Themes\Base\Images\Background.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Themes\Base-Dark\Base-Dark.theme">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Themes\Base-Dark\Base-DarkStyle.css">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Themes\Base-Dark\Images\Splash-320x534.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Themes\Base-Dark\Images\Splash-420x200.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Themes\Base-Dark\Images\Splash-800x600.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Themes\Base-Dark\Images\Background.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Localization\de.tpl.localization">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Localization\en.tpl.localization">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Localization\de.localization">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+      <DependentUpon>Localization\de.tpl.localization</DependentUpon>
+    </Content>
+    <Content Include="Localization\en.localization">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+      <DependentUpon>Localization\en.tpl.localization</DependentUpon>
+    </Content>
+    <Content Include="KeyboardLayouts\German - compact.keyboard.json">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="KeyboardLayouts\US - compact.keyboard.json">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="KeyboardLayouts\Numpad (plusminus).keyboard.json">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Images\Favicon.ico">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Images\Beckhoff_Logo.svg">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Images\Manifest\launcher-icon-0-75x.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Images\Manifest\launcher-icon-1-5x.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Images\Manifest\launcher-icon-1x.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Images\Manifest\launcher-icon-2x.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Images\Manifest\launcher-icon-3x.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Images\Manifest\launcher-icon-4x.png">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Content Include="Desktop.view">
+      <SubType>Content</SubType>
+      <Visible>true</Visible>
+    </Content>
+    <Folder Include="Server\ADS\" />
+    <Folder Include="Server\TcHmiLua\" />
+    <Folder Include="Server\TcHmiSqliteLogger\" />
+    <Folder Include="Server\TcHmiSrv\" />
+    <Folder Include="Server\TcHmiUserManagement\" />
+    <Content Include="Server\ADS\ADS.Config.default.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\ADS\ADS.Config.remote.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\ADS\ADS.Storage.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\TcHmiLua\TcHmiLua.Config.default.json">
+      <SubType>Content</SubType>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="Server\TcHmiLua\TcHmiLua.Config.remote.json">
+      <SubType>Content</SubType>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="Server\TcHmiLua\TcHmiLua.Storage.json">
+      <SubType>Content</SubType>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="Server\TcHmiSqliteLogger\TcHmiSqliteLogger.Config.default.json">
+      <SubType>Content</SubType>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="Server\TcHmiSqliteLogger\TcHmiSqliteLogger.Config.remote.json">
+      <SubType>Content</SubType>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="Server\TcHmiSqliteLogger\TcHmiSqliteLogger.Storage.json">
+      <SubType>Content</SubType>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="Server\TcHmiSrv\TcHmiSrv.Config.default.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\TcHmiSrv\TcHmiSrv.Config.remote.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\TcHmiSrv\TcHmiSrv.Storage.json">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Server\TcHmiUserManagement\TcHmiUserManagement.Config.default.json">
+      <SubType>Content</SubType>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="Server\TcHmiUserManagement\TcHmiUserManagement.Config.remote.json">
+      <SubType>Content</SubType>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="Server\TcHmiUserManagement\TcHmiUserManagement.Storage.json">
+      <SubType>Content</SubType>
+      <Visible>false</Visible>
+    </Content>
+    <Folder Include="Themes\Base\Images\" />
+  </ItemGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.TypeScript.MSBuild.4.9.5\build\Microsoft.TypeScript.MSBuild.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.TypeScript.MSBuild.4.9.5\build\Microsoft.TypeScript.MSBuild.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.TypeScript.MSBuild.4.9.5\build\Microsoft.TypeScript.MSBuild.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.TypeScript.MSBuild.4.9.5\build\Microsoft.TypeScript.MSBuild.targets'))" />
+  </Target>
+  <Import Project="..\packages\Microsoft.TypeScript.MSBuild.4.9.5\build\Microsoft.TypeScript.MSBuild.targets" Condition="Exists('..\packages\Microsoft.TypeScript.MSBuild.4.9.5\build\Microsoft.TypeScript.MSBuild.targets')" />
+</Project>

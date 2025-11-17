@@ -1,0 +1,3438 @@
+<?xml version="1.0"?>
+<TcSmProject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2012/07/TcSmProject" TcSmVersion="1.0" TcVersion="3.1.4024.62">
+	<DataTypes>
+		<DataType>
+			<Name GUID="{71B58F72-0E49-50EB-B8E4-1CCD027538EC}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..8] OF BOOL</Name>
+			<BitSize>64</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000030}">BOOL</BaseType>
+			<ArrayInfo>
+				<LBound>1</LBound>
+				<Elements>8</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..5] OF BOOL</Name>
+			<BitSize>40</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000030}">BOOL</BaseType>
+			<ArrayInfo>
+				<LBound>1</LBound>
+				<Elements>5</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{2438F91B-E188-4ED7-8594-54354F9ED6A4}" Namespace="Safety" TcBaseType="true">FSOE_6</Name>
+			<BitSize>48</BitSize>
+			<SubItem>
+				<Name>FSoE CMD</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000002}">USINT</Type>
+				<BitSize>8</BitSize>
+				<BitOffs>0</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>FSoE Data</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000032}">BITARR8</Type>
+				<BitSize>8</BitSize>
+				<BitOffs>8</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>FSoE CRC_0</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000005}">UINT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>16</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>FSoE ConnID</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000005}">UINT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>32</BitOffs>
+			</SubItem>
+		</DataType>
+		<DataType>
+			<Name GUID="{B05FDAB7-3241-ACD3-D16C-0FDAF8825BC9}" AutoDeleteType="true">FSOE_7</Name>
+			<BitSize>56</BitSize>
+			<SubItem>
+				<Name>FSoE CMD</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000002}">USINT</Type>
+				<BitSize>8</BitSize>
+				<BitOffs>0</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>FSoE Data 0</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000033}">BITARR16</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>8</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>FSoE CRC_0</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000005}">UINT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>24</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>FSoE ConnID</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000005}">UINT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>40</BitOffs>
+			</SubItem>
+		</DataType>
+		<DataType>
+			<Name GUID="{18071995-0000-0000-0000-002000000001}" IecBaseType="true" AutoDeleteType="true" HideSubItems="true">ARRAY [0..0] OF BIT</Name>
+			<BitSize>1</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000010}">BIT</BaseType>
+			<ArrayInfo>
+				<LBound>0</LBound>
+				<Elements>1</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{18071995-0000-0000-0000-002000000002}" IecBaseType="true" AutoDeleteType="true" HideSubItems="true">ARRAY [0..1] OF BIT</Name>
+			<BitSize>2</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000010}">BIT</BaseType>
+			<ArrayInfo>
+				<LBound>0</LBound>
+				<Elements>2</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{18071995-0000-0000-0000-002000000010}" IecBaseType="true" AutoDeleteType="true" HideSubItems="true">ARRAY [0..1] OF BYTE</Name>
+			<BitSize>16</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
+			<ArrayInfo>
+				<LBound>0</LBound>
+				<Elements>2</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{18071995-0000-0000-0000-002000000008}" IecBaseType="true" AutoDeleteType="true" HideSubItems="true">ARRAY [0..0] OF BYTE</Name>
+			<BitSize>8</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
+			<ArrayInfo>
+				<LBound>0</LBound>
+				<Elements>1</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{18071995-0000-0000-0000-002000000004}" IecBaseType="true" AutoDeleteType="true" HideSubItems="true">ARRAY [0..3] OF BIT</Name>
+			<BitSize>4</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000010}">BIT</BaseType>
+			<ArrayInfo>
+				<LBound>0</LBound>
+				<Elements>4</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{18071995-0000-0000-0000-00200000000C}" IecBaseType="true" AutoDeleteType="true" HideSubItems="true">ARRAY [0..11] OF BIT</Name>
+			<BitSize>12</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000010}">BIT</BaseType>
+			<ArrayInfo>
+				<LBound>0</LBound>
+				<Elements>12</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{18071995-0000-0000-0000-002000000006}" IecBaseType="true" BitType="true" AutoDeleteType="true" HideSubItems="true">ARRAY [0..5] OF BIT</Name>
+			<BitSize>6</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000010}">BIT</BaseType>
+			<ArrayInfo>
+				<LBound>0</LBound>
+				<Elements>6</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{18071995-0000-0000-0000-000300000010}" IecBaseType="true" AutoDeleteType="true">ARRAY [0..15] OF BYTE</Name>
+			<BitSize>128</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
+			<ArrayInfo>
+				<LBound>0</LBound>
+				<Elements>16</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{18071995-0000-0000-0000-000300000007}" IecBaseType="true" AutoDeleteType="true">ARRAY [0..6] OF BYTE</Name>
+			<BitSize>56</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
+			<ArrayInfo>
+				<LBound>0</LBound>
+				<Elements>7</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{7214E62A-E3A1-5B92-E516-0B8AD5009CD5}">PN_Sensors_Status_761113BB</Name>
+			<BitSize>8</BitSize>
+			<SubItem>
+				<Name>Current_Value_Property</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>2</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Warning_Status</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>6</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Error_Status</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>7</BitOffs>
+			</SubItem>
+		</DataType>
+		<DataType>
+			<Name GUID="{55D4901E-A518-0280-D44A-E9A0F16EB5F4}">PN_External_Input_Response_03081123</Name>
+			<BitSize>8</BitSize>
+			<SubItem>
+				<Name>External_Input_Response_1</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>0</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>External_Input_Response_2</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>1</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>External_Input_Response_3</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>2</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>External_Input_Response_4</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>3</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>External_Input_Response_5</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>4</BitOffs>
+			</SubItem>
+		</DataType>
+		<DataType>
+			<Name GUID="{B68240C1-2D59-512C-D4C8-CE64D89F33B3}">PN_External_Input_Requests_30533A94</Name>
+			<BitSize>8</BitSize>
+			<SubItem>
+				<Name>External_Input_Request_1</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>0</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>External_Input_Request_2</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>1</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>External_Input_Request_3</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>2</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>External_Input_Request_4</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>3</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>External_Input_Request_5</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>4</BitOffs>
+			</SubItem>
+		</DataType>
+		<DataType>
+			<Name GUID="{DC10DA27-10FE-EEA6-207E-BC13F0959EE2}">PN_Sensor_Outputs_C3942109</Name>
+			<BitSize>8</BitSize>
+			<SubItem>
+				<Name>Output_1</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>0</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Output_2</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>1</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Output_3</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>2</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Output_4</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>3</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Output_5</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>4</BitOffs>
+			</SubItem>
+		</DataType>
+		<DataType>
+			<Name GUID="{908BEA41-5361-0636-A762-8E0A6E0F337A}">PN_Sensor_Status_E600D4E9</Name>
+			<BitSize>8</BitSize>
+			<SubItem>
+				<Name>Current_Value_Invalid</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>1</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Current_Value_Under_Range</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>2</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Current_Value_Over_Range</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>3</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Warning_Status</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>6</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Error_Status</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>7</BitOffs>
+			</SubItem>
+		</DataType>
+	</DataTypes>
+	<ImageDatas>
+		<ImageData Id="1000">424dd6020000000000003600000028000000100000000e0000000100180000000000a0020000c40e0000c40e00000000000000000000ff00ffc0c0c0c0c0c0c0c0c0c0c0c0808080808080808080808080808080808080ff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0c0c0c0c0c0c0808080c0c0c0000000c0c0c0000000808080ff00ffff00ffff00ffff00ffff00ffff00ffc0c0c000bfff00bfffc0c0c0808080c0c0c000ffffc0c0c000ffff808080ff00ffff00ffff00ffff00ffff00ffff00ffc0c0c000bfff00bfffc0c0c0808080c0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffc0c0c000bfff00bfffc0c0c0808080c0c0c0000000c0c0c0000000808080ff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0c0c0c0c0c0c0808080c0c0c0ff0000c0c0c0ff0000808080ff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0c0c0c0c0c0c0808080c0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0c0c0c0c0c0c0808080c0c0c0000000c0c0c0000000808080ff00ffff00ffff00ffff00ffff00ffff00ffc0c0c000bfff00bfffc0c0c0808080c0c0c00000ffc0c0c00000ff808080ff00ffff00ffff00ffff00ffff00ffff00ffc0c0c000bfff00bfffc0c0c0808080c0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffc0c0c000bfff00bfffc0c0c0808080c0c0c0000000c0c0c0000000808080ff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0c0c0c0c0c0c0808080c0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0c0c0c0c0c0c0808080c0c0c0008000c0c0c0008000808080ff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0c0c0c0c0c0c0808080c0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ff</ImageData>
+		<ImageData Id="1001">424dd6020000000000003600000028000000100000000e0000000100180000000000a002000000000000000000000000000000000000ff00ffff00ffff00ffff00ffff00ffff00ff808080808080808080808080808080808080808080808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0808080808080808080c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0808080808080808080c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0808080808080808080c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0808080808080808080c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0808080808080808080c0c0c0c0c0c0808080ff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0c0c0c00000ffc0c0c0c0c0c0c0c0c0808080ff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0c0c0c00000ffc0c0c0c0c0c0c0c0c0808080ff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0c0c0c000ff00c0c0c0c0c0c0c0c0c0808080ff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ff</ImageData>
+		<ImageData Id="1002">424dd6020000000000003600000028000000100000000e0000000100180000000000a002000000000000000000000000000000000000ff00ffff00ffff00ffff00ffff00ffff00ff008066008099008066008099008066ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff00ffff00000000ffff000000008099ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff00ffff00ffff00ffff00ffff008066ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff00ffff00ffff00ffff00ffff008099ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff00ffff00000000ffff000000008066ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff00ffffff000000ffffff0000008099ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff00ffff00ffff00ffff00ffff008066ff00ffff00ffff00ffff00ffff00ff66009999006666009999006666009999006600ffff00000000ffff000000008099ff00ffff00ffff00ffff00ffff00ff99006666009999006666009999006666009900ffff0000ff00ffff0000ff008066ff00ffff00ffff00ffff00ffff00ff66009999006666009999006666009999006600ffff00ffff00ffff00ffff008099ff00ffff00ffff00ffff00ffff00ff99006666009999006666009999006666009900ffff00000000ffff000000008066ff00ffff00ffff00ffff00ffff00ff66009999006666009999006666009999006600ffff00ffff00ffff00ffff008099ff00ffff00ffff00ffff00ffff00ff99006666009999006666009999006666009900ffff00800000ffff008000008066ff00ffff00ffff00ffff00ffff00ff66009999006666009999006666009999006600ffff00ffff00ffff00ffff008099ff00ffff00ffff00ffff00ffff00ff</ImageData>
+		<ImageData Id="1003">424dd6020000000000003600000028000000100000000e0000000100180000000000a0020000120b0000120b00000000000000000000ff00ffff00ffff00ffff00ffff00ffff00ff808080808080808080808080808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0000000c0c0c0000000808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c000ffffc0c0c000ffff808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0000000c0c0c0000000808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0ff0000c0c0c0ff0000808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ff0000ff0000ff0000ff0000ff0000ff0000ffc0c0c0000000c0c0c0000000808080ff00ffff00ffff00ffff00ffff00ff0000ff0000ff0000ff0000ff0000ff0000ffc0c0c00000ffc0c0c00000ff808080ff00ffff00ffff00ffff00ffff00ff0000ff0000ff0000ff0000ff0000ff0000ffc0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ff0000ff0000ff0000ff0000ff0000ff0000ffc0c0c0000000c0c0c0000000808080ff00ffff00ffff00ffff00ffff00ff0000ff0000ff0000ff0000ff0000ff0000ffc0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ff0000ff0000ff0000ff0000ff0000ff0000ffc0c0c0008000c0c0c0008000808080ff00ffff00ffff00ffff00ffff00ff0000ff0000ff0000ff0000ff0000ff0000ffc0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ff</ImageData>
+		<ImageData Id="1004">424dd6020000000000003600000028000000100000000e0000000100180000000000a0020000c40e0000c40e00000000000000000000ff00ffff00ffff00ffff00ffff00ffff00ff808080808080808080808080808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0000000c0c0c0000000808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c000ffffc0c0c000ffff808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0000000c0c0c0000000808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0ff0000c0c0c0ff0000808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ff00ff0000ff0000ff0000ff0000ff0000ff00c0c0c0000000c0c0c0000000808080ff00ffff00ffff00ffff00ffff00ff00ff0000ff0000ff0000ff0000ff0000ff00c0c0c00000ffc0c0c00000ff808080ff00ffff00ffff00ffff00ffff00ff00ff0000ff0000ff0000ff0000ff0000ff00c0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ff00ff0000ff0000ff0000ff0000ff0000ff00c0c0c0000000c0c0c0000000808080ff00ffff00ffff00ffff00ffff00ff00ff0000ff0000ff0000ff0000ff0000ff00c0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ff00ff0000ff0000ff0000ff0000ff0000ff00c0c0c0008000c0c0c0008000808080ff00ffff00ffff00ffff00ffff00ff00ff0000ff0000ff0000ff0000ff0000ff00c0c0c0c0c0c0c0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ff</ImageData>
+		<ImageData Id="1005">424dd6020000000000003600000028000000100000000e0000000100180000000000a0020000c40e0000c40e00000000000000000000ff00ffff00ffff00ffff00ffff00ffff00ff808080808080808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffc0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ff007fff007fff007fff007fff007fff007fffc0c0c0c0c0c0808080ff00ffff00ffff00ffff00ffff00ffff00ffff00ff</ImageData>
+	</ImageDatas>
+	<Project ProjectGUID="{DA1C5596-1772-451E-8A1F-52ED662F570E}" TargetNetId="172.18.233.21.1.1" Target64Bit="true" ShowHideConfigurations="#x6">
+		<System>
+			<Settings MaxCpus="4">
+				<Cpu/>
+				<Cpu CpuId="1"/>
+				<Cpu CpuId="2"/>
+				<IoIdleTask Affinity="#x00000004"/>
+			</Settings>
+			<Licenses CacheOrCheckLicensesOnStartup="true">
+				<Target BkhfOrder="01519408">
+					<ManualSelect>{796D380F-D49E-4C0C-A05F-500052FAC883}</ManualSelect>
+					<TargetSelect TargetId="2">{796D380F-D49E-4C0C-A05F-500052FAC883}</TargetSelect>
+					<TargetSelect TargetId="2">{66689887-CCBD-452C-AC9A-039D997C6E66}</TargetSelect>
+					<LicenseDevice DongleHardwareId="2" DongleDevice="#x03020002" DongleLevel="50" DongleSystemId="{3264C829-E49B-12C4-A12E-A50534BAD19F}" DongleSerialNumber="000bqwkl"/>
+				</Target>
+			</Licenses>
+			<Tasks>
+				<Task Id="3" Priority="20" CycleTime="100000" AmsPort="350" Affinity="#x00000001" AdtTasks="true">
+					<Name>PlcTask</Name>
+				</Task>
+				<Task Id="4" Priority="1" CycleTime="20000" AmsPort="351" Affinity="#x00000001" AdtTasks="true">
+					<Name>FastTask</Name>
+				</Task>
+				<Task Id="5" Priority="2" CycleTime="1000000" AmsPort="352" Affinity="#x00000002" AdtTasks="true">
+					<Name>HMITask</Name>
+				</Task>
+			</Tasks>
+		</System>
+		<Plc>
+			<Project GUID="{AA1FBBE6-6005-412D-843C-84B294079EF3}" Name="TE1096" PrjFilePath="TE1096\TE1096.plcproj" TmcFilePath="TE1096\TE1096.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcPath="TE1096\TE1096.tmc" TmcHash="{EC0EEC81-C1EE-651B-C3CF-89C883962DE7}">
+					<Name>TE1096 Instance</Name>
+					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
+					<Vars VarGrpType="1" ContextId="1" AreaNo="16">
+						<Name>PlcTask Inputs</Name>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[0].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[1].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[2].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[3].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[4].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[5].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[6].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[7].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[8].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[9].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[10].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[11].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[12].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[13].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[14].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[15].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[16].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[17].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[18].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[19].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwTerminalInfo[20].nTerminal_State</Name>
+							<Comment><![CDATA[ Terminal State from IO Terminal Info Data]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwBoxInfo[15].nPnIoBoxState</Name>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwBoxInfo[15].nPnIoBoxDiag</Name>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwBoxInfo[16].nPnIoBoxState</Name>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dwBoxInfo[16].nPnIoBoxDiag</Name>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T04_EL1918.iEStop_HMI_Ch1</Name>
+							<Comment><![CDATA[ EL1918 channel 1]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T04_EL1918.iEStop_HMI_Ch2</Name>
+							<Comment><![CDATA[ EL1918 channel 2]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T04_EL1918.iResetButton</Name>
+							<Comment><![CDATA[ EL1918 channel 3]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T04_EL1918.iFrontDoor_Chn1</Name>
+							<Comment><![CDATA[ EL1918 channel 4]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T04_EL1918.iFrontDoor_Chn2</Name>
+							<Comment><![CDATA[ EL1918 channel 5]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T04_EL1918.iFrontDoor_FeedBack</Name>
+							<Comment><![CDATA[ EL1918 channel 6]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T04_EL1918.iFesto_MS6_ValveFeedback</Name>
+							<Comment><![CDATA[ EL1918 channel 7]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T04_EL1918.iFesto_MS6_DumpValve</Name>
+							<Comment><![CDATA[ EL1918 channel 8]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T05_EL1918.iLeftTuchButton_Ch1</Name>
+							<Comment><![CDATA[ EL1918 channel 1  ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T05_EL1918.iLeftTuchButton_Ch2</Name>
+							<Comment><![CDATA[ EL1918 channel 2 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T05_EL1918.iRightTuchButton_Ch1</Name>
+							<Comment><![CDATA[ EL1918 channel 3]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T05_EL1918.iRightTuchButton_Ch2</Name>
+							<Comment><![CDATA[ EL1918 channel 4	   ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T05_EL1918.iSafetyFlap_Ch1</Name>
+							<Comment><![CDATA[ EL1918 channel 5	   ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T05_EL1918.iSafetyFlap_Ch2</Name>
+							<Comment><![CDATA[ EL1918 channel 6]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T05_EL1918.iDukane_EStopStat</Name>
+							<Comment><![CDATA[ EL1918 channel 7]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T05_EL1918.iSpare</Name>
+							<Comment><![CDATA[ EL1918 channel 8]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iStartButton</Name>
+							<Comment><![CDATA[ EL1809 channel 1]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iStopButton</Name>
+							<Comment><![CDATA[ EL1809 channel 2]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iUp_24v_OK</Name>
+							<Comment><![CDATA[ EL1809 channel 3]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iUs_24v_OK</Name>
+							<Comment><![CDATA[ EL1809 channel 4]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iTable_Position_S1</Name>
+							<Comment><![CDATA[ EL1809 channel 5 		     			]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iTable_Position_S2</Name>
+							<Comment><![CDATA[ EL1809 channel 6]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iIndex_Table_Completed</Name>
+							<Comment><![CDATA[ EL1809 channel 7 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iIndex_Table_Locked</Name>
+							<Comment><![CDATA[ EL1809 channel 8 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iIndex_Table_Ready</Name>
+							<Comment><![CDATA[ EL1809 channel 9 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iNestSupportCylRetract</Name>
+							<Comment><![CDATA[ EL1809 channel 10]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iNestSupportCylExtend</Name>
+							<Comment><![CDATA[ EL1809 channel 11	   ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iPartPresentNest</Name>
+							<Comment><![CDATA[ EL1809 channel 12]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iPartPresentWeld</Name>
+							<Comment><![CDATA[ EL1809 channel 13]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iProbeCylRetracted</Name>
+							<Comment><![CDATA[ EL1809 channel 14]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iProbeCylExtended</Name>
+							<Comment><![CDATA[ EL1809 channel 15]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T07_EL1809.iTable_Position_S3</Name>
+							<Comment><![CDATA[ EL1809 channel 16]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iDukane_Home_ProgStatOut_1</Name>
+							<Comment><![CDATA[ EL1809 channel 1]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iDukane_Teaching_ProgStatOut_2</Name>
+							<Comment><![CDATA[ EL1809 channel 2]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iDukane_Alarm_ProgStatOut_3</Name>
+							<Comment><![CDATA[ EL1809 channel 3]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iDukane_InCycle_ProgStatOut_4</Name>
+							<Comment><![CDATA[ EL1809 channel 4]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iDukane_UltrasoundStatus</Name>
+							<Comment><![CDATA[ EL1809 channel 5 		     			]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iDukane_AnyFaultStatus</Name>
+							<Comment><![CDATA[ EL1809 channel 6]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iDukane_OverloadStatus</Name>
+							<Comment><![CDATA[ EL1809 channel 7 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iDukane_BadPartStatus</Name>
+							<Comment><![CDATA[ EL1809 channel 8]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iDukane_GoodPartStatus</Name>
+							<Comment><![CDATA[ EL1809 channel 9]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iDukane_ReadyStatus</Name>
+							<Comment><![CDATA[ EL1809 channel 10]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iDukane_TopofStrokeStatus</Name>
+							<Comment><![CDATA[ EL1809 channel 11]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iEL1809_Ch12</Name>
+							<Comment><![CDATA[ EL1809 channel 12	   ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iEL1809_Ch13</Name>
+							<Comment><![CDATA[ EL1809 channel 13   ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iEL1809_Ch14</Name>
+							<Comment><![CDATA[ EL1809 channel 14 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iEL1809_Ch15</Name>
+							<Comment><![CDATA[ EL1809 channel 15  ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T08_EL1889.iEL1809_Ch16</Name>
+							<Comment><![CDATA[ EL1809 channel 16  	]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T12_EL3058.iMainAirPressure</Name>
+							<Comment><![CDATA[ EL3058 channel 01	]]></Comment>
+							<Type>INT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T12_EL3058.iEL3058_Ch02</Name>
+							<Comment><![CDATA[ EL3058 channel 02 ]]></Comment>
+							<Type>INT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T12_EL3058.iEL3058_Ch03</Name>
+							<Comment><![CDATA[ EL3058 channel 03 ]]></Comment>
+							<Type>INT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T12_EL3058.iEL3058_Ch04</Name>
+							<Comment><![CDATA[ EL3058 channel 04 	]]></Comment>
+							<Type>INT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T12_EL3058.iEL3058_Ch05</Name>
+							<Comment><![CDATA[ EL3058 channel 05	]]></Comment>
+							<Type>INT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T12_EL3058.iEL3058_Ch06</Name>
+							<Comment><![CDATA[ EL3058 channel 06 ]]></Comment>
+							<Type>INT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T12_EL3058.iEL3058_Ch07</Name>
+							<Comment><![CDATA[ EL3058 channel 07 ]]></Comment>
+							<Type>INT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T12_EL3058.iEL3058_Ch08</Name>
+							<Comment><![CDATA[ EL3058 channel 08 ]]></Comment>
+							<Type>INT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T12_EL3058.iUnderrange</Name>
+							<Type GUID="{71B58F72-0E49-50EB-B8E4-1CCD027538EC}">ARRAY [1..8] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T12_EL3058.iOverrange</Name>
+							<Type GUID="{71B58F72-0E49-50EB-B8E4-1CCD027538EC}">ARRAY [1..8] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T12_EL3058.iError</Name>
+							<Type GUID="{71B58F72-0E49-50EB-B8E4-1CCD027538EC}">ARRAY [1..8] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.dldCurrValProp</Name>
+							<Comment><![CDATA[ Terminal 	]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.dldWarningStat</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.dldErrorStt</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.dldExtInpResp</Name>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt21Output</Name>
+							<Comment><![CDATA[GT2 Keyence Sensor 1]]></Comment>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt21CurrValInv</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt21CurrValUndR</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt21CurrValOvrR</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt21WarningStat</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt21ErrorStat</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt21ExtInpRes</Name>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt21CurrentValue</Name>
+							<Type>DINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt22Output</Name>
+							<Comment><![CDATA[GT2 Keyence Sensor 2	]]></Comment>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt22CurrValInv</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt22CurrValUndR</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt22CurrValOvrR</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt22WarningStat</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt22ErrorStat</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt22ExtInpRes</Name>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt22CurrentValue</Name>
+							<Type>DINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt23Output</Name>
+							<Comment><![CDATA[GT2 Keyence Sensor 3]]></Comment>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt23CurrValInv</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt23CurrValUndR</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt23CurrValOvrR</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt23WarningStat</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt23ErrorStat</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt23ExtInpRes</Name>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt23CurrentValue</Name>
+							<Type>DINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt24Output</Name>
+							<Comment><![CDATA[GT2 Keyence Sensor 4]]></Comment>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt24CurrValInv</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt24CurrValUndR</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt24CurrValOvrR</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt24WarningStat</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt24ErrorStat</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt24ExtInpRes</Name>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt24CurrentValue</Name>
+							<Type>DINT</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyStart</Name>
+							<Comment><![CDATA[ Output in Safety PLC
+Flags]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyReset</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyFB_Err</Name>
+							<Comment><![CDATA[Outs]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyCom_Err</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyIN_Run</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyOut_Err</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyDoorLocked</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyError</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyAirError</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyAirPressurising</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyAirOK</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyEstopDoorOK</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyEstopDoorPresOK</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafetyEstopDorrPresLoc</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafety_AirNotON</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bSafety_StatusOK</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bTwoHandsOut</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bDoorClosed</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bEstopOK</Name>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bFlapOK</Name>
+							<Type>BOOL</Type>
+						</Var>
+					</Vars>
+					<Vars VarGrpType="2" ContextId="1" AreaNo="17">
+						<Name>PlcTask Outputs</Name>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qStartButton_Indicator</Name>
+							<Comment><![CDATA[ EL2809 channel 1]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qRESETButton_Indicator</Name>
+							<Comment><![CDATA[ EL2809 channel 2]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qLED_RED_Ind</Name>
+							<Comment><![CDATA[ EL2809 channel 3 			]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qLED_GREEN_Ind</Name>
+							<Comment><![CDATA[ EL2809 channel 4 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_B</Name>
+							<Comment><![CDATA[ EL2809 channel 5]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_A</Name>
+							<Comment><![CDATA[ EL2809 channel 6 	]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qNestSupportCylRetract_Down</Name>
+							<Comment><![CDATA[ EL2809 channel 7	]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qNestSupportCylExtend_Up</Name>
+							<Comment><![CDATA[ EL2809 channel 8	]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qExtractorFanOnOff</Name>
+							<Comment><![CDATA[ EL2809 channel 9]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qProbeCylExtend</Name>
+							<Comment><![CDATA[ EL2809 channel 10   	]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qProbeCylRetract</Name>
+							<Comment><![CDATA[ EL2809 channel 11	]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qSpare_12</Name>
+							<Comment><![CDATA[ EL2809 channel 12 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qSpare_13</Name>
+							<Comment><![CDATA[ EL2809 channel 13 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qSpare_14</Name>
+							<Comment><![CDATA[ EL2809 channel 14 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qSpare_15</Name>
+							<Comment><![CDATA[ EL2809 channel 15 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T09_EL2809.qSpare_16</Name>
+							<Comment><![CDATA[ EL2809 channel 16  ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_0</Name>
+							<Comment><![CDATA[ EL2809 channel 01 	]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_1</Name>
+							<Comment><![CDATA[ EL2809 channel 02 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_2</Name>
+							<Comment><![CDATA[ EL2809 channel 03 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_3</Name>
+							<Comment><![CDATA[ EL2809 channel 04 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_4</Name>
+							<Comment><![CDATA[ EL2809 channel 05 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qDukane_SystemLatchReset</Name>
+							<Comment><![CDATA[ EL2809 channel 06 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qDukane_AutoCycleStop</Name>
+							<Comment><![CDATA[ EL2809 channel 07 	]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qDukane_FrontPanelLockOut</Name>
+							<Comment><![CDATA[ EL2809 channel 08]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qDukane_UltraSoundActivCycleStart</Name>
+							<Comment><![CDATA[ EL2809 channel 09 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qDukane_RelayActiveaWeldCycle</Name>
+							<Comment><![CDATA[ EL2809 channel 10 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qEL2809_Ch11</Name>
+							<Comment><![CDATA[ EL2809 channel 11 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qEL2809_Ch12</Name>
+							<Comment><![CDATA[ EL2809 channel 12 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qEL2809_Ch13</Name>
+							<Comment><![CDATA[ EL2809 channel 13 	]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qEL2809_Ch14</Name>
+							<Comment><![CDATA[ EL2809 channel 14 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qEL2809_Ch15</Name>
+							<Comment><![CDATA[ EL2809 channel 15 ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_T10_EL2809.qEL2809_Ch16</Name>
+							<Comment><![CDATA[ EL2809 channel 16 	]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.dldExtInpRespOut</Name>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt21ExtInpResOut</Name>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt22ExtInpResOut</Name>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt23ExtInpResOut</Name>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_B01_DL_PN1.gt24ExtInpResOut</Name>
+							<Type GUID="{29CAAFD0-28B6-D9D0-3B0E-64B337839191}">ARRAY [1..5] OF BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bStartSafety</Name>
+							<Comment><![CDATA[ Start Safety - Input to Safety PLC ]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bResetSafety</Name>
+							<Comment><![CDATA[ Aknowedge Safety Error - Input to Safety PLC]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bLockDoorSafety</Name>
+							<Comment><![CDATA[ Lock the Safety Door - Input to Safety PLC]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bAirPressureOK</Name>
+							<Comment><![CDATA[ Air Pressure above Lower Limit - Input to Safety PLC]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bResetAir</Name>
+							<Comment><![CDATA[ Reset signal for the Air Pressure - Input to Safety PLC]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+						<Var>
+							<Name>GVL_IO.dw_SAFETY.bPLCNoAllarm</Name>
+							<Comment><![CDATA[ Plc has no Allarms - Input to Safety PLC]]></Comment>
+							<Type>BOOL</Type>
+						</Var>
+					</Vars>
+					<UnrestoredVarLinks ImportTime="2025-02-16T15:35:27">
+						<OwnerA Name="InputDst" Prefix="TIPC^TE1096^TE1096 Instance" Type="1">
+							<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 7 (EL1809)">
+								<Link VarA="GVL_IO.dw_T10_EL1809.iEL1809_Ch12_B" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="Channel 1^Input" Size="1" RestoreInfo="ANotFound"/>
+							</OwnerB>
+						</OwnerA>
+					</UnrestoredVarLinks>
+					<Contexts>
+						<Context>
+							<Id>0</Id>
+							<Name>FastTask</Name>
+							<ManualConfig>
+								<OTCID>#x02010040</OTCID>
+							</ManualConfig>
+							<Priority>1</Priority>
+							<CycleTime>2000000</CycleTime>
+						</Context>
+						<Context>
+							<Id>1</Id>
+							<Name>PlcTask</Name>
+							<ManualConfig>
+								<OTCID>#x02010030</OTCID>
+							</ManualConfig>
+							<Priority>20</Priority>
+							<CycleTime>10000000</CycleTime>
+						</Context>
+					</Contexts>
+					<TaskPouOids>
+						<TaskPouOid Prio="1" OTCID="#x08502002"/>
+						<TaskPouOid Prio="20" OTCID="#x08502001"/>
+					</TaskPouOids>
+				</Instance>
+			</Project>
+			<PlcAuxTask Affinity="#x00000002"/>
+		</Plc>
+		<Safety>
+			<Project GUID="{2BF6BC02-1BB8-4FC8-9C55-4D8C69910FB6}" Name="SAFETY_TE1096" PrjFilePath="SAFETY_TE1096\SAFETY_TE1096.splcProj" TmcFilePath="SAFETY_TE1096\SAFETY_TE1096.tmc" GeneralArchiveSettings="#x000f" TargetArchiveSettings="#x0007" FileArchiveSettings="#x000e">
+				<Instance Id="#x01010010" KeepUnrestoredLinks="2">
+					<Name>SAFETY_TE1096 Instance</Name>
+					<TmcDesc GUID="{72A6D5B8-E98C-4604-8B90-09D1F8AB38A9}">
+						<Name>Safety</Name>
+						<InitSequence>PO</InitSequence>
+						<Contexts>
+							<Context>
+								<Id>1</Id>
+								<Name>Default</Name>
+							</Context>
+						</Contexts>
+					</TmcDesc>
+				</Instance>
+			</Project>
+		</Safety>
+		<Io>
+			<Device Id="2" DevType="111" DevFlags="#x0003" AmsPort="28674" AmsNetId="172.18.233.21.3.1" RemoteName="Device 2 (EtherCAT)" InfoImageId="2">
+				<Name>Device 2 (EtherCAT)</Name>
+				<AddressInfo>
+					<Pnp>
+						<DeviceDesc>EtherCAT (TwinCAT-Intel PCI Ethernet Adapter (Gigab</DeviceDesc>
+						<DeviceName>\DEVICE\{7A5AF605-CC6F-4623-933F-AE48D0740584}</DeviceName>
+						<DeviceData>0001057f6216</DeviceData>
+					</Pnp>
+				</AddressInfo>
+				<Image Id="1" AddrType="9" ImageType="3">
+					<Name>Image</Name>
+				</Image>
+				<Box Id="1" BoxType="9099">
+					<Name>Term 1 (EK1100)</Name>
+					<ImageId>1000</ImageId>
+					<EtherCAT SlaveType="1" PdiType="#x0d00" CycleMBoxPollingTime="0" VendorId="#x00000002" ProductCode="#x044c2c52" RevisionNo="#x00120000" PortPhys="305" MaxSlotCount="256" MaxSlotGroupCount="1" SlotPdoIncrement="1" SlotIndexIncrement="16" Type="EK1100 EtherCAT Coupler (2A E-Bus)" Desc="EK1100" PortABoxInfo="#x00ffffff"/>
+					<Box Id="2" BoxType="9099" BoxFlags="#x00000020">
+						<Name>Term 2 (EL6070-0033)</Name>
+						<ImageId>1001</ImageId>
+						<EtherCAT SlaveType="2" PdiType="#x0005" MboxDataLinkLayer="true" StateMBoxPolling="true" CycleMBoxPollingTime="0" CoeType="35" FoeType="1" VendorId="#x00000002" ProductCode="#x17b63052" RevisionNo="#x00130021" InfoDataAddr="true" RepeatSupport="true" TimeoutMailbox2="3000" CheckRevisionNoType="3" PortPhys="51" MaxSlotCount="256" MaxSlotGroupCount="1" SlotPdoIncrement="1" SlotIndexIncrement="16" Type="EL6070-0033 1Ch. Licence key terminal, individual licences" Desc="EL6070-0033" PortABoxInfo="#x01000001">
+							<SyncMan>001000012600010001000000300000010001001026010000</SyncMan>
+							<SyncMan>001100012200010002000000300000010001001122010000</SyncMan>
+							<Fmmu>00000000000000000d0800010100000003000000000000000000000000000000</Fmmu>
+							<MBoxUserCmdData>004003000a00000000000000030010000000000000000000000000000000000020f3100502000000010000</MBoxUserCmdData>
+							<CoeProfile ProfileNo="43914121" DisplayName="Licensing"/>
+						</EtherCAT>
+					</Box>
+					<Box Id="3" BoxType="9099" BoxFlags="#x00000020">
+						<Name>Term 3 (EL6910)</Name>
+						<ImageId>1002</ImageId>
+						<EtherCAT SlaveType="2" PdiType="#x0005" MboxDataLinkLayer="true" StateMBoxPolling="true" CycleMBoxPollingTime="0" CoeType="3" FoeType="1" VendorId="#x00000002" ProductCode="#x1afe3052" RevisionNo="#x00150000" InfoDataAddr="true" RepeatSupport="true" TimeoutStateChange1="5000" TimeoutMailbox2="10000" TComSupport="true" PortPhys="51" DebugMemory="8" SafetyLogicSupported="true" MaxSlotCount="256" MaxSlotGroupCount="1" SlotPdoIncrement="1" SlotIndexIncrement="16" Type="EL6910, TwinSAFE PLC" Desc="EL6910" PortABoxInfo="#x01000002">
+							<SyncMan>001000012600010001000000000100010001001026010000</SyncMan>
+							<SyncMan>001100012200010002000000000100010001001122010000</SyncMan>
+							<SyncMan>001217002400010003000000000000000200001224010000</SyncMan>
+							<SyncMan>001d16002000010004000000000000000200001d20010000</SyncMan>
+							<SyncMan>002e00002400000003000000000000000000002e24000000</SyncMan>
+							<SyncMan>002f00002000000004000000000000000000002f20000000</SyncMan>
+							<Fmmu>0000000000000000001200020100000001000000060000000200000000000000</Fmmu>
+							<Fmmu>0000000000000000001d00010100000002000000060000000300000000000000</Fmmu>
+							<Fmmu>00000000000000000d0800010100000003000000000000000000000000000000</Fmmu>
+							<Fmmu>0000000000000000000000020000000001000000060000000400010000000000</Fmmu>
+							<Fmmu>0000000000000000000000010000000002000000060000000500010000000000</Fmmu>
+							<BootStrapData>0010f400f410f400</BootStrapData>
+							<MBoxUserCmdData>004003000a0000001f000000030010000000000000000000000000000000000020f31005020000000100456e61626c6520446961674d65737361676520617320656d657267656e637900</MBoxUserCmdData>
+							<Pdo Name="ConnectionInputs" Index="#x1a00" Flags="#x2011" SyncMan="3">
+								<Entry Name="Message_5 TxPDO" Index="#x7000" Sub="#x01">
+									<Type GUID="{2438F91B-E188-4ED7-8594-54354F9ED6A4}" Namespace="Safety">FSOE_6</Type>
+								</Entry>
+								<Entry Name="Message_23 TxPDO" Index="#x7000" Sub="#x02">
+									<Type GUID="{2438F91B-E188-4ED7-8594-54354F9ED6A4}" Namespace="Safety">FSOE_6</Type>
+								</Entry>
+								<Entry Name="Message_24 TxPDO" Index="#x7000" Sub="#x03">
+									<Type GUID="{2438F91B-E188-4ED7-8594-54354F9ED6A4}" Namespace="Safety">FSOE_6</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="ConnectionOutputs" Index="#x1600" InOut="1" Flags="#x2011" SyncMan="2">
+								<Entry Name="Message_5 RxPDO" Index="#x6000" Sub="#x01">
+									<Type GUID="{2438F91B-E188-4ED7-8594-54354F9ED6A4}" Namespace="Safety">FSOE_6</Type>
+								</Entry>
+								<Entry Name="Message_23 RxPDO" Index="#x6000" Sub="#x02">
+									<Type GUID="{B05FDAB7-3241-ACD3-D16C-0FDAF8825BC9}">FSOE_7</Type>
+								</Entry>
+								<Entry Name="Message_24 RxPDO" Index="#x6000" Sub="#x03">
+									<Type GUID="{B05FDAB7-3241-ACD3-D16C-0FDAF8825BC9}">FSOE_7</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="StandardInputs" Index="#x1bf0" Flags="#x2011" SyncMan="3">
+								<Entry Name="Standard Out Var 8" Index="#x7000" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 9" Index="#x7000" Sub="#x02">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 10" Index="#x7000" Sub="#x03">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 11" Index="#x7000" Sub="#x04">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 12" Index="#x7000" Sub="#x05">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 13" Index="#x7000" Sub="#x06">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 14" Index="#x7000" Sub="#x07">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 15" Index="#x7000" Sub="#x08">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 17" Index="#x7000" Sub="#x09">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 19" Index="#x7000" Sub="#x0a">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 20" Index="#x7000" Sub="#x0b">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 21" Index="#x7000" Sub="#x0c">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 22" Index="#x7000" Sub="#x0d">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 25" Index="#x7000" Sub="#x0e">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard Out Var 28" Index="#x7000" Sub="#x0f">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry>
+									<Type GUID="{18071995-0000-0000-0000-002000000001}">ARRAY [0..0] OF BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="StandardOutputs" Index="#x17f0" InOut="1" Flags="#x2011" SyncMan="2">
+								<Entry Name="Standard In Var 1" Index="#x6000" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard In Var 2" Index="#x6000" Sub="#x02">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard In Var 6" Index="#x6000" Sub="#x03">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard In Var 7" Index="#x6000" Sub="#x04">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard In Var 16" Index="#x6000" Sub="#x05">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Standard In Var 18" Index="#x6000" Sub="#x06">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry>
+									<Type GUID="{18071995-0000-0000-0000-002000000002}">ARRAY [0..1] OF BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="FSLOGIC Inputs" Index="#x1bff" Flags="#x0011" SyncMan="3">
+								<Entry Name="Safe Logic State" Index="#xf100" Sub="#x01">
+									<Type>USINT</Type>
+								</Entry>
+								<Entry Name="Cycle Counter" Index="#xf100" Sub="#x02">
+									<Type>USINT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="FSLOGIC Outputs" Index="#x17ff" InOut="1" Flags="#x0011" SyncMan="2">
+								<Entry>
+									<Type GUID="{18071995-0000-0000-0000-002000000010}">ARRAY [0..1] OF BYTE</Type>
+								</Entry>
+							</Pdo>
+							<CoeProfile ProfileNo="5001"/>
+						</EtherCAT>
+					</Box>
+					<Box Id="15" BoxType="9099" BoxFlags="#x00000020">
+						<Name>Term 4 (EL1918)</Name>
+						<ImageId>1002</ImageId>
+						<EtherCAT SlaveType="2" PdiType="#x0005" MboxDataLinkLayer="true" StateMBoxPolling="true" CycleMBoxPollingTime="0" CoeType="3" FoeType="1" VendorId="#x00000002" ProductCode="#x077e3052" RevisionNo="#x00110000" InfoDataAddr="true" RepeatSupport="true" TimeoutStateChange1="5000" TimeoutMailbox2="10000" TComSupport="true" PortPhys="51" DebugMemory="8" SafetyLogicSupported="true" MaxSlotCount="2" Type="EL1918, 8Ch. Safety Input 24V, TwinSAFE" Desc="EL1918" PortABoxInfo="#x01000003">
+							<SyncMan>001000012600010001000000000100010001001026010000</SyncMan>
+							<SyncMan>001100012200010002000000000100010001001122010000</SyncMan>
+							<SyncMan>001208002400010003000000000000000800001224010000</SyncMan>
+							<SyncMan>001d09002000010004000000000000000900001d20010000</SyncMan>
+							<SyncMan>002e00002400000003000000000000000000002e24000000</SyncMan>
+							<SyncMan>002f00002000000004000000000000000000002f20000000</SyncMan>
+							<Fmmu>0000000000000000001200020100000001000000060000000200000000000000</Fmmu>
+							<Fmmu>0000000000000000001d00010100000002000000060000000300000000000000</Fmmu>
+							<Fmmu>00000000000000000d0800010100000003000000000000000000000000000000</Fmmu>
+							<Fmmu>0000000000000000000000020000000001000000060000000400010000000000</Fmmu>
+							<Fmmu>0000000000000000000000010000000002000000060000000500010000000000</Fmmu>
+							<BootStrapData>0010f400f410f400</BootStrapData>
+							<SuName></SuName>
+							<SuName></SuName>
+							<SuTask>#x00000000</SuTask>
+							<SuTask>#x00000000</SuTask>
+							<MBoxUserCmdData>004003000a0000001f000000030010000000000000000000000000000000000020f31005020000000100456e61626c6520446961674d65737361676520617320656d657267656e637900</MBoxUserCmdData>
+							<Pdo Name="FSoE Inputs" Index="#x1a00" Flags="#x0091" SyncMan="3">
+								<Entry Name="FSOE__FSoE Command" Index="#x6080" Sub="#x01">
+									<Type>USINT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 1.Input" Index="#x6001" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 1.Module Fault" Index="#x6002" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 2.Input" Index="#x6011" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 2.Module Fault" Index="#x6012" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 3.Input" Index="#x6021" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 3.Module Fault" Index="#x6022" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 4.Input" Index="#x6031" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 4.Module Fault" Index="#x6032" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 5.Input" Index="#x6041" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 5.Module Fault" Index="#x6042" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 6.Input" Index="#x6051" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 6.Module Fault" Index="#x6052" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 7.Input" Index="#x6061" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 7.Module Fault" Index="#x6062" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 8.Input" Index="#x6071" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 8.Module Fault" Index="#x6072" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSoE CRC 000" Index="#x6080" Sub="#x03">
+									<Type>UINT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSoE Connection ID" Index="#x6080" Sub="#x02">
+									<Type>UINT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="FSoE Outputs" Index="#x1600" InOut="1" Flags="#x0091" SyncMan="2">
+								<Entry Name="FSOE__FSoE Command" Index="#x7080" Sub="#x01">
+									<Type>USINT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 1.ErrAck" Index="#x7002" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 2.ErrAck" Index="#x7012" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 3.ErrAck" Index="#x7022" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 4.ErrAck" Index="#x7032" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 5.ErrAck" Index="#x7042" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 6.ErrAck" Index="#x7052" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 7.ErrAck" Index="#x7062" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 8.ErrAck" Index="#x7072" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSoE CRC 000" Index="#x7080" Sub="#x03">
+									<Type>UINT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSoE Connection ID" Index="#x7080" Sub="#x02">
+									<Type>UINT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="FSLOGIC Inputs" Index="#x1bff" Flags="#x0091" SyncMan="3">
+								<Entry Name="Safe Logic State" Index="#xf100" Sub="#x01">
+									<Type>USINT</Type>
+								</Entry>
+								<Entry Name="Cycle Counter" Index="#xf100" Sub="#x02">
+									<Type>USINT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="FSLOGIC Outputs" Index="#x17ff" InOut="1" Flags="#x0091" SyncMan="2">
+								<Entry>
+									<Type GUID="{18071995-0000-0000-0000-002000000010}">ARRAY [0..1] OF BYTE</Type>
+								</Entry>
+							</Pdo>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="45290377"/>
+							<Slot Name="FSOE-Slot">
+								<SlotData>0000000001000400000000000000000000000000000000000000000000000000</SlotData>
+								<ModuleIdent>17827710</ModuleIdent>
+								<Module Id="#x03090007" Type="FSOE" Class="1918">
+									<Name>Module 1 (FSOE)</Name>
+									<ImageId>407</ImageId>
+									<ModuleData>020000007e07100100002c000000000000000000000000000000000000000000</ModuleData>
+									<PdoIndex>6656</PdoIndex>
+									<PdoIndex>5632</PdoIndex>
+									<CoeProfile ProfileNo="#x00bf1389"/>
+								</Module>
+							</Slot>
+							<Slot Name="FSLOGIC">
+								<SlotData>0000010001000400000000000000000000000000000000000000000000000000</SlotData>
+								<ModuleIdent>691</ModuleIdent>
+								<Module Id="#x03090008" Type="FSLOGIC" Class="FSLOGIC">
+									<Name>Module 2 (FSLOGIC)</Name>
+									<ImageId>407</ImageId>
+									<ModuleData>02000000b3020000000004000000000000000000000000000000000000000000</ModuleData>
+									<PdoIndex>7167</PdoIndex>
+									<PdoIndex>6143</PdoIndex>
+								</Module>
+							</Slot>
+						</EtherCAT>
+					</Box>
+					<Box Id="16" BoxType="9099" BoxFlags="#x00000020">
+						<Name>Term 5 (EL1918)</Name>
+						<ImageId>1002</ImageId>
+						<EtherCAT SlaveType="2" PdiType="#x0005" MboxDataLinkLayer="true" StateMBoxPolling="true" CycleMBoxPollingTime="0" CoeType="3" FoeType="1" VendorId="#x00000002" ProductCode="#x077e3052" RevisionNo="#x00110000" InfoDataAddr="true" RepeatSupport="true" TimeoutStateChange1="5000" TimeoutMailbox2="10000" TComSupport="true" PortPhys="51" DebugMemory="8" SafetyLogicSupported="true" MaxSlotCount="2" Type="EL1918, 8Ch. Safety Input 24V, TwinSAFE" Desc="EL1918" PortABoxInfo="#x0100000f">
+							<SyncMan>001000012600010001000000000100010001001026010000</SyncMan>
+							<SyncMan>001100012200010002000000000100010001001122010000</SyncMan>
+							<SyncMan>001208002400010003000000000000000800001224010000</SyncMan>
+							<SyncMan>001d09002000010004000000000000000900001d20010000</SyncMan>
+							<SyncMan>002e00002400000003000000000000000000002e24000000</SyncMan>
+							<SyncMan>002f00002000000004000000000000000000002f20000000</SyncMan>
+							<Fmmu>0000000000000000001200020100000001000000060000000200000000000000</Fmmu>
+							<Fmmu>0000000000000000001d00010100000002000000060000000300000000000000</Fmmu>
+							<Fmmu>00000000000000000d0800010100000003000000000000000000000000000000</Fmmu>
+							<Fmmu>0000000000000000000000020000000001000000060000000400010000000000</Fmmu>
+							<Fmmu>0000000000000000000000010000000002000000060000000500010000000000</Fmmu>
+							<BootStrapData>0010f400f410f400</BootStrapData>
+							<SuName></SuName>
+							<SuName></SuName>
+							<SuTask>#x00000000</SuTask>
+							<SuTask>#x00000000</SuTask>
+							<MBoxUserCmdData>004003000a0000001f000000030010000000000000000000000000000000000020f31005020000000100456e61626c6520446961674d65737361676520617320656d657267656e637900</MBoxUserCmdData>
+							<Pdo Name="FSoE Inputs" Index="#x1a00" Flags="#x0091" SyncMan="3">
+								<Entry Name="FSOE__FSoE Command" Index="#x6080" Sub="#x01">
+									<Type>USINT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 1.Input" Index="#x6001" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 1.Module Fault" Index="#x6002" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 2.Input" Index="#x6011" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 2.Module Fault" Index="#x6012" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 3.Input" Index="#x6021" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 3.Module Fault" Index="#x6022" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 4.Input" Index="#x6031" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 4.Module Fault" Index="#x6032" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 5.Input" Index="#x6041" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 5.Module Fault" Index="#x6042" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 6.Input" Index="#x6051" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 6.Module Fault" Index="#x6052" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 7.Input" Index="#x6061" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 7.Module Fault" Index="#x6062" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 8.Input" Index="#x6071" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 8.Module Fault" Index="#x6072" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSoE CRC 000" Index="#x6080" Sub="#x03">
+									<Type>UINT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSoE Connection ID" Index="#x6080" Sub="#x02">
+									<Type>UINT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="FSoE Outputs" Index="#x1600" InOut="1" Flags="#x0091" SyncMan="2">
+								<Entry Name="FSOE__FSoE Command" Index="#x7080" Sub="#x01">
+									<Type>USINT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 1.ErrAck" Index="#x7002" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 2.ErrAck" Index="#x7012" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 3.ErrAck" Index="#x7022" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 4.ErrAck" Index="#x7032" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 5.ErrAck" Index="#x7042" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 6.ErrAck" Index="#x7052" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 7.ErrAck" Index="#x7062" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSIN Module 8.ErrAck" Index="#x7072" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSoE CRC 000" Index="#x7080" Sub="#x03">
+									<Type>UINT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSoE Connection ID" Index="#x7080" Sub="#x02">
+									<Type>UINT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="FSLOGIC Inputs" Index="#x1bff" Flags="#x0091" SyncMan="3">
+								<Entry Name="Safe Logic State" Index="#xf100" Sub="#x01">
+									<Type>USINT</Type>
+								</Entry>
+								<Entry Name="Cycle Counter" Index="#xf100" Sub="#x02">
+									<Type>USINT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="FSLOGIC Outputs" Index="#x17ff" InOut="1" Flags="#x0091" SyncMan="2">
+								<Entry>
+									<Type GUID="{18071995-0000-0000-0000-002000000010}">ARRAY [0..1] OF BYTE</Type>
+								</Entry>
+							</Pdo>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="12522377"/>
+							<CoeProfile ProfileNo="45290377"/>
+							<Slot Name="FSOE-Slot">
+								<SlotData>0000000001000400000000000000000000000000000000000000000000000000</SlotData>
+								<ModuleIdent>17827710</ModuleIdent>
+								<Module Id="#x03090009" Type="FSOE" Class="1918">
+									<Name>Module 1 (FSOE)</Name>
+									<ImageId>407</ImageId>
+									<ModuleData>020000007e07100100002c000000000000000000000000000000000000000000</ModuleData>
+									<PdoIndex>6656</PdoIndex>
+									<PdoIndex>5632</PdoIndex>
+									<CoeProfile ProfileNo="#x00bf1389"/>
+								</Module>
+							</Slot>
+							<Slot Name="FSLOGIC">
+								<SlotData>0000010001000400000000000000000000000000000000000000000000000000</SlotData>
+								<ModuleIdent>691</ModuleIdent>
+								<Module Id="#x0309000a" Type="FSLOGIC" Class="FSLOGIC">
+									<Name>Module 2 (FSLOGIC)</Name>
+									<ImageId>407</ImageId>
+									<ModuleData>02000000b3020000000004000000000000000000000000000000000000000000</ModuleData>
+									<PdoIndex>7167</PdoIndex>
+									<PdoIndex>6143</PdoIndex>
+								</Module>
+							</Slot>
+						</EtherCAT>
+					</Box>
+					<Box Id="6" BoxType="9099" BoxFlags="#x00000020">
+						<Name>Term 6 (EL2904)</Name>
+						<ImageId>118</ImageId>
+						<EtherCAT SlaveType="2" PdiType="#x0005" MboxDataLinkLayer="true" StateMBoxPolling="true" CycleMBoxPollingTime="0" CoeType="3" FoeType="1" VendorId="#x00000002" ProductCode="#x0b583052" RevisionNo="#x00130000" InfoDataAddr="true" TimeoutMailbox2="2000" CheckRevisionNoType="3" PortPhys="51" MaxSlotCount="2" Type="EL2904, 4 Ch. Safety Output 24V, 0.5A, TwinSAFE" Desc="EL2904" PortABoxInfo="#x01000010">
+							<SyncMan>001000012600010001000000400000010001001026010000</SyncMan>
+							<SyncMan>001100012200010002000000400000010001001122010000</SyncMan>
+							<SyncMan>001208002400010003000000000000000800001224010000</SyncMan>
+							<SyncMan>001906002000010004000000000000000600001920010000</SyncMan>
+							<Fmmu>0000000000000000001200020100000001000000000000000000000000000000</Fmmu>
+							<Fmmu>0000000000000000001900010100000002000000000000000000000000000000</Fmmu>
+							<Fmmu>00000000000000000d0800010100000003000000000000000000000000000000</Fmmu>
+							<BootStrapData>0018f400f418f400</BootStrapData>
+							<Pdo Name="TxPDO" Index="#x1a00" Flags="#x0090" SyncMan="3">
+								<Entry Name="FSOE__FSoE Slave CMD" Index="#x6000" Sub="#x01">
+									<Type>USINT</Type>
+								</Entry>
+								<Entry Name="FSOE__">
+									<Type GUID="{18071995-0000-0000-0000-002000000008}">ARRAY [0..0] OF BYTE</Type>
+								</Entry>
+								<Entry Name="FSOE__FSoE Slave CRC_0" Index="#x6000" Sub="#x03">
+									<Type>UINT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSoE Slave ConnID" Index="#x6000" Sub="#x02">
+									<Type>UINT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="RxPDO" Index="#x1600" InOut="1" Flags="#x0090" SyncMan="2">
+								<Entry Name="FSOE__FSoE Master CMD" Index="#x7000" Sub="#x01">
+									<Type>USINT</Type>
+								</Entry>
+								<Entry Name="FSOE__OutputChannel1" Index="#x7001" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__OutputChannel2" Index="#x7001" Sub="#x02">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__OutputChannel3" Index="#x7001" Sub="#x03">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__OutputChannel4" Index="#x7001" Sub="#x04">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__">
+									<Type GUID="{18071995-0000-0000-0000-002000000004}">ARRAY [0..3] OF BIT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSoE Master CRC_0" Index="#x7000" Sub="#x03">
+									<Type>UINT</Type>
+								</Entry>
+								<Entry Name="FSOE__FSoE Master ConnID" Index="#x7000" Sub="#x02">
+									<Type>UINT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="RxPDO" Index="#x1601" InOut="1" Flags="#x0090" SyncMan="2">
+								<Entry Name="Output Channel 1" Index="#x7010" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Output Channel 2" Index="#x7010" Sub="#x02">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Output Channel 3" Index="#x7010" Sub="#x03">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry Name="Output Channel 4" Index="#x7010" Sub="#x04">
+									<Type>BIT</Type>
+								</Entry>
+								<Entry>
+									<Type GUID="{18071995-0000-0000-0000-00200000000C}">ARRAY [0..11] OF BIT</Type>
+								</Entry>
+							</Pdo>
+							<CoeProfile ProfileNo="5001"/>
+							<CoeProfile ProfileNo="13112201"/>
+							<Slot Name="">
+								<SlotData>0000010001000400000000000000000000000000000000000000000000000000</SlotData>
+								<ModuleIdent>290</ModuleIdent>
+								<Module Id="#x03090005" Type="FSOES" Class="290">
+									<Name>Module 1 (FSOES)</Name>
+									<ImageId>118</ImageId>
+									<ModuleData>020000002201000000000c000000000000000000000000000000000000000000</ModuleData>
+									<PdoIndex>6656</PdoIndex>
+									<PdoIndex>5632</PdoIndex>
+									<CoeProfile ProfileNo="#x00001389"/>
+								</Module>
+							</Slot>
+							<Slot Name="">
+								<SlotData>0000010001000400000000000000000000000000000000000000000000000000</SlotData>
+								<ModuleIdent>200</ModuleIdent>
+								<Module Id="#x03090006" Type="DO" Class="200">
+									<Name>Module 2 (DO)</Name>
+									<ImageId>118</ImageId>
+									<ModuleData>02000000c8000000000004000000000000000000000000000000000000000000</ModuleData>
+									<PdoIndex>5633</PdoIndex>
+								</Module>
+							</Slot>
+						</EtherCAT>
+					</Box>
+					<Box Id="7" BoxType="9099">
+						<Name>Term 7 (EL1809)</Name>
+						<ImageId>7</ImageId>
+						<EtherCAT SlaveType="1" PdiType="#x0104" CycleMBoxPollingTime="0" VendorId="#x00000002" ProductCode="#x07113052" RevisionNo="#x00120000" RepeatSupport="true" PortPhys="51" MaxSlotCount="256" MaxSlotGroupCount="1" SlotPdoIncrement="1" SlotIndexIncrement="16" Type="EL1809 16Ch. Dig. Input 24V, 3ms" Desc="EL1809" PortABoxInfo="#x01000006">
+							<SyncMan>001002000000010004000000000000000200001000010000</SyncMan>
+							<Fmmu>0000000000000000001000010100000002000000000000000000000000000000</Fmmu>
+							<Pdo Name="Channel 1" Index="#x1a00" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6000" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 2" Index="#x1a01" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6010" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 3" Index="#x1a02" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6020" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 4" Index="#x1a03" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6030" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 5" Index="#x1a04" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6040" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 6" Index="#x1a05" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6050" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 7" Index="#x1a06" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6060" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 8" Index="#x1a07" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6070" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 9" Index="#x1a08" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6080" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 10" Index="#x1a09" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6090" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 11" Index="#x1a0a" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x60a0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 12" Index="#x1a0b" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x60b0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 13" Index="#x1a0c" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x60c0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 14" Index="#x1a0d" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x60d0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 15" Index="#x1a0e" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x60e0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 16" Index="#x1a0f" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x60f0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+						</EtherCAT>
+					</Box>
+					<Box Id="8" BoxType="9099">
+						<Name>Term 8 (EL1889)</Name>
+						<ImageId>7</ImageId>
+						<EtherCAT SlaveType="1" PdiType="#x0104" CycleMBoxPollingTime="0" VendorId="#x00000002" ProductCode="#x07613052" RevisionNo="#x00130000" RepeatSupport="true" CheckRevisionNoType="3" PortPhys="51" MaxSlotCount="256" MaxSlotGroupCount="1" SlotPdoIncrement="1" SlotIndexIncrement="16" Type="EL1889 16Ch. Dig. Input 24V, 3ms, negative" Desc="EL1889" PortABoxInfo="#x01000007">
+							<SyncMan>001002000000010004000000000000000200001000010000</SyncMan>
+							<Fmmu>0000000000000000001000010100000002000000000000000000000000000000</Fmmu>
+							<Pdo Name="Channel 1" Index="#x1a00" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6000" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 2" Index="#x1a01" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6010" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 3" Index="#x1a02" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6020" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 4" Index="#x1a03" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6030" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 5" Index="#x1a04" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6040" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 6" Index="#x1a05" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6050" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 7" Index="#x1a06" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6060" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 8" Index="#x1a07" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6070" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 9" Index="#x1a08" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6080" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 10" Index="#x1a09" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x6090" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 11" Index="#x1a0a" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x60a0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 12" Index="#x1a0b" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x60b0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 13" Index="#x1a0c" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x60c0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 14" Index="#x1a0d" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x60d0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 15" Index="#x1a0e" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x60e0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 16" Index="#x1a0f" Flags="#x0011" SyncMan="0">
+								<Entry Name="Input" Index="#x60f0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+						</EtherCAT>
+					</Box>
+					<Box Id="9" BoxType="9099">
+						<Name>Term 9 (EL2809-0015)</Name>
+						<ImageId>1003</ImageId>
+						<EtherCAT SlaveType="1" PdiType="#x0104" CycleMBoxPollingTime="0" VendorId="#x00000002" ProductCode="#x0af93052" RevisionNo="#x0010000f" RepeatSupport="true" PortPhys="51" MaxSlotCount="256" MaxSlotGroupCount="1" SlotPdoIncrement="1" SlotIndexIncrement="16" Type="EL2809-0015 16Ch. Dig. Output 24V DC, 0.35A, not short-circuit proof" Desc="EL2809-0015" PortABoxInfo="#x01000008">
+							<SyncMan>000f01004400010003000000000000000100000f44090000</SyncMan>
+							<SyncMan>010f01004400010003000000000000000100010f44090000</SyncMan>
+							<Fmmu>0000000000000000000f00020100000001000000000000000000000000000000</Fmmu>
+							<Pdo Name="Channel 1" Index="#x1600" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7000" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 2" Index="#x1601" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7010" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 3" Index="#x1602" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7020" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 4" Index="#x1603" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7030" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 5" Index="#x1604" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7040" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 6" Index="#x1605" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7050" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 7" Index="#x1606" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7060" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 8" Index="#x1607" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7070" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 9" Index="#x1608" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x7080" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 10" Index="#x1609" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x7090" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 11" Index="#x160a" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x70a0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 12" Index="#x160b" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x70b0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 13" Index="#x160c" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x70c0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 14" Index="#x160d" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x70d0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 15" Index="#x160e" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x70e0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 16" Index="#x160f" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x70f0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+						</EtherCAT>
+					</Box>
+					<Box Id="10" BoxType="9099">
+						<Name>Term 10 (EL2809-0015)</Name>
+						<ImageId>1003</ImageId>
+						<EtherCAT SlaveType="1" PdiType="#x0104" CycleMBoxPollingTime="0" VendorId="#x00000002" ProductCode="#x0af93052" RevisionNo="#x0010000f" RepeatSupport="true" PortPhys="51" MaxSlotCount="256" MaxSlotGroupCount="1" SlotPdoIncrement="1" SlotIndexIncrement="16" Type="EL2809-0015 16Ch. Dig. Output 24V DC, 0.35A, not short-circuit proof" Desc="EL2809-0015" PortABoxInfo="#x01000009">
+							<SyncMan>000f01004400010003000000000000000100000f44090000</SyncMan>
+							<SyncMan>010f01004400010003000000000000000100010f44090000</SyncMan>
+							<Fmmu>0000000000000000000f00020100000001000000000000000000000000000000</Fmmu>
+							<Pdo Name="Channel 1" Index="#x1600" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7000" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 2" Index="#x1601" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7010" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 3" Index="#x1602" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7020" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 4" Index="#x1603" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7030" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 5" Index="#x1604" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7040" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 6" Index="#x1605" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7050" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 7" Index="#x1606" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7060" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 8" Index="#x1607" InOut="1" Flags="#x0011" SyncMan="0">
+								<Entry Name="Output" Index="#x7070" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 9" Index="#x1608" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x7080" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 10" Index="#x1609" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x7090" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 11" Index="#x160a" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x70a0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 12" Index="#x160b" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x70b0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 13" Index="#x160c" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x70c0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 14" Index="#x160d" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x70d0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 15" Index="#x160e" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x70e0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Channel 16" Index="#x160f" InOut="1" Flags="#x0011" SyncMan="1">
+								<Entry Name="Output" Index="#x70f0" Sub="#x01">
+									<Type>BIT</Type>
+								</Entry>
+							</Pdo>
+						</EtherCAT>
+					</Box>
+					<Box Id="11" BoxType="9099" BoxFlags="#x00000020">
+						<Name>Term 11 (EL3058)</Name>
+						<ImageId>1004</ImageId>
+						<EtherCAT SlaveType="2" PdiType="#x0405" MboxDataLinkLayer="true" StateMBoxPolling="true" CycleMBoxPollingTime="0" CoeType="7" FoeType="1" VendorId="#x00000002" ProductCode="#x0bf23052" RevisionNo="#x00150000" InfoDataAddr="true" TimeoutMailbox2="2000" CheckRevisionNoType="3" PortPhys="51" SdoUploadWithMaxLength="true" MaxSlotCount="256" MaxSlotGroupCount="1" SlotPdoIncrement="1" SlotIndexIncrement="16" Type="EL3058 8Ch. Ana. Input 4-20mA" Desc="EL3058" PortABoxInfo="#x0100000a">
+							<SyncMan>001080002600010001000000800080008000001026010000</SyncMan>
+							<SyncMan>801080002200010002000000800080008000801022010000</SyncMan>
+							<SyncMan>001100000400000003000000000000000000001104000000</SyncMan>
+							<SyncMan>801120002000010004000000000000002000801120010000</SyncMan>
+							<Fmmu>0000000000000000801100010100000002000000000000000000000000000000</Fmmu>
+							<Fmmu>00000000000000000d0800010100000003000000000000000000000000000000</Fmmu>
+							<BootStrapData>0010f400f410f400</BootStrapData>
+							<Pdo Name="AI Standard Channel 1" Index="#x1a00" Flags="#x0010" SyncMan="3">
+								<ExcludePdo>#x1a01</ExcludePdo>
+								<Entry Name="Status__Underrange" Index="#x6000" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Underrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Overrange" Index="#x6000" Sub="#x02" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Overrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 1" Index="#x6000" Sub="#x03">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit1
+Bit1: Value bigger/equal Limit1]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 2" Index="#x6000" Sub="#x05">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit2
+Bit1: Value bigger/equal Limit2]]></Comment>
+								</Entry>
+								<Entry Name="Status__Error" Index="#x6000" Sub="#x07" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit set when Over- or Underrange]]></Comment>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000001}">ARRAY [0..0] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000006}">ARRAY [0..5] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__TxPDO State" Index="#x6000" Sub="#x0f">
+									<Type>BIT</Type>
+									<Comment><![CDATA[TRUE when this TxPDO is not valid]]></Comment>
+								</Entry>
+								<Entry Name="Status__TxPDO Toggle" Index="#x6000" Sub="#x10">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit toggles everytime when new value available]]></Comment>
+								</Entry>
+								<Entry Name="Value" Index="#x6000" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Compact Channel 1" Index="#x1a01" Flags="#x0010">
+								<ExcludePdo>#x1a00</ExcludePdo>
+								<Entry Name="Value" Index="#x6000" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Standard Channel 2" Index="#x1a02" Flags="#x0010" SyncMan="3">
+								<ExcludePdo>#x1a03</ExcludePdo>
+								<Entry Name="Status__Underrange" Index="#x6010" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Underrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Overrange" Index="#x6010" Sub="#x02" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Overrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 1" Index="#x6010" Sub="#x03">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit1
+Bit1: Value bigger/equal Limit1]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 2" Index="#x6010" Sub="#x05">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit2
+Bit1: Value bigger/equal Limit2]]></Comment>
+								</Entry>
+								<Entry Name="Status__Error" Index="#x6010" Sub="#x07" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit set when Over- or Underrange]]></Comment>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000001}">ARRAY [0..0] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000006}">ARRAY [0..5] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__TxPDO State" Index="#x6010" Sub="#x0f">
+									<Type>BIT</Type>
+									<Comment><![CDATA[TRUE when this TxPDO is not valid]]></Comment>
+								</Entry>
+								<Entry Name="Status__TxPDO Toggle" Index="#x6010" Sub="#x10">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit toggles everytime when new value available]]></Comment>
+								</Entry>
+								<Entry Name="Value" Index="#x6010" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Compact Channel 2" Index="#x1a03" Flags="#x0010">
+								<ExcludePdo>#x1a02</ExcludePdo>
+								<Entry Name="Value" Index="#x6010" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Standard Channel 3" Index="#x1a04" Flags="#x0010" SyncMan="3">
+								<ExcludePdo>#x1a05</ExcludePdo>
+								<Entry Name="Status__Underrange" Index="#x6020" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Underrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Overrange" Index="#x6020" Sub="#x02" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Overrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 1" Index="#x6020" Sub="#x03">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit1
+Bit1: Value bigger/equal Limit1]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 2" Index="#x6020" Sub="#x05">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit2
+Bit1: Value bigger/equal Limit2]]></Comment>
+								</Entry>
+								<Entry Name="Status__Error" Index="#x6020" Sub="#x07" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit set when Over- or Underrange]]></Comment>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000001}">ARRAY [0..0] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000006}">ARRAY [0..5] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__TxPDO State" Index="#x6020" Sub="#x0f">
+									<Type>BIT</Type>
+									<Comment><![CDATA[TRUE when this TxPDO is not valid]]></Comment>
+								</Entry>
+								<Entry Name="Status__TxPDO Toggle" Index="#x6020" Sub="#x10">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit toggles everytime when new value available]]></Comment>
+								</Entry>
+								<Entry Name="Value" Index="#x6020" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Compact Channel 3" Index="#x1a05" Flags="#x0010">
+								<ExcludePdo>#x1a04</ExcludePdo>
+								<Entry Name="Value" Index="#x6020" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Standard Channel 4" Index="#x1a06" Flags="#x0010" SyncMan="3">
+								<ExcludePdo>#x1a07</ExcludePdo>
+								<Entry Name="Status__Underrange" Index="#x6030" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Underrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Overrange" Index="#x6030" Sub="#x02" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Overrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 1" Index="#x6030" Sub="#x03">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit1
+Bit1: Value bigger/equal Limit1]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 2" Index="#x6030" Sub="#x05">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit2
+Bit1: Value bigger/equal Limit2]]></Comment>
+								</Entry>
+								<Entry Name="Status__Error" Index="#x6030" Sub="#x07" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit set when Over- or Underrange]]></Comment>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000001}">ARRAY [0..0] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000006}">ARRAY [0..5] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__TxPDO State" Index="#x6030" Sub="#x0f">
+									<Type>BIT</Type>
+									<Comment><![CDATA[TRUE when this TxPDO is not valid]]></Comment>
+								</Entry>
+								<Entry Name="Status__TxPDO Toggle" Index="#x6030" Sub="#x10">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit toggles everytime when new value available]]></Comment>
+								</Entry>
+								<Entry Name="Value" Index="#x6030" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Compact Channel 4" Index="#x1a07" Flags="#x0010">
+								<ExcludePdo>#x1a06</ExcludePdo>
+								<Entry Name="Value" Index="#x6030" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Standard Channel 5" Index="#x1a08" Flags="#x0010" SyncMan="3">
+								<ExcludePdo>#x1a09</ExcludePdo>
+								<Entry Name="Status__Underrange" Index="#x6040" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Underrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Overrange" Index="#x6040" Sub="#x02" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Overrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 1" Index="#x6040" Sub="#x03">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit1
+Bit1: Value bigger/equal Limit1]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 2" Index="#x6040" Sub="#x05">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit2
+Bit1: Value bigger/equal Limit2]]></Comment>
+								</Entry>
+								<Entry Name="Status__Error" Index="#x6040" Sub="#x07" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit set when Over- or Underrange]]></Comment>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000001}">ARRAY [0..0] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000006}">ARRAY [0..5] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__TxPDO State" Index="#x6040" Sub="#x0f">
+									<Type>BIT</Type>
+									<Comment><![CDATA[TRUE when this TxPDO is not valid]]></Comment>
+								</Entry>
+								<Entry Name="Status__TxPDO Toggle" Index="#x6040" Sub="#x10">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit toggles everytime when new value available]]></Comment>
+								</Entry>
+								<Entry Name="Value" Index="#x6040" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Compact Channel 5" Index="#x1a09" Flags="#x0010">
+								<ExcludePdo>#x1a08</ExcludePdo>
+								<Entry Name="Value" Index="#x6040" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Standard Channel 6" Index="#x1a0a" Flags="#x0010" SyncMan="3">
+								<ExcludePdo>#x1a0b</ExcludePdo>
+								<Entry Name="Status__Underrange" Index="#x6050" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Underrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Overrange" Index="#x6050" Sub="#x02" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Overrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 1" Index="#x6050" Sub="#x03">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit1
+Bit1: Value bigger/equal Limit1]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 2" Index="#x6050" Sub="#x05">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit2
+Bit1: Value bigger/equal Limit2]]></Comment>
+								</Entry>
+								<Entry Name="Status__Error" Index="#x6050" Sub="#x07" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit set when Over- or Underrange]]></Comment>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000001}">ARRAY [0..0] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000006}">ARRAY [0..5] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__TxPDO State" Index="#x6050" Sub="#x0f">
+									<Type>BIT</Type>
+									<Comment><![CDATA[TRUE when this TxPDO is not valid]]></Comment>
+								</Entry>
+								<Entry Name="Status__TxPDO Toggle" Index="#x6050" Sub="#x10">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit toggles everytime when new value available]]></Comment>
+								</Entry>
+								<Entry Name="Value" Index="#x6050" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Compact Channel 6" Index="#x1a0b" Flags="#x0010">
+								<ExcludePdo>#x1a0a</ExcludePdo>
+								<Entry Name="Value" Index="#x6050" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Standard Channel 7" Index="#x1a0c" Flags="#x0010" SyncMan="3">
+								<ExcludePdo>#x1a0d</ExcludePdo>
+								<Entry Name="Status__Underrange" Index="#x6060" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Underrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Overrange" Index="#x6060" Sub="#x02" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Overrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 1" Index="#x6060" Sub="#x03">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit1
+Bit1: Value bigger/equal Limit1]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 2" Index="#x6060" Sub="#x05">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit2
+Bit1: Value bigger/equal Limit2]]></Comment>
+								</Entry>
+								<Entry Name="Status__Error" Index="#x6060" Sub="#x07" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit set when Over- or Underrange]]></Comment>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000001}">ARRAY [0..0] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000006}">ARRAY [0..5] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__TxPDO State" Index="#x6060" Sub="#x0f">
+									<Type>BIT</Type>
+									<Comment><![CDATA[TRUE when this TxPDO is not valid]]></Comment>
+								</Entry>
+								<Entry Name="Status__TxPDO Toggle" Index="#x6060" Sub="#x10">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit toggles everytime when new value available]]></Comment>
+								</Entry>
+								<Entry Name="Value" Index="#x6060" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Compact Channel 7" Index="#x1a0d" Flags="#x0010">
+								<ExcludePdo>#x1a0c</ExcludePdo>
+								<Entry Name="Value" Index="#x6060" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Standard Channel 8" Index="#x1a0e" Flags="#x0010" SyncMan="3">
+								<ExcludePdo>#x1a0f</ExcludePdo>
+								<Entry Name="Status__Underrange" Index="#x6070" Sub="#x01" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Underrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Overrange" Index="#x6070" Sub="#x02" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Overrange event active]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 1" Index="#x6070" Sub="#x03">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit1
+Bit1: Value bigger/equal Limit1]]></Comment>
+								</Entry>
+								<Entry Name="Status__Limit 2" Index="#x6070" Sub="#x05">
+									<Type>BIT2</Type>
+									<Comment><![CDATA[Bit0: Value smaller/equal Limit2
+Bit1: Value bigger/equal Limit2]]></Comment>
+								</Entry>
+								<Entry Name="Status__Error" Index="#x6070" Sub="#x07" Flags="#x00008020">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit set when Over- or Underrange]]></Comment>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000001}">ARRAY [0..0] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__">
+									<Type GUID="{18071995-0000-0000-0000-002000000006}">ARRAY [0..5] OF BIT</Type>
+								</Entry>
+								<Entry Name="Status__TxPDO State" Index="#x6070" Sub="#x0f">
+									<Type>BIT</Type>
+									<Comment><![CDATA[TRUE when this TxPDO is not valid]]></Comment>
+								</Entry>
+								<Entry Name="Status__TxPDO Toggle" Index="#x6070" Sub="#x10">
+									<Type>BIT</Type>
+									<Comment><![CDATA[Bit toggles everytime when new value available]]></Comment>
+								</Entry>
+								<Entry Name="Value" Index="#x6070" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="AI Compact Channel 8" Index="#x1a0f" Flags="#x0010">
+								<ExcludePdo>#x1a0e</ExcludePdo>
+								<Entry Name="Value" Index="#x6070" Sub="#x11" Flags="#x00040000">
+									<Type>INT</Type>
+								</Entry>
+							</Pdo>
+							<CoeProfile ProfileNo="19665801"/>
+							<CoeProfile ProfileNo="19665801"/>
+							<CoeProfile ProfileNo="19665801"/>
+							<CoeProfile ProfileNo="19665801"/>
+							<CoeProfile ProfileNo="19665801"/>
+							<CoeProfile ProfileNo="19665801"/>
+							<CoeProfile ProfileNo="19665801"/>
+							<CoeProfile ProfileNo="19665801"/>
+						</EtherCAT>
+					</Box>
+					<Box Id="12" BoxType="9106" BoxFlags="#x00000020">
+						<Name>Term 12 (EL6631)</Name>
+						<ImageId>124</ImageId>
+						<EtherCAT SlaveType="5" AdsServerAddress="ac12e91502010000" FixedAdsServerNetId="true" PdiType="#x0c08" ExecIo="true" MboxDataLinkLayer="true" StateMBoxPolling="true" CycleMBoxPollingTime="0" CoeType="47" FoeType="1" VendorId="#x00000002" ProductCode="#x19e73052" RevisionNo="#x00120000" InfoDataAddr="true" InfoDataNetId="true" OwnAddrExtern="true" TimeoutStateChange1="10000" TimeoutStateChange3="20000" GenerateOwnNetId="true" InitializeOwnNetId="true" PortPhys="51" MaxSlotCount="256" MaxSlotGroupCount="1" SlotPdoIncrement="1" SlotIndexIncrement="16" Type="EL6631 PROFINET IO Controller" Desc="EL6631" PortABoxInfo="#x0100000b">
+							<SyncMan>001000042600010001000000400000040004001026010000</SyncMan>
+							<SyncMan>001400042200010002000000400000040004001422010000</SyncMan>
+							<SyncMan>00180b006400010003000000000000000000001864010000</SyncMan>
+							<SyncMan>002438002000010004000000000000000000002420010000</SyncMan>
+							<Fmmu>0000000000000000001800020100000001000000000000000000000000000000</Fmmu>
+							<Fmmu>0000000000000000002400010100000002000000000000000000000000000000</Fmmu>
+							<Fmmu>00000000000000000d0800010100000003000000000000000000000000000000</Fmmu>
+							<BootStrapData>0010000400140004</BootStrapData>
+							<Pdo Name="dl-pn1_Inputs" Index="#x1a00" Flags="#x0001" SyncMan="3">
+								<Entry Name="dl-pn1_PnIoBoxState" Index="#x6000" Sub="#x01" Flags="#x00000100">
+									<DefaultDataMask>1f001f00</DefaultDataMask>
+									<Type>UINT</Type>
+								</Entry>
+								<Entry Name="dl-pn1_PnIoBoxDiag" Index="#x6000" Sub="#x02" Flags="#x00000100">
+									<Type>UINT</Type>
+								</Entry>
+								<Entry Name="dl-pn1_SubmoduleData_1" Index="#x6001" Sub="#x01" Flags="#x00000100">
+									<Type GUID="{18071995-0000-0000-0000-000300000010}">ARRAY [0..15] OF BYTE</Type>
+								</Entry>
+								<Entry Name="dl-pn1_SubmoduleData_2" Index="#x6001" Sub="#x02" Flags="#x00000100">
+									<Type GUID="{18071995-0000-0000-0000-000300000007}">ARRAY [0..6] OF BYTE</Type>
+								</Entry>
+								<Entry Name="dl-pn1_SubmoduleData_3" Index="#x6001" Sub="#x03" Flags="#x00000100">
+									<Type GUID="{18071995-0000-0000-0000-000300000007}">ARRAY [0..6] OF BYTE</Type>
+								</Entry>
+								<Entry Name="dl-pn1_SubmoduleData_4" Index="#x6001" Sub="#x04" Flags="#x00000100">
+									<Type GUID="{18071995-0000-0000-0000-000300000007}">ARRAY [0..6] OF BYTE</Type>
+								</Entry>
+								<Entry Name="dl-pn1_SubmoduleData_5" Index="#x6001" Sub="#x05" Flags="#x00000100">
+									<Type GUID="{18071995-0000-0000-0000-000300000007}">ARRAY [0..6] OF BYTE</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="dl-pn1_Outputs" Index="#x1600" InOut="1" Flags="#x0001" SyncMan="2">
+								<Entry Name="dl-pn1_PnIoBoxCtrl" Index="#x7000" Sub="#x01" Flags="#x00000100">
+									<Type>UINT</Type>
+								</Entry>
+								<Entry Name="dl-pn1_SubmoduleData_1" Index="#x7001" Sub="#x01" Flags="#x00000100">
+									<Type>USINT</Type>
+								</Entry>
+								<Entry Name="dl-pn1_SubmoduleData_2" Index="#x7001" Sub="#x02" Flags="#x00000100">
+									<Type>USINT</Type>
+								</Entry>
+								<Entry Name="dl-pn1_SubmoduleData_3" Index="#x7001" Sub="#x03" Flags="#x00000100">
+									<Type>USINT</Type>
+								</Entry>
+								<Entry Name="dl-pn1_SubmoduleData_4" Index="#x7001" Sub="#x04" Flags="#x00000100">
+									<Type>USINT</Type>
+								</Entry>
+								<Entry Name="dl-pn1_SubmoduleData_5" Index="#x7001" Sub="#x05" Flags="#x00000100">
+									<Type>USINT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Device_1_ProtocolState" Index="#x1bfe" Flags="#x0001" SyncMan="3">
+								<Entry Name="Device_1_DevState" Index="#xf100" Sub="#x01" Flags="#x00000100">
+									<Type>UINT</Type>
+								</Entry>
+								<Entry Name="Device_1_PnIoError" Index="#xf100" Sub="#x02" Flags="#x00000100">
+									<Type>UINT</Type>
+								</Entry>
+								<Entry Name="Device_1_PnIoDiag" Index="#xf100" Sub="#x03" Flags="#x00000100">
+									<Type>UINT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="Device_1_ProtocolCtrl" Index="#x17fe" InOut="1" Flags="#x0001" SyncMan="2">
+								<Entry Name="Device_1_DevCtrl" Index="#xf200" Sub="#x01" Flags="#x00000100">
+									<Type>UINT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="ECatState" Index="#x1bff" Flags="#x0001" SyncMan="3">
+								<Entry Name="Device_1_ECatState" Index="#xf101" Sub="#x01" Flags="#x00000100">
+									<Type>UINT</Type>
+								</Entry>
+							</Pdo>
+							<Pdo Name="ECatCtrl" Index="#x17ff" InOut="1" Flags="#x0001" SyncMan="2">
+								<Entry Name="Device_1_ECatCtrl" Index="#xf201" Sub="#x01" Flags="#x00000100">
+									<Type>UINT</Type>
+								</Entry>
+							</Pdo>
+							<CoeProfile ProfileNo="5001"/>
+						</EtherCAT>
+					</Box>
+					<Box Id="13" BoxType="9099">
+						<Name>Term 13 (EL9011)</Name>
+						<ImageId>1005</ImageId>
+						<EtherCAT CycleMBoxPollingTime="0" VendorId="#x00000002" ProductCode="#x23333050" InfoDataState="false" MaxSlotCount="256" MaxSlotGroupCount="1" SlotPdoIncrement="1" SlotIndexIncrement="16" Type="EL9011 End Terminal" Desc="EL9011" PortABoxInfo="#x0100000c"/>
+					</Box>
+				</Box>
+				<EtherCAT/>
+			</Device>
+			<Device Id="1" DevType="119" AmsPort="28673" AmsNetId="172.18.233.21.2.1" RemoteName="Device 1 (EL6631)">
+				<Name>Device 1 (EL6631)</Name>
+				<DevData>000000000c00000000000000a08601005465726d2031322028454c3636333129000000000000000000000000000000000000000000000000000000000000000000000000000001001507a8c000ffffff00010599cd4f040000000000000000000000000000000000000000000000000000000000000000000000000000000000</DevData>
+				<Image Id="3" AddrType="4" ImageType="3" SizeIn="11" SizeOut="56">
+					<Name>Image</Name>
+				</Image>
+				<Box Id="4" BoxType="9121">
+					<Name>dl-pn1</Name>
+					<Comment><![CDATA[
+The GSDML is not available!
+
+GSDML Name: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+Path: $(TWINCAT3DIR)Config\Io\Profinet\
+VendorName: Keyence
+OrderNumber: DL-PN1
+HW Release Version: 1.00
+SW Release Version: 1.00]]></Comment>
+					<ImageId>121</ImageId>
+					<Vars VarGrpType="1">
+						<Name>Inputs</Name>
+						<Var>
+							<Name>PnIoBoxState</Name>
+							<Comment><![CDATA[0 = No error
+1 = Profinet device state machine is in boot mode
+2 = Device not found
+3 = The stationname is not unique
+4 = IP could not be set
+5 = IP conflict
+6 = DCP set was not successful
+7 = Watchdog error
+8 = Datahold error
+9 = RTC3: Sync mode could not be initiated
+10 = Profinet controller has a link error
+11 = The aliasname is not unique
+12 = The automatic name assignement isn't possible - wrong device type
+13 = IOC-AR is established but no application ready
+14 = IOC-AR is established but module difference
+15 = At least one InputCR is invalid, provider in stop or problemindicator is set
+16 = At least one OutputCR is invalid, provider in stop or problemindicator is set
+31 = Only for EtherCAT gateways: WC-State of cyclic EtherCAT frame is 1
+]]></Comment>
+							<Type>UINT</Type>
+						</Var>
+						<Var>
+							<Name>PnIoBoxDiag</Name>
+							<Comment><![CDATA[0x0000 = No diagnosis
+0x0001 = IOC-AR is not established
+0x0002 = IOC-AR is established
+0x0004 = IOC-AR is established but no application ready
+0x0008 = IOC-AR is established but module difference
+0x0010 = At least one AlarmCR got a diagnosis alarm
+0x0100 = At least one InputCR is invalid
+0x0200 = At least one InputCR Provider is in stop
+0x0400 = At least one InputCR Problemindicator is set
+0x1000 = At least one OutputCR is invalid
+0x2000 = At least one OutputCR Provider is in stop
+0x4000 = At least one OutputCR Problemindicator is set
+]]></Comment>
+							<Type>UINT</Type>
+							<BitOffs>16</BitOffs>
+						</Var>
+					</Vars>
+					<Vars VarGrpType="2">
+						<Name>Outputs</Name>
+						<Var>
+							<Name>PnIoBoxCtrl</Name>
+							<Type>UINT</Type>
+						</Var>
+					</Vars>
+					<Profinet DeviceId="4500" VendorId="509" FrameOffset="49152" IPAdd="c0a80716" ProtocolType="3" BoxOnDeviceTyp="119" MaxPhysSlotNr="16" InstanceServerPort="50000" InstanceClientPort="50001" InstanceId="1" InstanceNumberOfARs="1" InstanceNumberOfAPIs="1" MinDeviceInterval="64" SavePnIoBoxValues="0100" Phase="1" WatchdogFaktor="3" ReductionRatio="16" SendClockFaktor="32" MaxInputLen="1440" MaxOutputLen="1440" SendClockFactorData="2000" RedRatio="020004000800100020004000800000010002" BoxTypeInfo="DL-PN1 PROFINET IO Device" MacAdd5="14" PDOmapping="1" OutputErrorBehavior="2" GSDMLPath="$(TWINCAT3DIR)Config\Io\Profinet\GSDML-V2.3-Keyence-DL-PN1-20230224.xml" ImagePath="C:\TwinCAT\3.1\Config\Io\Profinet\GSDML-01FD-1194-DL-PN1.bmp" MainFamily="Sensors" ProductFamily="Keyence Profinet Compatible Network Unit" OrderNr="DL-PN1" DefaultDNSName="dl-pn1" VendorName="Keyence" FamDescription="Profinet Compatible Network Unit" GraphicFile="GSDML-01FD-1194-DL-PN1" SWVersion="1.00" HWVersion="1.00" AltLanguage="7">
+						<UsedGsdmlModule ModuleIdentNumber="1" ModuleName="DAP Module" InfoText="DL-PN1 PROFINET IO Device" OrderNumber="DL-PN1">
+							<Slot>0</Slot>
+						</UsedGsdmlModule>
+						<UsedGsdmlModule ModuleIdentNumber="257" Id="101" ModuleName="DL-PN1" InfoText="DL-PN1 Info. See Users Manual for Detail." ModuleCategory="DL-PN1">
+							<Slot>1</Slot>
+						</UsedGsdmlModule>
+						<UsedGsdmlModule ModuleIdentNumber="513" Id="201" ModuleName="GT2-***" InfoText="GT2 Info. See Users Manual for Detail." ModuleCategory="Slave Modules">
+							<Slot>2</Slot>
+							<Slot>3</Slot>
+							<Slot>4</Slot>
+							<Slot>5</Slot>
+							<Slot>6</Slot>
+							<Slot>7</Slot>
+							<Slot>8</Slot>
+							<Slot>9</Slot>
+							<Slot>10</Slot>
+							<Slot>11</Slot>
+							<Slot>12</Slot>
+							<Slot>13</Slot>
+							<Slot>14</Slot>
+							<Slot>15</Slot>
+							<Slot>16</Slot>
+						</UsedGsdmlModule>
+						<UsedGsdmlSubModule SubSlotNumber="1" TypeOfSubmodule="3" Id="DIM 1" SubModuleName="DL-PN1" InfoText="DL-PN1 PROFINET IO Device"/>
+						<UsedGsdmlSubModule SubSlotNumber="1" TypeOfSubmodule="3" Id="Controller_101" SubModuleName="DL-PN1 Device" InfoText="DL-PN1 I/O Device. See Users Manual for Detail.">
+							<DataItemIn>
+								<BitText Offset="0" Length="0">Current Value Property</BitText>
+								<BitText Offset="0" Length="0">Warning Status</BitText>
+								<BitText Offset="0" Length="0">Error Status</BitText>
+							</DataItemIn>
+							<DataItemIn>
+								<BitText Offset="0" Length="0">External Input Response 1</BitText>
+								<BitText Offset="0" Length="0">External Input Response 2</BitText>
+								<BitText Offset="0" Length="0">External Input Response 3</BitText>
+								<BitText Offset="0" Length="0">External Input Response 4</BitText>
+								<BitText Offset="0" Length="0">External Input Response 5</BitText>
+							</DataItemIn>
+							<DataItemIn/>
+							<DataItemIn/>
+							<DataItemIn/>
+							<DataItemIn/>
+							<DataItemOut>
+								<BitText Offset="0" Length="0">External Input Request 1</BitText>
+								<BitText Offset="0" Length="0">External Input Request 2</BitText>
+								<BitText Offset="0" Length="0">External Input Request 3</BitText>
+								<BitText Offset="0" Length="0">External Input Request 4</BitText>
+								<BitText Offset="0" Length="0">External Input Request 5</BitText>
+							</DataItemOut>
+						</UsedGsdmlSubModule>
+						<UsedGsdmlSubModule SubSlotNumber="1" TypeOfSubmodule="3" Id="Controller_201" SubModuleName="GT2-***" InfoText="GT2 I/O Device. See Users Manual for Detail.">
+							<DataItemIn>
+								<BitText Offset="0" Length="0">Output 1</BitText>
+								<BitText Offset="0" Length="0">Output 2</BitText>
+								<BitText Offset="0" Length="0">Output 3</BitText>
+								<BitText Offset="0" Length="0">Output 4</BitText>
+								<BitText Offset="0" Length="0">Output 5</BitText>
+							</DataItemIn>
+							<DataItemIn>
+								<BitText Offset="0" Length="0">Current Value Invalid</BitText>
+								<BitText Offset="0" Length="0">Current Value Under Range</BitText>
+								<BitText Offset="0" Length="0">Current Value Over Range</BitText>
+								<BitText Offset="0" Length="0">Warning Status</BitText>
+								<BitText Offset="0" Length="0">Error Status</BitText>
+							</DataItemIn>
+							<DataItemIn>
+								<BitText Offset="0" Length="0">External Input Response 1</BitText>
+								<BitText Offset="0" Length="0">External Input Response 2</BitText>
+								<BitText Offset="0" Length="0">External Input Response 3</BitText>
+								<BitText Offset="0" Length="0">External Input Response 4</BitText>
+								<BitText Offset="0" Length="0">External Input Response 5</BitText>
+							</DataItemIn>
+							<DataItemIn/>
+							<DataItemOut>
+								<BitText Offset="0" Length="0">External Input Request 1</BitText>
+								<BitText Offset="0" Length="0">External Input Request 2</BitText>
+								<BitText Offset="0" Length="0">External Input Request 3</BitText>
+								<BitText Offset="0" Length="0">External Input Request 4</BitText>
+								<BitText Offset="0" Length="0">External Input Request 5</BitText>
+							</DataItemOut>
+						</UsedGsdmlSubModule>
+						<API Id="1">
+							<Name>API</Name>
+							<ImageId>4</ImageId>
+							<Module Id="#x031d0001" DAP="true" ModuleIdentNumber="1" ModuleInfo="DL-PN1 PROFINET IO Device">
+								<Name>Term 1 (DAP Module)</Name>
+								<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+Module Info: DL-PN1 PROFINET IO Device
+OrderNumber: DL-PN1]]></Comment>
+								<ImageId>182</ImageId>
+								<SubModule Id="#x031c0001" TypeOfSubModule="3" SubSlotNumber="1" IsFixSubmodule="true" SubModuleID="DIM 1">
+									<Name>Subterm 1 (DL-PN1)</Name>
+									<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+Submodule Info: DL-PN1 PROFINET IO Device
+]]></Comment>
+									<ImageId>183</ImageId>
+									<Vars VarGrpType="1">
+										<Name>Inputs</Name>
+									</Vars>
+									<Vars VarGrpType="2">
+										<Name>Outputs</Name>
+									</Vars>
+								</SubModule>
+								<SubModule Id="#x031c0002" SubModuleIdentNumber="1" TypeOfSubModule="1" SubSlotNumber="32768" IsFixSubmodule="true" SubModuleID="DAP1I" InterfaceData="0100000000000000000000000000000000000000000000000200000000000000">
+									<Name>Subterm 2 (Interface)</Name>
+									<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+]]></Comment>
+									<ImageId>183</ImageId>
+									<Vars VarGrpType="1">
+										<Name>Inputs</Name>
+									</Vars>
+									<Vars VarGrpType="2">
+										<Name>Outputs</Name>
+									</Vars>
+								</SubModule>
+								<SubModule Id="#x031c0003" SubModuleIdentNumber="2" TypeOfSubModule="2" SubSlotNumber="32769" IsFixSubmodule="true" SubModuleID="DAP1P" PortData="00000000000000000000000000000000000000000000000000000000">
+									<Name>Subterm 3 (Port 1)</Name>
+									<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+]]></Comment>
+									<ImageId>183</ImageId>
+									<Vars VarGrpType="1">
+										<Name>Inputs</Name>
+									</Vars>
+									<Vars VarGrpType="2">
+										<Name>Outputs</Name>
+									</Vars>
+								</SubModule>
+							</Module>
+							<Module Id="#x031d0002" ModuleIdentNumber="257" SlotNumber="1" ModuleInfo="DL-PN1 Info. See Users Manual for Detail." ModuleID="101" DirectDeletable="true">
+								<Name>Term 2 (DL-PN1)</Name>
+								<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+Module Info: DL-PN1 Info. See Users Manual for Detail.
+]]></Comment>
+								<ImageId>182</ImageId>
+								<SubModule Id="#x031c0004" TypeOfSubModule="3" SubSlotNumber="1" IsFixSubmodule="true" SubModuleID="Controller_101">
+									<Name>Subterm 4 (DL-PN1 Device)</Name>
+									<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+Submodule Info: DL-PN1 I/O Device. See Users Manual for Detail.
+]]></Comment>
+									<ImageId>183</ImageId>
+									<Vars VarGrpType="1">
+										<Name>Inputs</Name>
+										<Var>
+											<Name>Sensors Status</Name>
+											<Type GUID="{7214E62A-E3A1-5B92-E516-0B8AD5009CD5}">PN_Sensors_Status_761113BB</Type>
+											<BitOffs>32</BitOffs>
+										</Var>
+										<Var>
+											<Name>External Input Response</Name>
+											<Type GUID="{55D4901E-A518-0280-D44A-E9A0F16EB5F4}">PN_External_Input_Response_03081123</Type>
+											<BitOffs>40</BitOffs>
+										</Var>
+										<Var Swapping="#x1">
+											<Name>Reserve00</Name>
+											<Type>UINT</Type>
+											<BitOffs>48</BitOffs>
+										</Var>
+										<Var Swapping="#x3">
+											<Name>Reserve01</Name>
+											<Type>DINT</Type>
+											<BitOffs>64</BitOffs>
+										</Var>
+										<Var Swapping="#x3">
+											<Name>Reserve02</Name>
+											<Type>DINT</Type>
+											<BitOffs>96</BitOffs>
+										</Var>
+										<Var Swapping="#x3">
+											<Name>Reserve03</Name>
+											<Type>DINT</Type>
+											<BitOffs>128</BitOffs>
+										</Var>
+									</Vars>
+									<Vars VarGrpType="2">
+										<Name>Outputs</Name>
+										<Var>
+											<Name>External Input Requests</Name>
+											<Type GUID="{B68240C1-2D59-512C-D4C8-CE64D89F33B3}">PN_External_Input_Requests_30533A94</Type>
+											<BitOffs>16</BitOffs>
+										</Var>
+									</Vars>
+								</SubModule>
+							</Module>
+							<Module Id="#x031d0003" ModuleIdentNumber="513" SlotNumber="2" ModuleInfo="GT2 Info. See Users Manual for Detail." ModuleID="201" DirectDeletable="true">
+								<Name>Term 3 (GT2-***)</Name>
+								<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+Module Info: GT2 Info. See Users Manual for Detail.
+]]></Comment>
+								<ImageId>182</ImageId>
+								<SubModule Id="#x031c0005" TypeOfSubModule="3" SubSlotNumber="1" IsFixSubmodule="true" SubModuleID="Controller_201">
+									<Name>Subterm 5 (GT2-***)</Name>
+									<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+Submodule Info: GT2 I/O Device. See Users Manual for Detail.
+]]></Comment>
+									<ImageId>183</ImageId>
+									<Vars VarGrpType="1">
+										<Name>Inputs</Name>
+										<Var>
+											<Name>Sensor Outputs</Name>
+											<Type GUID="{DC10DA27-10FE-EEA6-207E-BC13F0959EE2}">PN_Sensor_Outputs_C3942109</Type>
+											<BitOffs>160</BitOffs>
+										</Var>
+										<Var>
+											<Name>Sensor Status</Name>
+											<Type GUID="{908BEA41-5361-0636-A762-8E0A6E0F337A}">PN_Sensor_Status_E600D4E9</Type>
+											<BitOffs>168</BitOffs>
+										</Var>
+										<Var>
+											<Name>External Input Response</Name>
+											<Type GUID="{55D4901E-A518-0280-D44A-E9A0F16EB5F4}">PN_External_Input_Response_03081123</Type>
+											<BitOffs>176</BitOffs>
+										</Var>
+										<Var Swapping="#x3">
+											<Name>Current Value</Name>
+											<Type>DINT</Type>
+											<BitOffs>184</BitOffs>
+										</Var>
+									</Vars>
+									<Vars VarGrpType="2">
+										<Name>Outputs</Name>
+										<Var>
+											<Name>External Input Requests</Name>
+											<Type GUID="{B68240C1-2D59-512C-D4C8-CE64D89F33B3}">PN_External_Input_Requests_30533A94</Type>
+											<BitOffs>24</BitOffs>
+										</Var>
+									</Vars>
+								</SubModule>
+							</Module>
+							<Module Id="#x031d0004" ModuleIdentNumber="513" SlotNumber="3" ModuleInfo="GT2 Info. See Users Manual for Detail." ModuleID="201" DirectDeletable="true">
+								<Name>Term 4 (GT2-***)</Name>
+								<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+Module Info: GT2 Info. See Users Manual for Detail.
+]]></Comment>
+								<ImageId>182</ImageId>
+								<SubModule Id="#x031c0006" TypeOfSubModule="3" SubSlotNumber="1" IsFixSubmodule="true" SubModuleID="Controller_201">
+									<Name>Subterm 6 (GT2-***)</Name>
+									<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+Submodule Info: GT2 I/O Device. See Users Manual for Detail.
+]]></Comment>
+									<ImageId>183</ImageId>
+									<Vars VarGrpType="1">
+										<Name>Inputs</Name>
+										<Var>
+											<Name>Sensor Outputs</Name>
+											<Type GUID="{DC10DA27-10FE-EEA6-207E-BC13F0959EE2}">PN_Sensor_Outputs_C3942109</Type>
+											<BitOffs>216</BitOffs>
+										</Var>
+										<Var>
+											<Name>Sensor Status</Name>
+											<Type GUID="{908BEA41-5361-0636-A762-8E0A6E0F337A}">PN_Sensor_Status_E600D4E9</Type>
+											<BitOffs>224</BitOffs>
+										</Var>
+										<Var>
+											<Name>External Input Response</Name>
+											<Type GUID="{55D4901E-A518-0280-D44A-E9A0F16EB5F4}">PN_External_Input_Response_03081123</Type>
+											<BitOffs>232</BitOffs>
+										</Var>
+										<Var Swapping="#x3">
+											<Name>Current Value</Name>
+											<Type>DINT</Type>
+											<BitOffs>240</BitOffs>
+										</Var>
+									</Vars>
+									<Vars VarGrpType="2">
+										<Name>Outputs</Name>
+										<Var>
+											<Name>External Input Requests</Name>
+											<Type GUID="{B68240C1-2D59-512C-D4C8-CE64D89F33B3}">PN_External_Input_Requests_30533A94</Type>
+											<BitOffs>32</BitOffs>
+										</Var>
+									</Vars>
+								</SubModule>
+							</Module>
+							<Module Id="#x031d0005" ModuleIdentNumber="513" SlotNumber="4" ModuleInfo="GT2 Info. See Users Manual for Detail." ModuleID="201" DirectDeletable="true">
+								<Name>Term 5 (GT2-***)</Name>
+								<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+Module Info: GT2 Info. See Users Manual for Detail.
+]]></Comment>
+								<ImageId>182</ImageId>
+								<SubModule Id="#x031c0007" TypeOfSubModule="3" SubSlotNumber="1" IsFixSubmodule="true" SubModuleID="Controller_201">
+									<Name>Subterm 7 (GT2-***)</Name>
+									<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+Submodule Info: GT2 I/O Device. See Users Manual for Detail.
+]]></Comment>
+									<ImageId>183</ImageId>
+									<Vars VarGrpType="1">
+										<Name>Inputs</Name>
+										<Var>
+											<Name>Sensor Outputs</Name>
+											<Type GUID="{DC10DA27-10FE-EEA6-207E-BC13F0959EE2}">PN_Sensor_Outputs_C3942109</Type>
+											<BitOffs>272</BitOffs>
+										</Var>
+										<Var>
+											<Name>Sensor Status</Name>
+											<Type GUID="{908BEA41-5361-0636-A762-8E0A6E0F337A}">PN_Sensor_Status_E600D4E9</Type>
+											<BitOffs>280</BitOffs>
+										</Var>
+										<Var>
+											<Name>External Input Response</Name>
+											<Type GUID="{55D4901E-A518-0280-D44A-E9A0F16EB5F4}">PN_External_Input_Response_03081123</Type>
+											<BitOffs>288</BitOffs>
+										</Var>
+										<Var Swapping="#x3">
+											<Name>Current Value</Name>
+											<Type>DINT</Type>
+											<BitOffs>296</BitOffs>
+										</Var>
+									</Vars>
+									<Vars VarGrpType="2">
+										<Name>Outputs</Name>
+										<Var>
+											<Name>External Input Requests</Name>
+											<Type GUID="{B68240C1-2D59-512C-D4C8-CE64D89F33B3}">PN_External_Input_Requests_30533A94</Type>
+											<BitOffs>40</BitOffs>
+										</Var>
+									</Vars>
+								</SubModule>
+							</Module>
+							<Module Id="#x031d0006" ModuleIdentNumber="513" SlotNumber="5" ModuleInfo="GT2 Info. See Users Manual for Detail." ModuleID="201" DirectDeletable="true">
+								<Name>Term 6 (GT2-***)</Name>
+								<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+Module Info: GT2 Info. See Users Manual for Detail.
+]]></Comment>
+								<ImageId>182</ImageId>
+								<SubModule Id="#x031c0008" TypeOfSubModule="3" SubSlotNumber="1" IsFixSubmodule="true" SubModuleID="Controller_201">
+									<Name>Subterm 8 (GT2-***)</Name>
+									<Comment><![CDATA[GSDML: GSDML-V2.3-Keyence-DL-PN1-20230224.xml
+Submodule Info: GT2 I/O Device. See Users Manual for Detail.
+]]></Comment>
+									<ImageId>183</ImageId>
+									<Vars VarGrpType="1">
+										<Name>Inputs</Name>
+										<Var>
+											<Name>Sensor Outputs</Name>
+											<Type GUID="{DC10DA27-10FE-EEA6-207E-BC13F0959EE2}">PN_Sensor_Outputs_C3942109</Type>
+											<BitOffs>328</BitOffs>
+										</Var>
+										<Var>
+											<Name>Sensor Status</Name>
+											<Type GUID="{908BEA41-5361-0636-A762-8E0A6E0F337A}">PN_Sensor_Status_E600D4E9</Type>
+											<BitOffs>336</BitOffs>
+										</Var>
+										<Var>
+											<Name>External Input Response</Name>
+											<Type GUID="{55D4901E-A518-0280-D44A-E9A0F16EB5F4}">PN_External_Input_Response_03081123</Type>
+											<BitOffs>344</BitOffs>
+										</Var>
+										<Var Swapping="#x3">
+											<Name>Current Value</Name>
+											<Type>DINT</Type>
+											<BitOffs>352</BitOffs>
+										</Var>
+									</Vars>
+									<Vars VarGrpType="2">
+										<Name>Outputs</Name>
+										<Var>
+											<Name>External Input Requests</Name>
+											<Type GUID="{B68240C1-2D59-512C-D4C8-CE64D89F33B3}">PN_External_Input_Requests_30533A94</Type>
+											<BitOffs>48</BitOffs>
+										</Var>
+									</Vars>
+								</SubModule>
+							</Module>
+						</API>
+					</Profinet>
+				</Box>
+				<Profinet PLCPortNr="851" AddPortCount="1">
+					<Ethernet DeviceDesc="EL6631 PROFINET IO Controller"/>
+					<PNController ClientPort="60000" ServerPort="61000" VendorId="288" DeviceId="37" IPData="00000000c0a80715ffffff00c0a80715" SystemName="el6631-pncontroller" IRTSendClock="32">
+						<RTData CableLength="10"/>
+					</PNController>
+				</Profinet>
+			</Device>
+		</Io>
+	</Project>
+	<Mappings>
+		<MappingInfo Identifier="{00000000-2001-0850-0120-500810000403}" Id="#x02030020"/>
+		<MappingInfo Identifier="{00000000-2001-0850-0120-500821000403}" Id="#x02030030"/>
+		<MappingInfo Identifier="{00000000-2001-0850-0120-500830000403}" Id="#x02030040"/>
+		<MappingInfo Identifier="{03040010-0010-0304-1000-040310000403}" Id="#x02030010" Watchdog="04000000040000000400000004000000"/>
+		<OwnerA Name="TIID^Device 2 (EtherCAT)">
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 3 (EL6910)">
+				<Link VarA="Term 1 (EK1100)^Term 4 (EL1918)^Module 1 (FSOE)^FSoE Inputs^FSOE" VarB="ConnectionOutputs^Message_23 RxPDO"/>
+				<Link VarA="Term 1 (EK1100)^Term 5 (EL1918)^Module 1 (FSOE)^FSoE Inputs^FSOE" VarB="ConnectionOutputs^Message_24 RxPDO"/>
+				<Link VarA="Term 1 (EK1100)^Term 5 (EL1918)^Module 1 (FSOE)^FSoE Outputs^FSOE" VarB="ConnectionInputs^Message_24 TxPDO"/>
+				<Link VarA="Term 1 (EK1100)^Term 6 (EL2904)^Module 1 (FSOES)^TxPDO^FSOE" VarB="ConnectionOutputs^Message_5 RxPDO"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 4 (EL1918)">
+				<Link VarA="Term 1 (EK1100)^Term 3 (EL6910)^ConnectionInputs^Message_23 TxPDO" VarB="Module 1 (FSOE)^FSoE Outputs^FSOE"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 6 (EL2904)">
+				<Link VarA="Term 1 (EK1100)^Term 3 (EL6910)^ConnectionInputs^Message_5 TxPDO" VarB="Module 1 (FSOES)^RxPDO^FSOE"/>
+			</OwnerB>
+		</OwnerA>
+		<OwnerA Name="TIPC^TE1096^TE1096 Instance">
+			<OwnerB Name="TIID^Device 1 (EL6631)^dl-pn1">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwBoxInfo[15].nPnIoBoxDiag" VarB="Inputs^PnIoBoxDiag"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dwBoxInfo[15].nPnIoBoxState" VarB="Inputs^PnIoBoxState"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.dldCurrValProp" VarB="API^Term 2 (DL-PN1)^Subterm 4 (DL-PN1 Device)^Inputs^Sensors Status^Current_Value_Property"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.dldErrorStt" VarB="API^Term 2 (DL-PN1)^Subterm 4 (DL-PN1 Device)^Inputs^Sensors Status^Error_Status"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.dldExtInpResp[1]" VarB="API^Term 2 (DL-PN1)^Subterm 4 (DL-PN1 Device)^Inputs^External Input Response^External_Input_Response_1"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.dldExtInpResp[2]" VarB="API^Term 2 (DL-PN1)^Subterm 4 (DL-PN1 Device)^Inputs^External Input Response^External_Input_Response_2"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.dldExtInpResp[3]" VarB="API^Term 2 (DL-PN1)^Subterm 4 (DL-PN1 Device)^Inputs^External Input Response^External_Input_Response_3"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.dldExtInpResp[4]" VarB="API^Term 2 (DL-PN1)^Subterm 4 (DL-PN1 Device)^Inputs^External Input Response^External_Input_Response_4"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.dldExtInpResp[5]" VarB="API^Term 2 (DL-PN1)^Subterm 4 (DL-PN1 Device)^Inputs^External Input Response^External_Input_Response_5"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.dldWarningStat" VarB="API^Term 2 (DL-PN1)^Subterm 4 (DL-PN1 Device)^Inputs^Sensors Status^Warning_Status"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21CurrValInv" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^Sensor Status^Current_Value_Invalid"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21CurrValOvrR" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^Sensor Status^Current_Value_Over_Range"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21CurrValUndR" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^Sensor Status^Current_Value_Under_Range"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21CurrentValue" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^Current Value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21ErrorStat" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^Sensor Status^Error_Status"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21ExtInpRes[1]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^External Input Response^External_Input_Response_1"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21ExtInpRes[2]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^External Input Response^External_Input_Response_2"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21ExtInpRes[3]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^External Input Response^External_Input_Response_3"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21ExtInpRes[4]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^External Input Response^External_Input_Response_4"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21ExtInpRes[5]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^External Input Response^External_Input_Response_5"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21Output[1]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^Sensor Outputs^Output_1"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21Output[2]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^Sensor Outputs^Output_2"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21Output[3]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^Sensor Outputs^Output_3"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21Output[4]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^Sensor Outputs^Output_4"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21Output[5]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^Sensor Outputs^Output_5"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt21WarningStat" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Inputs^Sensor Status^Warning_Status"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22CurrValInv" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^Sensor Status^Current_Value_Invalid"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22CurrValOvrR" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^Sensor Status^Current_Value_Over_Range"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22CurrValUndR" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^Sensor Status^Current_Value_Under_Range"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22CurrentValue" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^Current Value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22ErrorStat" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^Sensor Status^Error_Status"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22ExtInpRes[1]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^External Input Response^External_Input_Response_1"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22ExtInpRes[2]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^External Input Response^External_Input_Response_2"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22ExtInpRes[3]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^External Input Response^External_Input_Response_3"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22ExtInpRes[4]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^External Input Response^External_Input_Response_4"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22ExtInpRes[5]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^External Input Response^External_Input_Response_5"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22Output[1]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^Sensor Outputs^Output_1"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22Output[2]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^Sensor Outputs^Output_2"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22Output[3]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^Sensor Outputs^Output_3"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22Output[4]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^Sensor Outputs^Output_4"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22Output[5]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^Sensor Outputs^Output_5"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt22WarningStat" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Inputs^Sensor Status^Warning_Status"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23CurrValInv" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^Sensor Status^Current_Value_Invalid"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23CurrValOvrR" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^Sensor Status^Current_Value_Over_Range"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23CurrValUndR" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^Sensor Status^Current_Value_Under_Range"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23CurrentValue" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^Current Value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23ErrorStat" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^Sensor Status^Error_Status"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23ExtInpRes[1]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^External Input Response^External_Input_Response_1"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23ExtInpRes[2]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^External Input Response^External_Input_Response_2"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23ExtInpRes[3]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^External Input Response^External_Input_Response_3"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23ExtInpRes[4]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^External Input Response^External_Input_Response_4"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23ExtInpRes[5]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^External Input Response^External_Input_Response_5"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23Output[1]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^Sensor Outputs^Output_1"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23Output[2]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^Sensor Outputs^Output_2"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23Output[3]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^Sensor Outputs^Output_3"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23Output[4]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^Sensor Outputs^Output_4"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23Output[5]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^Sensor Outputs^Output_5"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt23WarningStat" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Inputs^Sensor Status^Warning_Status"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24CurrValInv" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^Sensor Status^Current_Value_Invalid"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24CurrValOvrR" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^Sensor Status^Current_Value_Over_Range"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24CurrValUndR" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^Sensor Status^Current_Value_Under_Range"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24CurrentValue" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^Current Value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24ErrorStat" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^Sensor Status^Error_Status"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24ExtInpRes[1]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^External Input Response^External_Input_Response_1"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24ExtInpRes[2]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^External Input Response^External_Input_Response_2"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24ExtInpRes[3]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^External Input Response^External_Input_Response_3"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24ExtInpRes[4]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^External Input Response^External_Input_Response_4"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24ExtInpRes[5]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^External Input Response^External_Input_Response_5"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24Output[1]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^Sensor Outputs^Output_1"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24Output[2]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^Sensor Outputs^Output_2"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24Output[3]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^Sensor Outputs^Output_3"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24Output[4]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^Sensor Outputs^Output_4"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24Output[5]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^Sensor Outputs^Output_5"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_B01_DL_PN1.gt24WarningStat" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Inputs^Sensor Status^Warning_Status"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.dldExtInpRespOut[1]" VarB="API^Term 2 (DL-PN1)^Subterm 4 (DL-PN1 Device)^Outputs^External Input Requests^External_Input_Request_1"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.dldExtInpRespOut[2]" VarB="API^Term 2 (DL-PN1)^Subterm 4 (DL-PN1 Device)^Outputs^External Input Requests^External_Input_Request_2"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.dldExtInpRespOut[3]" VarB="API^Term 2 (DL-PN1)^Subterm 4 (DL-PN1 Device)^Outputs^External Input Requests^External_Input_Request_3"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.dldExtInpRespOut[4]" VarB="API^Term 2 (DL-PN1)^Subterm 4 (DL-PN1 Device)^Outputs^External Input Requests^External_Input_Request_4"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.dldExtInpRespOut[5]" VarB="API^Term 2 (DL-PN1)^Subterm 4 (DL-PN1 Device)^Outputs^External Input Requests^External_Input_Request_5"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt21ExtInpResOut[1]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Outputs^External Input Requests^External_Input_Request_1"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt21ExtInpResOut[2]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Outputs^External Input Requests^External_Input_Request_2"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt21ExtInpResOut[3]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Outputs^External Input Requests^External_Input_Request_3"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt21ExtInpResOut[4]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Outputs^External Input Requests^External_Input_Request_4"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt21ExtInpResOut[5]" VarB="API^Term 3 (GT2-***)^Subterm 5 (GT2-***)^Outputs^External Input Requests^External_Input_Request_5"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt22ExtInpResOut[1]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Outputs^External Input Requests^External_Input_Request_1"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt22ExtInpResOut[2]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Outputs^External Input Requests^External_Input_Request_2"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt22ExtInpResOut[3]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Outputs^External Input Requests^External_Input_Request_3"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt22ExtInpResOut[4]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Outputs^External Input Requests^External_Input_Request_4"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt22ExtInpResOut[5]" VarB="API^Term 4 (GT2-***)^Subterm 6 (GT2-***)^Outputs^External Input Requests^External_Input_Request_5"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt23ExtInpResOut[1]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Outputs^External Input Requests^External_Input_Request_1"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt23ExtInpResOut[2]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Outputs^External Input Requests^External_Input_Request_2"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt23ExtInpResOut[3]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Outputs^External Input Requests^External_Input_Request_3"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt23ExtInpResOut[4]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Outputs^External Input Requests^External_Input_Request_4"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt23ExtInpResOut[5]" VarB="API^Term 5 (GT2-***)^Subterm 7 (GT2-***)^Outputs^External Input Requests^External_Input_Request_5"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt24ExtInpResOut[1]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Outputs^External Input Requests^External_Input_Request_1"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt24ExtInpResOut[2]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Outputs^External Input Requests^External_Input_Request_2"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt24ExtInpResOut[3]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Outputs^External Input Requests^External_Input_Request_3"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt24ExtInpResOut[4]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Outputs^External Input Requests^External_Input_Request_4"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_B01_DL_PN1.gt24ExtInpResOut[5]" VarB="API^Term 6 (GT2-***)^Subterm 8 (GT2-***)^Outputs^External Input Requests^External_Input_Request_5"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwTerminalInfo[0].nTerminal_State" VarB="SyncUnits^&lt;default&gt;^&lt;unreferenced&gt;^InfoData^State"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwTerminalInfo[1].nTerminal_State" VarB="InfoData^State"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 10 (EL2809-0015)">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwTerminalInfo[10].nTerminal_State" VarB="InfoData^State"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qDukane_AutoCycleStop" VarB="Channel 7^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qDukane_FrontPanelLockOut" VarB="Channel 8^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qDukane_RelayActiveaWeldCycle" VarB="Channel 10^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_0" VarB="Channel 1^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_1" VarB="Channel 2^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_2" VarB="Channel 3^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_3" VarB="Channel 4^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_4" VarB="Channel 5^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qDukane_SystemLatchReset" VarB="Channel 6^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qDukane_UltraSoundActivCycleStart" VarB="Channel 9^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qEL2809_Ch11" VarB="Channel 11^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qEL2809_Ch12" VarB="Channel 12^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qEL2809_Ch13" VarB="Channel 13^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qEL2809_Ch14" VarB="Channel 14^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qEL2809_Ch15" VarB="Channel 15^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T10_EL2809.qEL2809_Ch16" VarB="Channel 16^Output"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 11 (EL3058)">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwTerminalInfo[11].nTerminal_State" VarB="InfoData^State"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iEL3058_Ch02" VarB="AI Standard Channel 2^Value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iEL3058_Ch03" VarB="AI Standard Channel 3^Value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iEL3058_Ch04" VarB="AI Standard Channel 4^Value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iEL3058_Ch05" VarB="AI Standard Channel 5^Value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iEL3058_Ch06" VarB="AI Standard Channel 6^Value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iEL3058_Ch07" VarB="AI Standard Channel 7^Value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iEL3058_Ch08" VarB="AI Standard Channel 8^Value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iError[1]" VarB="AI Standard Channel 1^Status^Error"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iError[2]" VarB="AI Standard Channel 2^Status^Error"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iError[3]" VarB="AI Standard Channel 3^Status^Error"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iError[4]" VarB="AI Standard Channel 4^Status^Error"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iError[5]" VarB="AI Standard Channel 5^Status^Error"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iError[6]" VarB="AI Standard Channel 6^Status^Error"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iError[7]" VarB="AI Standard Channel 7^Status^Error"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iError[8]" VarB="AI Standard Channel 8^Status^Error"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iMainAirPressure" VarB="AI Standard Channel 1^Value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iOverrange[1]" VarB="AI Standard Channel 1^Status^Overrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iOverrange[2]" VarB="AI Standard Channel 2^Status^Overrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iOverrange[3]" VarB="AI Standard Channel 3^Status^Overrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iOverrange[4]" VarB="AI Standard Channel 4^Status^Overrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iOverrange[5]" VarB="AI Standard Channel 5^Status^Overrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iOverrange[6]" VarB="AI Standard Channel 6^Status^Overrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iOverrange[7]" VarB="AI Standard Channel 7^Status^Overrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iOverrange[8]" VarB="AI Standard Channel 8^Status^Overrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iUnderrange[1]" VarB="AI Standard Channel 1^Status^Underrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iUnderrange[2]" VarB="AI Standard Channel 2^Status^Underrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iUnderrange[3]" VarB="AI Standard Channel 3^Status^Underrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iUnderrange[4]" VarB="AI Standard Channel 4^Status^Underrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iUnderrange[5]" VarB="AI Standard Channel 5^Status^Underrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iUnderrange[6]" VarB="AI Standard Channel 6^Status^Underrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iUnderrange[7]" VarB="AI Standard Channel 7^Status^Underrange"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T12_EL3058.iUnderrange[8]" VarB="AI Standard Channel 8^Status^Underrange"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 12 (EL6631)">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwTerminalInfo[12].nTerminal_State" VarB="InfoData^State"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 2 (EL6070-0033)">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwTerminalInfo[2].nTerminal_State" VarB="InfoData^State"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 3 (EL6910)">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwTerminalInfo[3].nTerminal_State" VarB="InfoData^State"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bDoorClosed" VarB="StandardInputs^Standard Out Var 20"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bEstopOK" VarB="StandardInputs^Standard Out Var 19"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bFlapOK" VarB="StandardInputs^Standard Out Var 21"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bSafetyAirError" VarB="StandardInputs^Standard Out Var 8"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bSafetyAirOK" VarB="StandardInputs^Standard Out Var 9"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bSafetyAirPressurising" VarB="StandardInputs^Standard Out Var 10"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bSafetyDoorLocked" VarB="StandardInputs^Standard Out Var 22"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bSafetyEstopDoorOK" VarB="StandardInputs^Standard Out Var 17"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bSafetyEstopDoorPresOK" VarB="StandardInputs^Standard Out Var 14"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bSafetyEstopDorrPresLoc" VarB="StandardInputs^Standard Out Var 13"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bSafetyFB_Err" VarB="StandardInputs^Standard Out Var 25"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bSafetyIN_Run" VarB="StandardInputs^Standard Out Var 28"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bSafety_AirNotON" VarB="StandardInputs^Standard Out Var 11"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bSafety_StatusOK" VarB="StandardInputs^Standard Out Var 15"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_SAFETY.bTwoHandsOut" VarB="StandardInputs^Standard Out Var 12"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_SAFETY.bAirPressureOK" VarB="StandardOutputs^Standard In Var 6"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_SAFETY.bLockDoorSafety" VarB="StandardOutputs^Standard In Var 7"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_SAFETY.bPLCNoAllarm" VarB="StandardOutputs^Standard In Var 18"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_SAFETY.bResetAir" VarB="StandardOutputs^Standard In Var 16"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_SAFETY.bResetSafety" VarB="StandardOutputs^Standard In Var 1"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_SAFETY.bStartSafety" VarB="StandardOutputs^Standard In Var 2"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 4 (EL1918)">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwTerminalInfo[4].nTerminal_State" VarB="InfoData^State"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T04_EL1918.iEStop_HMI_Ch1" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 1.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T04_EL1918.iEStop_HMI_Ch2" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 2.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T04_EL1918.iFesto_MS6_DumpValve" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 8.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T04_EL1918.iFesto_MS6_ValveFeedback" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 7.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T04_EL1918.iFrontDoor_Chn1" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 4.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T04_EL1918.iFrontDoor_Chn2" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 5.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T04_EL1918.iFrontDoor_FeedBack" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 6.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T04_EL1918.iResetButton" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 3.Input"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 5 (EL1918)">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwTerminalInfo[5].nTerminal_State" VarB="InfoData^State"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T05_EL1918.iDukane_EStopStat" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 7.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T05_EL1918.iLeftTuchButton_Ch1" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 1.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T05_EL1918.iLeftTuchButton_Ch2" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 3.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T05_EL1918.iRightTuchButton_Ch1" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 2.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T05_EL1918.iRightTuchButton_Ch2" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 4.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T05_EL1918.iSafetyFlap_Ch1" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 5.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T05_EL1918.iSafetyFlap_Ch2" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 6.Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T05_EL1918.iSpare" VarB="Module 1 (FSOE)^FSoE Inputs^FSOE^FSIN Module 8.Input"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 6 (EL2904)">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwTerminalInfo[6].nTerminal_State" VarB="InfoData^State"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 7 (EL1809)">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwTerminalInfo[7].nTerminal_State" VarB="InfoData^State"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iIndex_Table_Completed" VarB="Channel 7^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iIndex_Table_Locked" VarB="Channel 8^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iIndex_Table_Ready" VarB="Channel 9^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iNestSupportCylExtend" VarB="Channel 11^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iNestSupportCylRetract" VarB="Channel 10^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iPartPresentNest" VarB="Channel 12^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iPartPresentWeld" VarB="Channel 13^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iProbeCylExtended" VarB="Channel 15^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iProbeCylRetracted" VarB="Channel 14^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iStartButton" VarB="Channel 1^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iStopButton" VarB="Channel 2^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iTable_Position_S1" VarB="Channel 5^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iTable_Position_S2" VarB="Channel 6^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iTable_Position_S3" VarB="Channel 16^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iUp_24v_OK" VarB="Channel 3^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T07_EL1809.iUs_24v_OK" VarB="Channel 4^Input"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 8 (EL1889)">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwTerminalInfo[8].nTerminal_State" VarB="InfoData^State"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iDukane_Alarm_ProgStatOut_3" VarB="Channel 3^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iDukane_AnyFaultStatus" VarB="Channel 6^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iDukane_BadPartStatus" VarB="Channel 8^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iDukane_GoodPartStatus" VarB="Channel 9^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iDukane_Home_ProgStatOut_1" VarB="Channel 1^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iDukane_InCycle_ProgStatOut_4" VarB="Channel 4^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iDukane_OverloadStatus" VarB="Channel 7^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iDukane_ReadyStatus" VarB="Channel 10^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iDukane_Teaching_ProgStatOut_2" VarB="Channel 2^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iDukane_TopofStrokeStatus" VarB="Channel 11^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iDukane_UltrasoundStatus" VarB="Channel 5^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iEL1809_Ch12" VarB="Channel 12^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iEL1809_Ch13" VarB="Channel 13^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iEL1809_Ch14" VarB="Channel 14^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iEL1809_Ch15" VarB="Channel 15^Input"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.dw_T08_EL1889.iEL1809_Ch16" VarB="Channel 16^Input"/>
+			</OwnerB>
+			<OwnerB Name="TIID^Device 2 (EtherCAT)^Term 1 (EK1100)^Term 9 (EL2809-0015)">
+				<Link VarA="PlcTask Inputs^GVL_IO.dwTerminalInfo[9].nTerminal_State" VarB="InfoData^State"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qExtractorFanOnOff" VarB="Channel 9^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_A" VarB="Channel 6^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_B" VarB="Channel 5^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qLED_GREEN_Ind" VarB="Channel 4^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qLED_RED_Ind" VarB="Channel 3^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qNestSupportCylExtend_Up" VarB="Channel 7^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qNestSupportCylRetract_Down" VarB="Channel 8^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qProbeCylExtend" VarB="Channel 10^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qProbeCylRetract" VarB="Channel 11^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qRESETButton_Indicator" VarB="Channel 2^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qSpare_12" VarB="Channel 12^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qSpare_13" VarB="Channel 13^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qSpare_14" VarB="Channel 14^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qSpare_15" VarB="Channel 15^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qSpare_16" VarB="Channel 16^Output"/>
+				<Link VarA="PlcTask Outputs^GVL_IO.dw_T09_EL2809.qStartButton_Indicator" VarB="Channel 1^Output"/>
+			</OwnerB>
+		</OwnerA>
+	</Mappings>
+</TcSmProject>

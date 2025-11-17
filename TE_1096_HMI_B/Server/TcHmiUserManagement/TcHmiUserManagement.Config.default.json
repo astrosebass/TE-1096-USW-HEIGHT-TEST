@@ -1,0 +1,46 @@
+{
+    "USERS": {
+        "Admin": {
+            "ALGORITHM": 1,
+            "ENABLED": true,
+            "PASSWORD": "9baec5628881670f6169e9d2375b4b5a8c4a3dd7476d964f7c5957b25ff9eec47c596960c38a9807d5585d3b705f061d6fe39c34a373368b78dfb71d68ee4bc4",
+            "SALT": "Za6imMYk7+mZ3tcvLbZ5Ss3fjWBU11gmk63XcCKb69g6cZaswy5mVANyjQrZt2YJMA+dSmHilRjnSS3gN32yBA=="
+        },
+        "Engineer": {
+            "ALGORITHM": 1,
+            "ENABLED": true,
+            "PASSWORD": "6cd20da6f469de8cf99d50ca616264ac0f27f8d406f9afdc10ec90ec07cccd6eae3a3ebe0806cf5ddd26418f12dd4551b754f6e8559d393ff8a27d6f2c182762",
+            "SALT": "42++VYHZSpjuXVcp05L+/ehfoOq5gJ3/ZIzJN8W713izAnYw8WW+KVRUINgpFe1Onz5RTygs/jMeTJS07NYK5w=="
+        },
+        "Operator": {
+            "ALGORITHM": 1,
+            "ENABLED": true,
+            "PASSWORD": "5091c183baf27c0cf5e2e63c270c6e5aa7830b8d3dec5d941b6c5fe99287b304db5fbacc382b9b689e827535317126606be9179966aa0924efb3e5421743558d",
+            "SALT": "rLHMn90I+zqrwt4Bb0dkpaBVrehaptCIM6wiqnEyEA1MCi/tJG9bdvYfi1d9vX4ht3PgsdW621Q+Cg5l381zWA=="
+        },
+        "Tegan": {
+            "ALGORITHM": 1,
+            "ENABLED": true,
+            "PASSWORD": "c11a5e3c0a31df7ba6d1d19955c55e44173f9c307a2976bf2c5de184ba24f75ef204163cf566dc3dbbdd0a3b96356faab4bf3ccf642ecfb9967cf15b14a1a4b1",
+            "SALT": "g3/DlPokPv6bXOo/fMeUwSGUlfnHsgA5OF0fTAMAq5sjdh/efsMpfOerACyYEYXT2ANGuNKR3YCRs4CnIdx9Gg=="
+        },
+        "__SystemAdministrator": {
+            "ALGORITHM": 0,
+            "ENABLED": false,
+            "PASSWORD": "",
+            "SALT": ""
+        },
+        "__SystemGuest": {
+            "ALGORITHM": 0,
+            "ENABLED": true,
+            "PASSWORD": "",
+            "SALT": ""
+        },
+        "__SystemUser": {
+            "ALGORITHM": 0,
+            "ENABLED": true,
+            "PASSWORD": "",
+            "SALT": ""
+        }
+    }
+}

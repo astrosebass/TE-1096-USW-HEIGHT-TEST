@@ -1,0 +1,937 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.13">
+  <POU Name="Main_Mesure" Id="{2c283db5-f9c6-4819-8787-07d38d302b1e}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Main_Mesure
+VAR
+
+
+	fbHeightMeasurement2						: FB_HeightMeasurement2;
+	aSensorCurrentValue							: ARRAY[1..4] OF REAL;
+	aScaledSensorCurrentValue					: ARRAY[1..4] OF REAL;
+	bBusy										: BOOL;
+	bComplete									: BOOL;
+	bEnableo									: BOOL;
+	bAknwInsRes									: BOOL;
+	 tonSeqTimer             : ARRAY [1..20] OF Tc2_Standard.TON;
+	 rtrigSeqTrig            : ARRAY [1..20] OF Tc2_Standard.R_TRIG;
+	 ftrigSeqTrig            : ARRAY [1..20] OF Tc2_Standard.F_TRIG;	
+
+
+     bMachineFault           : BOOL;
+	 bProbesCylInHomPos_In	 : BOOL;
+	 bProbesCylInWorkPos_In	 : BOOL;
+	 bProbesCylWorkPos_Out   : BOOL;
+	 bProbesCylHomePos_Out   : BOOL;
+	//Manual commands
+	 bManualExtendCyl  		 : BOOL;
+	//Inspection
+     bAlarmSig               : BOOL;
+	 rtrigMachineFault       : Tc2_Standard.R_TRIG;
+	 rtigAlRejectPart        : Tc2_Standard.R_TRIG;
+	 m                       : INT;
+	 p                       : INT;
+	 w                       : INT;
+	 rValueSensor            : ARRAY [1..4] OF REAL;
+	 // Inspection StartUp
+	 bEnableFunc             : BOOL;
+	 bTrigFunc               : BOOL;
+	 bPass              	 : ARRAY [1..5] OF BOOL;
+	 bFail					 : ARRAY [1..5] OF BOOL;
+	 bSensWarning            : ARRAY [1..4] OF BOOL;
+	 bSensError              : ARRAY [1..4] OF BOOL;
+	 rToleranSet             : ARRAY [1..3] OF REAL;	 
+	 abSensorStuck			: ARRAY [1..4] OF BOOL;
+
+//------------------------------------------------------------------------------------------------------------//
+	   bFirstScan 					: BOOL := TRUE; //PLC first scan flag
+	   bStateChanged				: BOOL;		//Manager state has changed
+	   A_ManagerRef				    : ST_StationControlStruct; 	//Manager structure
+       fbUpdateStateMonitor		    : FB_UpdateStateMonitor;	//Aux function for updating State Buffer
+	   sStateDescription			: STRING;	//Manager state description
+	   sStateMonitor				: ARRAY[0..N_STATE_MONITOR_LENGTH - 1] OF STRING;	//State buffer array - contains last N states of the module
+	   
+	   rtrigStationAborted			: TC2_Standard.R_TRIG; 	//Program aborted one-shot
+	   //rtrigFirstScanNest           : Tc2_Standard.R_TRIG;  //First scan trigger 
+//------------------------------------------------------------------------------------------------------------//		
+	
+
+
+	bProbeTermError: BOOL;
+	rtrigExtendedDelay: R_trig;
+	tonExtendedDelay: Ton;
+	bResultSensor_mm: ARRAY [1..4] OF BOOL;
+	bPassInspection_mm: BOOL;
+	bFailedInspection_mm: BOOL;
+	bTableMove: BOOL;
+	bclear: BOOL;
+
+	nIndex: INT;
+END_VAR
+VAR_IN_OUT
+	stStationStruct          : ST_StandardStationStruct;
+END_VAR
+VAR CONSTANT
+	  N_STATE_MONITOR_LENGTH		: INT := 20;	//State buffer length	
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//Actions
+ACT_IO();
+ACT_TimeTrig();
+ACT_FaultTrig();
+ACT_Statistic();
+ACT_ProbesPosition();
+IF stStationStruct.nState = 4000 THEN
+	ACT_ManualMove();
+	ELSE
+	ACT_ClearCMD();
+END_IF
+
+
+IF rtrigSeqTrig[13].Q OR rtrigSeqTrig[14].Q OR rtrigSeqTrig[15].Q THEN
+	stStationStruct.nState := 100;
+END_IF
+
+
+IF stMachineStatus.bImmediateFault OR stMachineStatus.bCycleStopFault THEN
+	bMachineFault := TRUE;
+ELSE
+    bMachineFault := FALSE;	
+END_IF
+rtrigMachineFault(CLK:= bMachineFault);
+IF rtrigMachineFault.Q THEN
+	stStationStruct.nState := 100;
+END_IF
+
+
+CASE stStationStruct.nState OF
+100:
+IF bStateChanged THEN
+   sStateDescription:='Station Wait for RESET';
+END_IF
+	bAknwInsRes := FALSE;
+	bTrigFunc   := FALSE;
+	bEnableFunc := FALSE;
+	GVL_HMI.bInspection_Passed		:=	FALSE;
+	GVL_HMI.bInspection_Failed		:=	FALSE;
+
+IF stStationStruct.bStationInitRequest THEN
+	stStationStruct.nState:= 200;
+END_IF
+
+200:
+IF bStateChanged THEN
+   sStateDescription:='Homing Cylinder';
+END_IF
+bProbesCylWorkPos_Out := FALSE;
+bProbesCylHomePos_Out := FALSE;
+IF bProbesCylInHomPos_In THEN
+	stStationStruct.nState:= 300;
+END_IF
+300:
+IF bStateChanged THEN
+   sStateDescription:='Cylinder in Home Position Check Probe';
+END_IF
+IF NOT bProbeTermError THEN
+	stStationStruct.nState:= 550;
+ELSE 
+    stStationStruct.nState:= 9000;	
+END_IF
+
+550:
+IF bStateChanged THEN
+   sStateDescription:='Clear Triggers';
+END_IF
+
+IF tonSeqTimer[6].Q THEN
+   stStationStruct.nState:= 600;	
+END_IF
+  
+600:
+IF bStateChanged THEN
+   sStateDescription:='Aknowledge - Mesure Ststion';
+END_IF
+IF stStationStruct.bStationAcknowledge THEN
+	stStationStruct.nState:= 900;
+END_IF
+900: 
+IF bStateChanged THEN
+   sStateDescription:='Mesure Ready';
+END_IF
+stStationStruct.nState:= 1000;
+IF GVL_Master.stStationSruct[3].bStationHomed THEN
+	stStationStruct.nState:= 1000;
+END_IF
+//============== Homed ========================================================
+1000:
+IF bStateChanged THEN
+   sStateDescription:='Mesure Homed';
+END_IF
+	bAknwInsRes := FALSE;
+	bTrigFunc   := FALSE;
+	bEnableFunc := FALSE;
+IF stMachineStatus.bSystemAutoCycle THEN
+	 stStationStruct.nState:= 1010;
+ELSIF stStationStruct.bStationStopRequest THEN
+ 	 stStationStruct.nState:= 1000; 	
+ELSIF stStationStruct.bStationManualRequest THEN
+	 stStationStruct.nState:= 4000;		
+END_IF
+//============== Auto Cycle ==================================================
+1010:
+IF bStateChanged THEN
+   sStateDescription:='Mesure in Autocycle';
+END_IF
+IF stStationStruct.bStationRequest THEN
+	stStationStruct.nState:= 1100;
+	GVL_HMI.bInspection_Passed		:=	FALSE;
+	GVL_HMI.bInspection_Failed		:=	FALSE;
+ELSIF stStationStruct.bStationStopRequest THEN
+ 	 stStationStruct.nState:= 1000;// 1450;
+END_IF
+1100:
+IF bStateChanged THEN
+   sStateDescription:='Move to Mesure';
+END_IF
+bEnableFunc := TRUE;
+bProbesCylWorkPos_Out := TRUE;
+IF bProbesCylWorkPos_Out AND bEnableo THEN
+	stStationStruct.nState:= 1120;
+END_IF
+1120:
+IF bStateChanged THEN
+   sStateDescription:='Wait for Cylinder';
+END_IF
+IF bProbesCylInWorkPos_In THEN
+	stStationStruct.nState:= 1140;
+END_IF
+1140:
+IF bStateChanged THEN
+   sStateDescription:='Wait for Stabilization';
+END_IF
+IF tonSeqTimer[1].Q THEN
+	stStationStruct.nState:= 1160;
+END_IF
+1160:
+IF bStateChanged THEN
+   sStateDescription:='Trigger Messure';
+END_IF
+bTrigFunc := TRUE;
+IF rtrigSeqTrig[1].Q THEN 
+	bTrigFunc := FALSE;
+	stStationStruct.nState:= 1180;
+END_IF
+1180:
+IF bStateChanged THEN
+   sStateDescription:='Wait Aknowledge trig';
+END_IF
+IF NOT bBusy AND bComplete THEN
+	stStationStruct.nState:= 1200;
+END_IF
+1200:
+IF bStateChanged THEN
+   sStateDescription:='Inspection Result';
+END_IF
+IF bPass[1] AND bPass[2] AND bPass[3]  THEN
+	GVL_HMI.dwNest[nTablScanPos].bNestPartOK := TRUE;
+	GVL_HMI.dwNest[nTablScanPos].bNestFail := FALSE;
+	GVL_HMI.dwNest[nTablScanPos].bNestPartScan := TRUE;
+	GVL_HMI.dwNest[nTablScanPos].nNestCode := 4;
+	GVL_HMI.dwNest[nTablScanPos].nReasonCode := 0;
+	GVL_HMI.bInspection_Passed		:=	TRUE;
+    stStationStruct.nState:= 1220;	
+ELSIF bFail[1] OR bFail[2] OR bFail[3]  THEN
+	GVL_HMI.dwNest[nTablScanPos].bNestPartOK := FALSE;
+	GVL_HMI.dwNest[nTablScanPos].bNestFail := TRUE;
+	GVL_HMI.dwNest[nTablScanPos].bNestPartScan := TRUE;
+	GVL_HMI.dwNest[nTablScanPos].nNestCode := 5;
+	GVL_HMI.dwNest[nTablScanPos].nReasonCode := 3;
+	GVL_HMI.bInspection_Failed		:=	TRUE;
+    stStationStruct.nState:= 1220;	
+
+END_IF
+1220:
+IF bStateChanged THEN
+   sStateDescription:='Aknowledge';
+END_IF
+bAknwInsRes := TRUE;
+IF rtrigSeqTrig[2].Q THEN
+	bAknwInsRes := FALSE;
+	stStationStruct.nState:= 1240;
+END_IF
+1240:
+IF bStateChanged THEN
+   sStateDescription:='Bback To Home Position';
+END_IF
+bProbesCylWorkPos_Out := FALSE;
+IF bProbesCylInHomPos_In THEN
+	stStationStruct.nState:= 1260;
+END_IF
+1260:
+IF bStateChanged THEN
+   sStateDescription:='Wait for Cylinder';
+END_IF
+IF bProbesCylInHomPos_In THEN
+	bAknwInsRes := FALSE;
+	bTrigFunc   := FALSE;
+	bEnableFunc := FALSE;
+	stStationStruct.nState:= 1900;
+END_IF
+1900:
+IF bStateChanged THEN
+   sStateDescription:='Finished Cycle';
+END_IF
+stStationStruct.nState:= 1010;
+//========== Manual Mode ======================================================
+4000: // Manual Mode 
+bEnableFunc				:= TRUE;
+IF bStateChanged THEN
+   sStateDescription:='Manual Mode';
+END_IF
+IF stStationStruct.bStationAbort THEN
+	stStationStruct.nState := 100;
+	
+ELSIF NOT stStationStruct.bStationManualRequest THEN
+	 stStationStruct.nState:= 4100;		
+END_IF
+4100:
+
+	stStationStruct.nState:= 1000;
+
+
+//============= Error =========================================================
+9000: // Error / Fault
+IF bStateChanged THEN
+   sStateDescription:='Station Error';
+END_IF
+IF tonSeqTimer[5].Q THEN
+	stStationStruct.nState:= 9100;
+END_IF
+9100:
+IF bStateChanged THEN
+   sStateDescription:='Station Error - Abort Station';
+END_IF
+stStationStruct.nState:= 100;
+
+
+END_CASE
+
+(*********************** STATE BUFFER ***********************)
+fbUpdateStateMonitor(	bEnable := TRUE,
+						bStateInterrupt := bFirstScan OR rtrigStationAborted.Q,
+					 	nActState := stStationStruct.nState,
+					 	bStateChanged => bStateChanged,
+					 	sStateDescr := sStateDescription,
+					 	sStateMonitor := sStateMonitor);
+						
+bFirstScan := FALSE; //Clear flag	
+]]></ST>
+    </Implementation>
+    <Action Name="ACT_ClearCMD" Id="{f0025d32-b327-4f70-9c11-5672d5bc2d5f}">
+      <Implementation>
+        <ST><![CDATA[
+	bManualExtendCyl    := FALSE;]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_FaultTrig" Id="{971d03ad-63de-435f-abbb-cefb8cce5231}">
+      <Implementation>
+        <ST><![CDATA[(************************************** Faults reset **********************************************)
+IF   stButtonsLamps.bResetButtonFallingEdge THEN 
+	FOR m := 0 TO 127 DO
+		stAlarms[3].aEventFlags[m] := FALSE;
+	END_FOR
+END_IF
+
+IF   stButtonsLamps.bResetButtonFallingEdge THEN 
+FOR p := 0 TO 99 DO
+	stAlarms[3].aEventColor[p] := nRED;
+END_FOR
+FOR w := 100 TO 127 DO
+	stAlarms[3].aEventColor[w] := nYELLOW;
+END_FOR
+END_IF
+
+//===============================================================
+//Initialize event texts on first scan
+IF NOT stAlarms[3].bEventTextsSet THEN
+	SetEventTexts();
+	stAlarms[3].bEventTextsSet := TRUE;
+END_IF
+IF NOT stAlarms[3].bEventTextsSet THEN
+
+	stAlarms[3].bEventTextsSet := TRUE;
+END_IF
+
+
+
+(***************************************************************************************************)
+//Immediate fault
+stAlarms[3].bImmediateFault := FALSE;
+FOR m := 0 TO 32DO
+	stAlarms[3].bImmediateFault := stAlarms[3].bImmediateFault OR stAlarms[3].aEventFlags[m];
+END_FOR
+
+//Cycle stop fault
+stAlarms[3].bCycleStopFault := FALSE;
+FOR m := 33 TO 79 DO
+	stAlarms[3].bCycleStopFault := stAlarms[3].bCycleStopFault OR stAlarms[3].aEventFlags[m];
+END_FOR
+
+stAlarms[3].bCycleStopRequest := FALSE;
+FOR m := 80 TO 99 DO
+	stAlarms[3].bCycleStopRequest := stAlarms[3].bCycleStopRequest OR stAlarms[3].aEventFlags[m];
+END_FOR
+
+
+stAlarms[3].aEventTimers[0](IN:= stStationStruct.bStationInProgressInit,PT:= T#10000MS );
+IF stAlarms[3].aEventTimers[0].Q  THEN // Fault 1
+	stAlarms[3].aEventFlags[0] := TRUE;
+END_IF
+
+// Probe 1 Stuck
+stAlarms[3].aEventTimers[16](IN:= abSensorStuck[1],PT:= T#10S);
+IF stAlarms[3].aEventTimers[16].Q  THEN // Fault 
+	stAlarms[3].aEventFlags[16] := TRUE;
+END_IF
+// Probe 2 Stuck
+stAlarms[3].aEventTimers[17](IN:= abSensorStuck[2],PT:= T#10S);
+IF stAlarms[3].aEventTimers[17].Q  THEN // Fault 
+	stAlarms[3].aEventFlags[17] := TRUE;
+END_IF
+// Probe 3 Stuck
+stAlarms[3].aEventTimers[18](IN:= abSensorStuck[3],PT:= T#10S);
+IF stAlarms[3].aEventTimers[18].Q  THEN // Fault 
+	stAlarms[3].aEventFlags[18] := TRUE;
+END_IF
+// Probe 4 Stuck
+stAlarms[3].aEventTimers[19](IN:= abSensorStuck[4],PT:= T#10S);
+IF stAlarms[3].aEventTimers[19].Q  THEN // Fault 
+	stAlarms[3].aEventFlags[19] := TRUE;
+END_IF
+
+
+
+bAlarmSig := (stMachineStatus.bImmediateStopped OR stMachineStatus.bImmediateFault OR stMachineStatus.bCycleStopFault);
+rtigAlRejectPart(CLK:= stStationStruct.bStationInProgress AND (GVL_HMI.dwNest[nTablScanPos].nNestCode<>0) AND bAlarmSig);
+IF rtigAlRejectPart.Q THEN
+	stAlarms[3].aEventFlags[80] := TRUE;
+END_IF
+
+
+
+
+IF stStationStruct.bStationInProgressInit THEN
+	stAlarms[3].aEventFlags[100] := TRUE;
+ELSE 
+    stAlarms[3].aEventFlags[100] := FALSE;	
+END_IF
+
+IF stStationStruct.bStationInProgress THEN
+	stAlarms[3].aEventFlags[102] := TRUE;
+ELSE 
+    stAlarms[3].aEventFlags[102] := FALSE;	
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_IO" Id="{f7e35d71-7f56-4571-b2ef-02302b0500b3}">
+      <Implementation>
+        <ST><![CDATA[// Signals to Master 
+stStationStruct.bStationHomed := stStationStruct.nState=1000;
+stStationStruct.bStationCycleStopped := stStationStruct.nState = 1000;
+stStationStruct.bStationCycleCondition := stStationStruct.nState >=1010 AND stStationStruct.nState <3000;
+stStationStruct.bStationInProgress := stStationStruct.nState >1010 AND stStationStruct.nState <3000;
+stStationStruct.bStationInProgressInit := stStationStruct.nState >100 AND stStationStruct.nState <=900;
+stStationStruct.bStationNotMoving := stStationStruct.nState = 1010;
+stStationStruct.bStationInitDone := stStationStruct.nState =600;
+
+//Inputs
+	bProbesCylInHomPos_In		:=	GVL_IO.dw_T07_EL1809.iProbeCylRetracted;
+	bProbesCylInWorkPos_In		:=	GVL_IO.dw_T07_EL1809.iProbeCylExtended;
+	bProbeTermError             :=  GVL_IO.dw_B01_DL_PN1.dldErrorStt;
+	
+
+//Outputs
+	GVL_IO.dw_T09_EL2809.qProbeCylExtend		:=	bProbesCylWorkPos_Out OR bManualExtendCyl OR GVL_HMI.bsettingmanualExtendCyl;
+	GVL_IO.dw_T09_EL2809.qProbeCylRetract		:=	bProbesCylHomePos_Out;
+	bTableMove                                  :=  NOT GVL_IO.dw_T07_EL1809.iIndex_Table_Ready;
+	
+
+	
+	rToleranSet[1] := GVL_HMI.stSetUp.rPI_Distance_Tolerance[1];
+	rToleranSet[2] := GVL_HMI.stSetUp.rPI_Distance_Tolerance[2];
+	rToleranSet[3] := GVL_HMI.stSetUp.rPI_Distance_Tolerance[3];
+	
+	
+	
+	aSensorCurrentValue[1]	:= TO_REAL(GVL_IO.dw_B01_DL_PN1.gt21CurrentValue);
+	aSensorCurrentValue[2]	:= TO_REAL(GVL_IO.dw_B01_DL_PN1.gt22CurrentValue);
+	aSensorCurrentValue[3]	:= TO_REAL(GVL_IO.dw_B01_DL_PN1.gt23CurrentValue);
+	aSensorCurrentValue[4]	:= TO_REAL(GVL_IO.dw_B01_DL_PN1.gt24CurrentValue);
+	
+	fbHeightMeasurement2(
+	
+	aSensorCurrentValue							:= aSensorCurrentValue,	
+	bEnable										:= bEnableFunc,
+	bMeasurementRequest							:= rtrigSeqTrig[1].Q,
+	bSetFixedPoints								:= bSetNewparameters,
+	aTolerance									:= rToleranSet,
+	bAcknowledge								:= bAknwInsRes,
+	nDistanceBetweenPoints						:= GVL_HMI.stSetUp.rPI_RealDistanceBetweenPointsByCalibration,
+	anDistanceSetPoint							:= GVL_HMI.stSetUp.rPI_Distance_Target,
+	bManualMode									:= bManualMode,
+	
+	//OUTPUTS
+	bBusy										=> bBusy,
+	bComplete									=> bComplete,
+	bEnableo									=> bEnableo,
+	aPass										=> bPass ,
+	aFail										=> bFail ,
+	aMinLimitCalibrationBlock					=> GVL_HMI.stSetUp.rPI_Distance_Min,
+	aMaxLimitCalibrationBlock					=> GVL_HMI.stSetUp.rPI_Distance_Max,
+	aDistanceBetweenProbes						=> GVL_HMI.stSetUp.rPI_RealDistance,
+	abSensorStuck								=> abSensorStuck,
+	nFixedPoint									=> GVL_HMI.stSetUp.rPI_FixedPointByCalibration,
+	aScaledSensorCurrentValue					=> rValueSensor,
+	nHeightMeasureStateValue					=> nStatusInspection);
+	
+	GVL_HMI.stSetUp.rPI_rValueSensor			:= rValueSensor;
+	GVL_HMI.stSetUp.nStatusInspection			:= nStatusInspection;
+	
+
+bSensWarning[1]:= GVL_IO.dw_B01_DL_PN1.gt21WarningStat;
+bSensWarning[2]:= GVL_IO.dw_B01_DL_PN1.gt22WarningStat;
+bSensWarning[3]:= GVL_IO.dw_B01_DL_PN1.gt23WarningStat;
+bSensWarning[4]:= GVL_IO.dw_B01_DL_PN1.gt24WarningStat;
+bSensError[1]  := GVL_IO.dw_B01_DL_PN1.gt21ErrorStat;
+bSensError[2]  := GVL_IO.dw_B01_DL_PN1.gt22ErrorStat;
+bSensError[3]  := GVL_IO.dw_B01_DL_PN1.gt23ErrorStat;
+bSensError[4]  := GVL_IO.dw_B01_DL_PN1.gt24ErrorStat;
+
+IF  rtrigSeqTrig[12].Q THEN  // Diferent the machine with Cognex ( 8 )
+	GVL_HMI.dwNest[nTablScanPos].bNestPartOK := FALSE;
+	GVL_HMI.dwNest[nTablScanPos].bNestFail := TRUE;
+	GVL_HMI.dwNest[nTablScanPos].bNestPartScan := TRUE;
+	GVL_HMI.dwNest[nTablScanPos].nNestCode := 5;
+	GVL_HMI.dwNest[nTablScanPos].nReasonCode := 4;
+END_IF
+
+IF stStationStruct.nState = 4000 THEN
+	bManualMode								:= TRUE;
+ELSE bManualMode							:= FALSE;
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_ManualMove" Id="{4dfea7da-69ad-4d59-a71d-deab4d491225}">
+      <Implementation>
+        <ST><![CDATA[
+//Extend nest cylinder
+IF NOT stMachineStatus.bSystemAutoCycle AND stMachineStatus.bManualMode THEN
+IF GVL_HMI.stManualModeCmds.bPI_ExtendCyl AND bProbesCylInHomPos_In AND
+	GVL_HMI.stManualModeCmds.bPI_ExtendCyl_Enable 
+	THEN
+	bManualExtendCyl := TRUE;
+	GVL_HMI.stManualModeCmds.bPI_ExtendCyl	:=	FALSE;
+END_IF
+END_IF
+
+//Retract nest cylinder
+IF NOT stMachineStatus.bSystemAutoCycle AND stMachineStatus.bManualMode THEN
+IF GVL_HMI.stManualModeCmds.bPI_RetractCyl AND bProbesCylInWorkPos_In AND
+	GVL_HMI.stManualModeCmds.bPI_RetractCyl_Enable 
+	THEN
+	bManualExtendCyl := FALSE;
+	GVL_HMI.stManualModeCmds.bPI_RetractCyl	:=	FALSE;
+END_IF
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_ProbesPosition" Id="{1d38391f-9002-4178-b9c3-0fe508376fc1}">
+      <Implementation>
+        <ST><![CDATA[IF ((GVL_HMI.stSetUp.rPI_rValueSensor[1]>GVL_HMI.stSetUp.rProbePositionLow)  AND 
+	(GVL_HMI.stSetUp.rPI_rValueSensor[1]<GVL_HMI.stSetUp.rProbePositionHigh)) AND	
+   ((GVL_HMI.stSetUp.rPI_rValueSensor[2]>GVL_HMI.stSetUp.rProbePositionLow)  AND 
+	(GVL_HMI.stSetUp.rPI_rValueSensor[2]<GVL_HMI.stSetUp.rProbePositionHigh)) AND
+   ((GVL_HMI.stSetUp.rPI_rValueSensor[3]>GVL_HMI.stSetUp.rProbePositionLow)  AND 
+	(GVL_HMI.stSetUp.rPI_rValueSensor[3]<GVL_HMI.stSetUp.rProbePositionHigh)) AND
+   ((GVL_HMI.stSetUp.rPI_rValueSensor[4]>GVL_HMI.stSetUp.rProbePositionLow)  AND 
+	(GVL_HMI.stSetUp.rPI_rValueSensor[4]<GVL_HMI.stSetUp.rProbePositionHigh)) THEN
+
+		GVL_HMI.bProbesPositionOk				:= TRUE;
+ELSE 	GVL_HMI.bProbesPositionOk				:= FALSE;		
+	
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_Statistic" Id="{0cb75693-543a-4fdf-af1f-74085214de30}">
+      <Implementation>
+        <ST><![CDATA[
+IF GVL_HMI.bContactTechReject_Confirmation THEN
+	GVL_HMI.bContactTechReject_Confirmation	:=	FALSE;
+	FOR nIndex := 1 TO 8 BY 1 DO
+		bResetStatistic[nIndex] := TRUE;
+	END_FOR
+	FOR nIndex := 1 TO 4 BY 1 DO
+		GVL_Persistent.stMesureStatistic[nIndex].bOutLimitMax := FALSE;
+		GVL_Persistent.stMesureStatistic[nIndex].bOutLimitMin := FALSE;
+	END_FOR
+END_IF
+
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_TimeTrig" Id="{366d0be0-e5f0-4037-bc35-8205786134d6}">
+      <Implementation>
+        <ST><![CDATA[// R-Triggers
+rtrigSeqTrig[1](CLK:=bTrigFunc);
+rtrigSeqTrig[2](CLK:=bAknwInsRes);
+rtrigSeqTrig[3](CLK:=);
+rtrigSeqTrig[4](CLK:=bTableMove);
+rtrigSeqTrig[5](CLK:=(stStationStruct.nState = 1200));
+rtrigSeqTrig[6](CLK:=);
+rtrigSeqTrig[7](CLK:=);
+rtrigSeqTrig[8](CLK:=);
+rtrigSeqTrig[9](CLK:=);
+rtrigSeqTrig[10](CLK:=);
+rtrigSeqTrig[11](CLK:=);   //bConvertTriger);
+rtrigSeqTrig[12](CLK:=stAlarms[3].aEventFlags[80] AND (stStationStruct.nState = 100));
+rtrigSeqTrig[13](CLK:=tonSeqTimer[13].Q);
+rtrigSeqTrig[14](CLK:=tonSeqTimer[14].Q);
+rtrigSeqTrig[15](CLK:=tonSeqTimer[15].Q);
+
+
+
+// F-Triggers
+ftrigSeqTrig[1](CLK:= );
+ftrigSeqTrig[2](CLK:= );
+ftrigSeqTrig[3](CLK:= );
+ftrigSeqTrig[4](CLK:= );
+ftrigSeqTrig[5](CLK:= );
+ftrigSeqTrig[6](CLK:= );
+ftrigSeqTrig[7](CLK:= );
+ftrigSeqTrig[8](CLK:= );
+ftrigSeqTrig[9](CLK:= );
+ftrigSeqTrig[10](CLK:= );
+ftrigSeqTrig[11](CLK:= );
+ftrigSeqTrig[12](CLK:= );
+ftrigSeqTrig[13](CLK:= );
+ftrigSeqTrig[14](CLK:= );
+ftrigSeqTrig[15](CLK:= );
+
+// Timers
+tonSeqTimer[1](IN:=(stStationStruct.nState = 1140),PT:=T#500MS);//700ms
+tonSeqTimer[2](IN:=(stStationStruct.nState = 1600),PT:=T#200MS);
+tonSeqTimer[3](IN:=,PT:=T#100MS);
+tonSeqTimer[4](IN:=(stStationStruct.nState = 400),PT:=T#1000MS);
+tonSeqTimer[5](IN:=(stStationStruct.nState = 9000),PT:=T#200MS);
+tonSeqTimer[6](IN:=(stStationStruct.nState = 550),PT:=T#200MS);
+tonSeqTimer[7](IN:=,PT:=T#700MS);
+tonSeqTimer[8](IN:=,PT:=T#200MS);
+tonSeqTimer[9](IN:=,PT:=T#2000MS);
+tonSeqTimer[10](IN:=,PT:=T#100MS);
+tonSeqTimer[11](IN:=,PT:=T#100MS);
+tonSeqTimer[12](IN:=,PT:=T#100MS);
+tonSeqTimer[13](IN:=stMachineStatus.bImmediateStopped,PT:=T#100MS);
+tonSeqTimer[14](IN:=stMachineStatus.bImmediateFault,PT:=T#100MS);
+tonSeqTimer[15](IN:=stMachineStatus.bCycleStopFault,PT:=T#100MS);]]></ST>
+      </Implementation>
+    </Action>
+    <Method Name="SetEventTexts" Id="{f2d2f025-2d2d-4a55-9c3a-bb12d27ba2a0}">
+      <Declaration><![CDATA[METHOD PRIVATE SetEventTexts : BOOL
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//Immediate Faults
+stAlarms[3].aEventTexts[0] := 'Station 3 - Keyence Inspection Homing Time Out';
+//Cycle Stop Faults
+stAlarms[3].aEventTexts[4] := '';
+
+stAlarms[3].aEventTexts[8] := 'Station 3 - Keyence Probe 1 Maximum Limit Counter Excited';
+stAlarms[3].aEventTexts[9] := 'Station 3 - Keyence Probe 1 Minimum Limit Counter Excited';
+stAlarms[3].aEventTexts[10] := 'Station 3 - Keyence Probe 2 Maximum Limit Counter Excited';
+stAlarms[3].aEventTexts[11] := 'Station 3 - Keyence Probe 2 Minimum Limit Counter Excited';
+stAlarms[3].aEventTexts[12] := 'Station 3 - Keyence Probe 3 Maximum Limit Counter Excited';
+stAlarms[3].aEventTexts[13] := 'Station 3 - Keyence Probe 3 Minimum Limit Counter Excited';
+stAlarms[3].aEventTexts[14] := 'Station 3 - Keyence Probe 4 Maximum Limit Counter Excited';
+stAlarms[3].aEventTexts[15] := 'Station 3 - Keyence Probe 4 Minimum Limit Counter Excited';
+
+stAlarms[3].aEventTexts[16] := 'Station 3 - Keyence Probe 1 malfuction';
+stAlarms[3].aEventTexts[17] := 'Station 3 - Keyence Probe 2 malfuction';
+stAlarms[3].aEventTexts[18] := 'Station 3 - Keyence Probe 3 malfuction';
+stAlarms[3].aEventTexts[19] := 'Station 3 - Keyence Probe 4 malfuction';
+
+stAlarms[3].aEventTexts[63] := '';
+//Cycle Stop Requests
+
+stAlarms[3].aEventTexts[80] := 'Station 3 - Fault During Autocycle - Part Reject';
+stAlarms[3].aEventTexts[81] := '';
+stAlarms[3].aEventTexts[82] := '';
+
+stAlarms[3].aEventTexts[84] := '';
+stAlarms[3].aEventTexts[85] := '';
+stAlarms[3].aEventTexts[86] := '';
+stAlarms[3].aEventTexts[87] := ''; 
+stAlarms[3].aEventTexts[88] := '';
+stAlarms[3].aEventTexts[89] := '';
+
+//Master Messages
+stAlarms[3].aEventTexts[100] := 'Station 3 - Keyence Inspection Homing';
+stAlarms[3].aEventTexts[101] := '';
+stAlarms[3].aEventTexts[102] := 'Station 3 - Inspection in Progress';
+stAlarms[3].aEventTexts[103] := '';
+stAlarms[3].aEventTexts[104] := '';
+stAlarms[3].aEventTexts[105] := '';
+stAlarms[3].aEventTexts[106] := '';
+stAlarms[3].aEventTexts[107] := '';
+stAlarms[3].aEventTexts[108] := '';
+stAlarms[3].aEventTexts[109] := '';
+stAlarms[3].aEventTexts[110] := '';
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <LineIds Name="Main_Mesure">
+      <LineId Id="6" Count="0" />
+      <LineId Id="8" Count="1" />
+      <LineId Id="322" Count="0" />
+      <LineId Id="865" Count="0" />
+      <LineId Id="1077" Count="0" />
+      <LineId Id="10" Count="1" />
+      <LineId Id="268" Count="1" />
+      <LineId Id="12" Count="19" />
+      <LineId Id="5" Count="0" />
+      <LineId Id="146" Count="2" />
+      <LineId Id="606" Count="0" />
+      <LineId Id="158" Count="0" />
+      <LineId Id="1258" Count="1" />
+      <LineId Id="1257" Count="0" />
+      <LineId Id="1254" Count="0" />
+      <LineId Id="159" Count="1" />
+      <LineId Id="93" Count="0" />
+      <LineId Id="415" Count="1" />
+      <LineId Id="420" Count="1" />
+      <LineId Id="419" Count="0" />
+      <LineId Id="417" Count="1" />
+      <LineId Id="422" Count="3" />
+      <LineId Id="427" Count="1" />
+      <LineId Id="426" Count="0" />
+      <LineId Id="429" Count="0" />
+      <LineId Id="434" Count="0" />
+      <LineId Id="436" Count="1" />
+      <LineId Id="435" Count="0" />
+      <LineId Id="430" Count="0" />
+      <LineId Id="165" Count="3" />
+      <LineId Id="180" Count="24" />
+      <LineId Id="605" Count="0" />
+      <LineId Id="205" Count="0" />
+      <LineId Id="1075" Count="0" />
+      <LineId Id="206" Count="11" />
+      <LineId Id="221" Count="0" />
+      <LineId Id="223" Count="0" />
+      <LineId Id="1260" Count="1" />
+      <LineId Id="224" Count="1" />
+      <LineId Id="162" Count="0" />
+      <LineId Id="515" Count="0" />
+      <LineId Id="520" Count="1" />
+      <LineId Id="519" Count="0" />
+      <LineId Id="608" Count="0" />
+      <LineId Id="518" Count="0" />
+      <LineId Id="522" Count="2" />
+      <LineId Id="516" Count="0" />
+      <LineId Id="526" Count="1" />
+      <LineId Id="525" Count="0" />
+      <LineId Id="517" Count="0" />
+      <LineId Id="528" Count="1" />
+      <LineId Id="163" Count="0" />
+      <LineId Id="531" Count="1" />
+      <LineId Id="530" Count="0" />
+      <LineId Id="164" Count="0" />
+      <LineId Id="533" Count="1" />
+      <LineId Id="94" Count="0" />
+      <LineId Id="540" Count="1" />
+      <LineId Id="536" Count="1" />
+      <LineId Id="542" Count="0" />
+      <LineId Id="1076" Count="0" />
+      <LineId Id="543" Count="1" />
+      <LineId Id="538" Count="0" />
+      <LineId Id="553" Count="1" />
+      <LineId Id="550" Count="0" />
+      <LineId Id="546" Count="0" />
+      <LineId Id="551" Count="1" />
+      <LineId Id="561" Count="0" />
+      <LineId Id="565" Count="1" />
+      <LineId Id="562" Count="1" />
+      <LineId Id="578" Count="2" />
+      <LineId Id="569" Count="0" />
+      <LineId Id="780" Count="0" />
+      <LineId Id="1262" Count="0" />
+      <LineId Id="581" Count="0" />
+      <LineId Id="967" Count="5" />
+      <LineId Id="1264" Count="0" />
+      <LineId Id="574" Count="0" />
+      <LineId Id="582" Count="0" />
+      <LineId Id="570" Count="0" />
+      <LineId Id="547" Count="0" />
+      <LineId Id="556" Count="1" />
+      <LineId Id="555" Count="0" />
+      <LineId Id="548" Count="0" />
+      <LineId Id="558" Count="0" />
+      <LineId Id="600" Count="0" />
+      <LineId Id="559" Count="0" />
+      <LineId Id="545" Count="0" />
+      <LineId Id="539" Count="0" />
+      <LineId Id="584" Count="1" />
+      <LineId Id="583" Count="0" />
+      <LineId Id="586" Count="8" />
+      <LineId Id="1179" Count="1" />
+      <LineId Id="611" Count="0" />
+      <LineId Id="595" Count="0" />
+      <LineId Id="535" Count="0" />
+      <LineId Id="596" Count="2" />
+      <LineId Id="95" Count="1" />
+      <LineId Id="98" Count="1" />
+      <LineId Id="1181" Count="0" />
+      <LineId Id="100" Count="4" />
+      <LineId Id="1073" Count="0" />
+      <LineId Id="105" Count="1" />
+      <LineId Id="111" Count="1" />
+      <LineId Id="114" Count="28" />
+      <LineId Id="92" Count="0" />
+      <LineId Id="97" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Mesure.ACT_ClearCMD">
+      <LineId Id="2" Count="0" />
+      <LineId Id="4" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Mesure.ACT_FaultTrig">
+      <LineId Id="22" Count="5" />
+      <LineId Id="122" Count="7" />
+      <LineId Id="28" Count="31" />
+      <LineId Id="20" Count="1" />
+      <LineId Id="2" Count="2" />
+      <LineId Id="19" Count="0" />
+      <LineId Id="130" Count="4" />
+      <LineId Id="138" Count="1" />
+      <LineId Id="142" Count="2" />
+      <LineId Id="146" Count="1" />
+      <LineId Id="150" Count="4" />
+      <LineId Id="157" Count="2" />
+      <LineId Id="145" Count="0" />
+      <LineId Id="135" Count="0" />
+      <LineId Id="83" Count="0" />
+      <LineId Id="68" Count="1" />
+      <LineId Id="62" Count="0" />
+      <LineId Id="70" Count="0" />
+      <LineId Id="66" Count="1" />
+      <LineId Id="63" Count="0" />
+      <LineId Id="6" Count="0" />
+      <LineId Id="13" Count="5" />
+      <LineId Id="7" Count="0" />
+      <LineId Id="71" Count="4" />
+      <LineId Id="5" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Mesure.ACT_IO">
+      <LineId Id="2" Count="6" />
+      <LineId Id="1" Count="0" />
+      <LineId Id="10" Count="0" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="12" Count="0" />
+      <LineId Id="11" Count="0" />
+      <LineId Id="75" Count="0" />
+      <LineId Id="17" Count="0" />
+      <LineId Id="14" Count="2" />
+      <LineId Id="13" Count="0" />
+      <LineId Id="23" Count="0" />
+      <LineId Id="39" Count="0" />
+      <LineId Id="25" Count="0" />
+      <LineId Id="55" Count="0" />
+      <LineId Id="57" Count="3" />
+      <LineId Id="63" Count="0" />
+      <LineId Id="173" Count="0" />
+      <LineId Id="199" Count="0" />
+      <LineId Id="201" Count="2" />
+      <LineId Id="200" Count="0" />
+      <LineId Id="175" Count="23" />
+      <LineId Id="174" Count="0" />
+      <LineId Id="45" Count="0" />
+      <LineId Id="209" Count="2" />
+      <LineId Id="155" Count="7" />
+      <LineId Id="33" Count="0" />
+      <LineId Id="164" Count="0" />
+      <LineId Id="78" Count="0" />
+      <LineId Id="167" Count="4" />
+      <LineId Id="166" Count="0" />
+      <LineId Id="205" Count="0" />
+      <LineId Id="204" Count="0" />
+      <LineId Id="206" Count="0" />
+      <LineId Id="208" Count="0" />
+      <LineId Id="207" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Mesure.ACT_ManualMove">
+      <LineId Id="21" Count="0" />
+      <LineId Id="2" Count="18" />
+      <LineId Id="129" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Mesure.ACT_ProbesPosition">
+      <LineId Id="1" Count="0" />
+      <LineId Id="4" Count="0" />
+      <LineId Id="3" Count="0" />
+      <LineId Id="5" Count="4" />
+      <LineId Id="13" Count="0" />
+      <LineId Id="12" Count="0" />
+      <LineId Id="14" Count="0" />
+      <LineId Id="11" Count="0" />
+      <LineId Id="10" Count="0" />
+      <LineId Id="2" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Mesure.ACT_Statistic">
+      <LineId Id="119" Count="1" />
+      <LineId Id="122" Count="0" />
+      <LineId Id="124" Count="0" />
+      <LineId Id="127" Count="0" />
+      <LineId Id="129" Count="1" />
+      <LineId Id="132" Count="1" />
+      <LineId Id="126" Count="0" />
+      <LineId Id="123" Count="0" />
+      <LineId Id="134" Count="0" />
+      <LineId Id="112" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Mesure.ACT_TimeTrig">
+      <LineId Id="2" Count="15" />
+      <LineId Id="53" Count="0" />
+      <LineId Id="62" Count="0" />
+      <LineId Id="60" Count="0" />
+      <LineId Id="19" Count="29" />
+      <LineId Id="51" Count="1" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Mesure.SetEventTexts">
+      <LineId Id="6" Count="1" />
+      <LineId Id="26" Count="1" />
+      <LineId Id="446" Count="2" />
+      <LineId Id="450" Count="4" />
+      <LineId Id="449" Count="0" />
+      <LineId Id="458" Count="0" />
+      <LineId Id="396" Count="0" />
+      <LineId Id="460" Count="2" />
+      <LineId Id="459" Count="0" />
+      <LineId Id="421" Count="0" />
+      <LineId Id="432" Count="10" />
+      <LineId Id="420" Count="0" />
+      <LineId Id="221" Count="0" />
+      <LineId Id="220" Count="0" />
+      <LineId Id="311" Count="0" />
+      <LineId Id="345" Count="0" />
+      <LineId Id="366" Count="3" />
+      <LineId Id="337" Count="0" />
+      <LineId Id="336" Count="0" />
+      <LineId Id="400" Count="0" />
+      <LineId Id="422" Count="0" />
+      <LineId Id="427" Count="0" />
+      <LineId Id="399" Count="0" />
+      <LineId Id="362" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

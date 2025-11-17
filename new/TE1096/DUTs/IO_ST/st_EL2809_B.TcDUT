@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_EL2809_B" Id="{3b0e064c-3476-4d53-ad16-7e2ce377467f}">
+    <Declaration><![CDATA[TYPE st_EL2809_B :
+STRUCT
+	sTerminalName                                           :   STRING(200):= 'EL2809 | 16-Channel Digital Output';
+	//=============================================================================================================
+	// TERMINAL - EL2809	16-Channel Digital Output Terminal	 (Term ...)
+
+	qDukane_Remote_Bit_0					AT %Q*	 		: 	BOOL;	// EL2809 channel 01 	
+	qDukane_Remote_Bit_1     				AT %Q*	 		: 	BOOL;	// EL2809 channel 02 
+    qDukane_Remote_Bit_2        	        AT %Q*	 		: 	BOOL;	// EL2809 channel 03 
+	qDukane_Remote_Bit_3                    AT %Q*	 		: 	BOOL;	// EL2809 channel 04 
+	qDukane_Remote_Bit_4                    AT %Q*          :   BOOL;   // EL2809 channel 05 
+    qDukane_SystemLatchReset                AT %Q*          :   BOOL;   // EL2809 channel 06 
+	qDukane_AutoCycleStop                   AT %Q*	 		: 	BOOL;	// EL2809 channel 07 	
+	qDukane_FrontPanelLockOut    			AT %Q*	 		: 	BOOL;	// EL2809 channel 08
+    qDukane_UltraSoundActivCycleStart       AT %Q*	 		: 	BOOL;	// EL2809 channel 09 
+	qDukane_RelayActiveaWeldCycle           AT %Q*	 		: 	BOOL;	// EL2809 channel 10 
+	qEL2809_Ch11							AT %Q*	 		: 	BOOL;	// EL2809 channel 11 
+    qEL2809_Ch12        			        AT %Q*	 		: 	BOOL;	// EL2809 channel 12 
+	qEL2809_Ch13                            AT %Q*	 		: 	BOOL;	// EL2809 channel 13 	
+	qEL2809_Ch14							AT %Q*	 		: 	BOOL;	// EL2809 channel 14 
+    qEL2809_Ch15        			        AT %Q*	 		: 	BOOL;	// EL2809 channel 15 
+	qEL2809_Ch16                            AT %Q*	 		: 	BOOL;	// EL2809 channel 16 	
+
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

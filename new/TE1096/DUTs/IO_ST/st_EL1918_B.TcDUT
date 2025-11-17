@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_EL1918_B" Id="{cdc7ed19-abbe-471d-bdc2-6515e331b8fc}">
+    <Declaration><![CDATA[TYPE st_EL1918_B :
+STRUCT
+    sTerminalName                                           :   STRING(200):= 'EL1918 | EtherCAT Terminal, 8-channel digital input, 24 V DC, TwinSAFE, TwinSAFE Logic';
+	//=============================================================================================================
+	// TERMINAL - EL1918  | EtherCAT Terminal, 4-channel digital output, 24 V DC, 0.5 A, TwinSAFE Logic			
+	(* Terminal - 5*)
+    iLeftTuchButton_Ch1                     AT %I*	 		: 	BOOL;	// EL1918 channel 1  
+	iLeftTuchButton_Ch2                     AT %I*          :   BOOL;   // EL1918 channel 2 
+	iRightTuchButton_Ch1                    AT %I*          :   BOOL;   // EL1918 channel 3
+	iRightTuchButton_Ch2                    AT %I*          :   BOOL;   // EL1918 channel 4	   
+	iSafetyFlap_Ch1                         AT %I*          :   BOOL;   // EL1918 channel 5	   
+	iSafetyFlap_Ch2         				AT %I*	 		: 	BOOL;	// EL1918 channel 6
+    iDukane_EStopStat                       AT %I*          :   BOOL;   // EL1918 channel 7
+    iSpare                                  AT %I*          :   BOOL;   // EL1918 channel 8
+	
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -1,0 +1,80 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_Month" Id="{28b3ddb8-c571-429d-ad28-5a5e3f82a1df}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_Month
+VAR_INPUT
+	nMonth : UINT;
+
+END_VAR
+VAR_OUTPUT
+	sNameMonthCap : STRING;
+    sNameMonthStan: STRING;
+END_VAR
+VAR
+	
+
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Standard
+IF nMonth = 1 THEN
+   	sNameMonthStan:= 'Jan';
+ELSIF nMonth = 2 THEN
+   	sNameMonthStan:= 'Feb';	
+ELSIF nMonth = 3 THEN
+   	sNameMonthStan:= 'Mar';
+ELSIF nMonth = 4 THEN
+   	sNameMonthStan:= 'Apr';
+ELSIF nMonth = 5 THEN
+   	sNameMonthStan:= 'May';	
+ELSIF nMonth = 6 THEN
+   	sNameMonthStan:= 'Jun';
+ELSIF nMonth = 7 THEN
+   	sNameMonthStan:= 'Jul';
+ELSIF nMonth = 8 THEN
+   	sNameMonthStan:= 'Aug';
+ELSIF nMonth = 9 THEN
+   	sNameMonthStan:= 'Sep';	
+ELSIF nMonth = 10 THEN
+   	sNameMonthStan:= 'Oct';
+ELSIF nMonth = 11 THEN
+   	sNameMonthStan:= 'Nov';	
+ELSIF nMonth = 12 THEN
+   	sNameMonthStan:= 'Dec';	
+END_IF
+// Capital
+IF nMonth = 1 THEN
+   	sNameMonthCap:= 'JAN';
+ELSIF nMonth = 2 THEN
+   	sNameMonthCap:= 'FEB';	
+ELSIF nMonth = 3 THEN
+   	sNameMonthCap:= 'MAR';
+ELSIF nMonth = 4 THEN
+   	sNameMonthCap:= 'APR';
+ELSIF nMonth = 5 THEN
+   	sNameMonthCap:= 'MAY';	
+ELSIF nMonth = 6 THEN
+   	sNameMonthCap:= 'JUN';
+ELSIF nMonth = 7 THEN
+   	sNameMonthCap:= 'JUL';
+ELSIF nMonth = 8 THEN
+   	sNameMonthCap:= 'AUG';
+ELSIF nMonth = 9 THEN
+   	sNameMonthCap:= 'SEP';	
+ELSIF nMonth = 10 THEN
+   	sNameMonthCap:= 'OCT';
+ELSIF nMonth = 11 THEN
+   	sNameMonthCap:= 'NOV';	
+ELSIF nMonth = 12 THEN
+   	sNameMonthCap:= 'DEC';	
+END_IF]]></ST>
+    </Implementation>
+    <LineIds Name="FB_Month">
+      <LineId Id="66" Count="0" />
+      <LineId Id="16" Count="23" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="41" Count="24" />
+      <LineId Id="40" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

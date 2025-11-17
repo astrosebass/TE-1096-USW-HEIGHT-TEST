@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_Safety" Id="{8993f750-c963-4696-b362-c13ca40b29f3}">
+    <Declaration><![CDATA[TYPE st_Safety :
+STRUCT
+	// Input in Safety PLC  
+	bStartSafety            AT %Q*   : BOOL; // Start Safety - Input to Safety PLC 
+	bResetSafety            AT %Q*   : BOOL; // Aknowedge Safety Error - Input to Safety PLC
+	bLockDoorSafety         AT %Q*   : BOOL; // Lock the Safety Door - Input to Safety PLC
+	bAirPressureOK          AT %Q*   : BOOL; // Air Pressure above Lower Limit - Input to Safety PLC
+	bResetAir               AT %Q*   : BOOL; // Reset signal for the Air Pressure - Input to Safety PLC
+	bPLCNoAllarm            AT %Q*   : BOOL; // Plc has no Allarms - Input to Safety PLC
+
+	// Output in Safety PLC
+	(*Flags*)
+	bSafetyStart             AT %I*   : BOOL; 
+	bSafetyReset             AT %I*   : BOOL;
+    (*Outs*)
+	bSafetyFB_Err            AT %I*   : BOOL;
+	bSafetyCom_Err           AT %I*   : BOOL;
+    bSafetyIN_Run            AT %I*   : BOOL;  
+    bSafetyOut_Err           AT %I*   : BOOL;
+	bSafetyDoorLocked        AT %I*   : BOOL;
+	bSafetyError             AT %I*   : BOOL;
+	bSafetyAirError          AT %I*   : BOOL;
+	bSafetyAirPressurising   AT %I*   : BOOL;
+	bSafetyAirOK             AT %I*   : BOOL;
+	bSafetyEstopDoorOK       AT %I*   : BOOL;
+	bSafetyEstopDoorPresOK   AT %I*   : BOOL;
+	bSafetyEstopDorrPresLoc  AT %I*   : BOOL;
+	bSafety_AirNotON         AT %I*   : BOOL; 
+	bSafety_StatusOK         AT %I*   : BOOL;
+	bTwoHandsOut             AT %I*   : BOOL;
+	bDoorClosed              AT %I*   : BOOL;
+	bEstopOK                 AT %I*   : BOOL;
+	bFlapOK                  AT %I*   : BOOL;
+	
+	
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

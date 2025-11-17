@@ -1,0 +1,555 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="Main_Nest" Id="{a281cf4d-5bc6-4cfb-8b3b-2d1bac302fbf}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Main_Nest
+VAR
+	
+	 tonSeqTimer          : ARRAY [1..20] OF Tc2_Standard.TON;
+	 rtrigSeqTrig         : ARRAY [1..20] OF Tc2_Standard.R_TRIG;
+	 ftrigSeqTrig         : ARRAY [1..20] OF Tc2_Standard.F_TRIG;
+
+	 bNestWorkPos_Out     : BOOL;
+	 bNestHomePos_Out     : BOOL;
+	 bNestInWorkPos_In    : BOOL;
+	 bNestInHomPos_In     : BOOL;
+     bStationDukaneDone   : BOOL;
+	 	//Manual commands to nest cylinder
+	 bManualExtendCyl     : BOOL;
+	    //Manual commands for lights
+	 bManualGreenLight    : BOOL;
+	 bManualRedLight      : BOOL;
+	 bManualResetLight    : BOOL;
+	 bManualStartLight    : BOOL;
+	   //lock door
+	 bManualLockDoor      : BOOL;
+	 m                    : INT;
+	 p                    : INT;
+	 w                    : INT;
+//------------------------------------------------------------------------------------------------------------//
+	   bFirstScan 					: BOOL := TRUE; //PLC first scan flag
+	   bStateChanged				: BOOL;		//Manager state has changed
+	   A_ManagerRef				    : ST_StationControlStruct; 	//Manager structure
+       fbUpdateStateMonitor		    : FB_UpdateStateMonitor;	//Aux function for updating State Buffer
+	   sStateDescription			: STRING;	//Manager state description
+	   sStateMonitor				: ARRAY[0..N_STATE_MONITOR_LENGTH - 1] OF STRING;	//State buffer array - contains last N states of the module
+	   
+	   rtrigStationAborted			: TC2_Standard.R_TRIG; 	//Program aborted one-shot
+	   //rtrigFirstScanNest           : Tc2_Standard.R_TRIG;  //First scan trigger 
+//------------------------------------------------------------------------------------------------------------//
+END_VAR
+VAR_IN_OUT
+	stStationStruct          : ST_StandardStationStruct;
+END_VAR
+VAR CONSTANT
+	  N_STATE_MONITOR_LENGTH		: INT := 20;	//State buffer length	
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//Actions
+ACT_IO();
+ACT_TimeTrig();
+ACT_FaultTrig();
+IF stStationStruct.nState = 4000 THEN
+	ACT_ManualMove();
+ELSE
+	ACT_ClearCMD();
+END_IF
+
+// Sequence
+IF rtrigSeqTrig[13].Q OR rtrigSeqTrig[14].Q OR rtrigSeqTrig[15].Q THEN
+	stStationStruct.nState := 100;
+END_IF
+
+CASE stStationStruct.nState OF
+//====== Not Initial =================================== 
+100:
+IF bStateChanged THEN
+   sStateDescription:='Station Wait for RESET';
+END_IF
+IF stStationStruct.bStationInitRequest THEN
+	stStationStruct.nState:= 200;
+END_IF
+200:
+IF bStateChanged THEN
+   sStateDescription:='Station Homing';
+END_IF
+bNestWorkPos_Out := FALSE;
+bNestHomePos_Out := TRUE;
+IF bNestHomePos_Out THEN
+	stStationStruct.nState:= 300;
+END_IF
+300:
+IF bStateChanged THEN
+   sStateDescription:='Check if Sensor Home on';
+END_IF
+IF bNestInHomPos_In THEN
+	bNestHomePos_Out := FALSE;
+	stStationStruct.nState:= 400;
+END_IF
+400:
+IF bStateChanged THEN
+   sStateDescription:='Check All conditions';
+END_IF
+IF bNestInHomPos_In AND NOT bNestHomePos_Out THEN
+	stStationStruct.nState:= 600;
+ELSIF bNestHomePos_Out THEN
+	stStationStruct.nState:= 300;
+ELSIF NOT bNestInHomPos_In AND tonSeqTimer[1].Q THEN
+	stStationStruct.nState:= 9000; // Cycle homing Timeout
+END_IF
+600:
+IF bStateChanged THEN
+   sStateDescription:='Aknowledge Home Position';
+END_IF
+IF stStationStruct.bStationAcknowledge THEN
+	stStationStruct.nState:= 900;
+END_IF
+900: 
+IF bStateChanged THEN
+   sStateDescription:='Station Ready';
+END_IF
+IF bNestInHomPos_In THEN
+   stStationStruct.nState:= 1000;
+END_IF
+//============== Homed ========================================================
+1000:
+IF bStateChanged THEN
+   sStateDescription:='Station Homed and Redy';
+END_IF
+IF stMachineStatus.bSystemAutoCycle THEN
+	 stStationStruct.nState:= 1010;
+ELSIF stStationStruct.bStationStopRequest THEN
+ 	 stStationStruct.nState:= 1000; 	
+ELSIF stStationStruct.bStationManualRequest THEN
+	 stStationStruct.nState:= 4000; 
+ELSIF stStationStruct.bStationAbort THEN
+    stStationStruct.nState:= 100;	 
+END_IF
+//============== Auto Cycle ===================================================
+1010:
+IF bStateChanged THEN
+   sStateDescription:='Station Autocycle Wating for Request';
+END_IF
+IF stStationStruct.bStationRequest THEN
+	stStationStruct.nState:= 1100;
+ELSIF stStationStruct.bStationStopRequest THEN
+   	stStationStruct.nState:= 1000;
+ELSIF stStationStruct.bStationAbort THEN
+    stStationStruct.nState:= 100;	
+END_IF
+1100:
+IF bStateChanged THEN
+   sStateDescription:='Station In the Cycle Condition';
+END_IF
+bNestWorkPos_Out := TRUE;
+IF bNestWorkPos_Out THEN
+   stStationStruct.nState:= 1200;	
+END_IF
+1200:
+IF bStateChanged THEN
+   sStateDescription:='Cylinder moving to work Position';
+END_IF
+IF bNestInWorkPos_In THEN
+	stStationStruct.nState:= 1300;
+ELSIF tonSeqTimer[4].Q THEN // Timeout
+	bNestWorkPos_Out := FALSE;
+    stStationStruct.nState:= 9000;	
+END_IF
+1300: 
+IF bStateChanged THEN
+   sStateDescription:='Waiting for signal from Dukane';
+END_IF
+IF bStationDukaneDone THEN
+	stStationStruct.nState:= 1400;
+END_IF
+1400:
+IF bStateChanged THEN
+   sStateDescription:='Cylinder moving to Home Position';
+END_IF
+	bNestWorkPos_Out := FALSE;
+IF bNestInHomPos_In THEN
+	stStationStruct.nState:= 1500;
+END_IF
+1500:
+IF bStateChanged THEN
+   sStateDescription:='Cylinder in Home Position';
+END_IF
+IF bNestInHomPos_In THEN
+	stStationStruct.nState:= 1600;
+ELSIF tonSeqTimer[5].Q THEN
+	stStationStruct.nState:= 9000;
+END_IF
+1600:
+IF bStateChanged THEN
+   sStateDescription:='all Signals off';
+END_IF
+bNestHomePos_Out := FALSE;
+bNestWorkPos_Out := FALSE;
+IF tonSeqTimer[6].Q THEN
+	stStationStruct.nState:= 1010;
+ELSIF stStationStruct.bStationStopRequest THEN
+   	stStationStruct.nState:= 1000;
+ELSIF stStationStruct.bStationAbort THEN
+    stStationStruct.nState:= 100;
+END_IF
+//========== Manual Mode ======================================================
+4000:
+IF bStateChanged THEN
+   sStateDescription:='Station Manual Mode';
+END_IF
+IF NOT stStationStruct.bStationManualRequest THEN
+	stStationStruct.nState:= 4100;
+END_IF
+4100:
+IF bStateChanged THEN
+   sStateDescription:='Station Manual Mode off';
+END_IF
+IF bNestInHomPos_In THEN
+   stStationStruct.nState:= 1000;
+ELSIF NOT bNestInHomPos_In AND tonSeqTimer[3].Q THEN
+	stStationStruct.nState:= 9000; // Cycle homing Timeout
+END_IF
+
+//============= Error =========================================================
+9000: 
+IF bStateChanged THEN
+   sStateDescription:='Station Error';
+END_IF
+	bNestWorkPos_Out := FALSE;
+IF tonSeqTimer[2].Q THEN
+   stStationStruct.nState:= 9100; 
+END_IF
+9100:
+IF bStateChanged THEN
+   sStateDescription:='Station Error - Abort Station';
+END_IF
+stStationStruct.nState:= 100; 
+	
+END_CASE
+
+(*********************** STATE BUFFER ***********************)
+fbUpdateStateMonitor(	bEnable := TRUE,
+						bStateInterrupt := bFirstScan OR rtrigStationAborted.Q,
+					 	nActState := stStationStruct.nState,
+					 	bStateChanged => bStateChanged,
+					 	sStateDescr := sStateDescription,
+					 	sStateMonitor := sStateMonitor);
+						
+bFirstScan := FALSE; //Clear flag	]]></ST>
+    </Implementation>
+    <Action Name="ACT_ClearCMD" Id="{a2a2f777-6f9d-477e-ba14-3425baeeeea1}">
+      <Implementation>
+        <ST><![CDATA[
+	bManualExtendCyl  := FALSE;
+	bManualGreenLight := FALSE;
+	bManualRedLight   := FALSE;
+	bManualResetLight := FALSE;
+	bManualStartLight := FALSE;
+	bManualLockDoor	  := FALSE;]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_FaultTrig" Id="{5eaf034e-fde5-46fd-b069-5c5502d951a0}">
+      <Implementation>
+        <ST><![CDATA[(************************************** Faults reset **********************************************)
+IF   stButtonsLamps.bResetButtonFallingEdge THEN 
+	FOR m := 0 TO 127 DO
+		stAlarms[4].aEventFlags[m] := FALSE;
+	END_FOR
+END_IF
+IF   stButtonsLamps.bResetButtonFallingEdge THEN 
+FOR p := 0 TO 99 DO
+	stAlarms[4].aEventColor[p] := nRED;
+END_FOR
+FOR w := 100 TO 127 DO
+	stAlarms[4].aEventColor[w] := nYELLOW;
+END_FOR
+END_IF
+
+//===============================================================
+//Initialize event texts on first scan
+IF NOT stAlarms[4].bEventTextsSet THEN
+	SetEventTexts();
+	stAlarms[4].bEventTextsSet := TRUE;
+END_IF
+IF NOT stAlarms[4].bEventTextsSet THEN
+
+	stAlarms[4].bEventTextsSet := TRUE;
+END_IF
+
+
+
+(***************************************************************************************************)
+//Immediate fault
+stAlarms[4].bImmediateFault := FALSE;
+FOR m := 0 TO 32DO
+	stAlarms[4].bImmediateFault := stAlarms[4].bImmediateFault OR stAlarms[4].aEventFlags[m];
+END_FOR
+
+//Cycle stop fault
+stAlarms[4].bCycleStopFault := FALSE;
+FOR m := 33 TO 79 DO
+	stAlarms[4].bCycleStopFault := stAlarms[1].bCycleStopFault OR stAlarms[4].aEventFlags[m];
+END_FOR
+
+stAlarms[4].bCycleStopRequest := FALSE;
+FOR m := 80 TO 99 DO
+	stAlarms[4].bCycleStopRequest := stAlarms[4].bCycleStopRequest OR stAlarms[4].aEventFlags[m];
+END_FOR
+
+
+
+
+
+stAlarms[4].aEventTimers[0](IN:= stStationStruct.bStationInProgressInit,PT:= T#10000MS );
+IF stAlarms[4].aEventTimers[0].Q THEN // Fault 1
+	stAlarms[4].aEventFlags[0] := TRUE;
+END_IF
+
+
+IF stStationStruct.bStationInProgressInit THEN
+	stAlarms[4].aEventFlags[100] := TRUE;
+ELSE 
+    stAlarms[4].aEventFlags[100] := FALSE;	
+END_IF
+
+IF stStationStruct.bStationInProgress THEN
+	stAlarms[4].aEventFlags[102] := TRUE;
+ELSE 
+    stAlarms[4].aEventFlags[102] := FALSE;	
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_IO" Id="{566a55c5-5506-41fe-87fe-c83b08d34b96}">
+      <Implementation>
+        <ST><![CDATA[// Signals to Master 
+stStationStruct.bStationHomed :=  stStationStruct.nState=1000;
+stStationStruct.bStationCycleStopped := stStationStruct.nState = 1000;
+stStationStruct.bStationCycleCondition := stStationStruct.nState >=1010 AND stStationStruct.nState <3000;
+stStationStruct.bStationInProgress := stStationStruct.nState >1010 AND stStationStruct.nState <3000;
+stStationStruct.bStationInProgressInit := stStationStruct.nState >100 AND stStationStruct.nState <=900;
+stStationStruct.bStationNotMoving := (stStationStruct.nState = 1010) AND bNestInHomPos_In;
+stStationStruct.bStationWaiting := stStationStruct.nState = 1300; // Station Waiting for Dukane done
+stStationStruct.bStationInitDone := stStationStruct.nState =600;
+
+// Input
+bNestInWorkPos_In := GVL_IO.dw_T07_EL1809.iNestSupportCylExtend;
+bNestInHomPos_In := GVL_IO.dw_T07_EL1809.iNestSupportCylRetract;
+bStationDukaneDone := stStationStruct.bStationWaitOnRequest;
+// Output
+IF rtrigSeqTrig[2].Q THEN
+	bNestWorkPos_Out:= FALSE;
+	bNestHomePos_Out:= FALSE;
+END_IF
+
+GVL_IO.dw_T09_EL2809.qNestSupportCylExtend_Up := bNestWorkPos_Out OR bManualExtendCyl;
+GVL_IO.dw_T09_EL2809.qNestSupportCylRetract_Down := bNestHomePos_Out;
+// Red Indicator - Part procesed but fail 
+IF stMachineStatus.bSystemAutoCycle AND GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND GVL_IO.dw_T07_EL1809.iPartPresentNest AND bFlash1Hz AND (GVL_HMI.dwNest[nTablUnloadPos].nNestCode = 5) THEN
+	GVL_IO.dw_T09_EL2809.qLED_RED_Ind := TRUE;
+ELSIF stMachineStatus.bSystemAutoCycle AND GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND GVL_IO.dw_T07_EL1809.iPartPresentNest AND NOT bFlash1Hz AND (GVL_HMI.dwNest[nTablUnloadPos].nNestCode = 5) THEN
+	GVL_IO.dw_T09_EL2809.qLED_RED_Ind := FALSE;
+ELSIF stMachineStatus.bSystemAutoCycle AND NOT GVL_IO.dw_T07_EL1809.iPartPresentNest THEN
+    GVL_IO.dw_T09_EL2809.qLED_RED_Ind := FALSE;
+ELSIF NOT stMachineStatus.bSystemAutoCycle THEN
+    GVL_IO.dw_T09_EL2809.qLED_RED_Ind := FALSE OR bManualRedLight;;	
+END_IF
+
+// Green Indicator - Part Procesed but Passed Camera
+IF stMachineStatus.bSystemAutoCycle AND NOT GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND (GVL_HMI.dwNest[nTablUnloadPos].nNestCode = 4) THEN
+	GVL_IO.dw_T09_EL2809.qLED_GREEN_Ind := TRUE;
+ELSIF stMachineStatus.bSystemAutoCycle AND GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND (GVL_HMI.dwNest[nTablUnloadPos].nNestCode = 0) THEN
+    GVL_IO.dw_T09_EL2809.qLED_GREEN_Ind := FALSE;
+ELSIF NOT stMachineStatus.bSystemAutoCycle THEN
+    GVL_IO.dw_T09_EL2809.qLED_GREEN_Ind := FALSE OR bManualGreenLight;	
+END_IF
+
+// Clear Nest when part is off - Auto Cycle
+IF ((*ftrigSeqTrig[1].Q OR*) rtrigSeqTrig[1].Q) AND GVL_IO.dw_T07_EL1809.iIndex_Table_Locked THEN    //AND GVL_IO.dw_T07_EL1809.iIndex_Table_Locked THEN // Was added AND stMachineStatus.bSystemAutoCycle for test removed 
+	GVL_HMI.dwNest[nTablUnloadPos].nNestCode := 0;
+	GVL_HMI.dwNest[nTablUnloadPos].bNestEmpty := TRUE;
+	GVL_HMI.dwNest[nTablUnloadPos].bNestFail := FALSE;
+    GVL_HMI.dwNest[nTablUnloadPos].bNestPartOK := FALSE;
+    GVL_HMI.dwNest[nTablUnloadPos].bNestPartProced := FALSE;
+	GVL_HMI.dwNest[nTablUnloadPos].bNestPartScan := FALSE;	
+	GVL_HMI.dwNest[nTablUnloadPos].nReasonCode := 0;
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_ManualMove" Id="{7f4bbff7-8cfa-4fc2-9046-1f8a158d8c34}">
+      <Implementation>
+        <ST><![CDATA[//Extend nest cylinder
+IF NOT stMachineStatus.bSystemAutoCycle AND stMachineStatus.bManualMode THEN
+IF GVL_HMI.stManualModeCmds.bDW_ExtendCyl AND bNestInHomPos_In AND
+	GVL_HMI.stManualModeCmds.bDW_ExtendCyl_Enable 
+	THEN
+	bManualExtendCyl := TRUE;
+	GVL_HMI.stManualModeCmds.bDW_ExtendCyl	:=	FALSE;
+END_IF
+END_IF
+
+//Retract nest cylinder
+IF NOT stMachineStatus.bSystemAutoCycle AND stMachineStatus.bManualMode THEN
+IF GVL_HMI.stManualModeCmds.bDW_RetractCyl AND bNestInWorkPos_In AND
+	GVL_HMI.stManualModeCmds.bDW_RetractCyl_Enable 
+	THEN
+	bManualExtendCyl := FALSE;
+	GVL_HMI.stManualModeCmds.bDW_ExtendCyl	:=	FALSE;
+END_IF
+END_IF
+
+IF stStationStruct.nState = 4100 THEN
+	bManualExtendCyl := FALSE;
+	GVL_HMI.stManualModeCmds.bDW_ExtendCyl	  := FALSE;
+	GVL_HMI.stManualModeCmds.bDW_ExtendCyl	  := FALSE;
+	GVL_HMI.stManualModeCmds.bNI_GreenLightOn := FALSE;
+	GVL_HMI.stManualModeCmds.bNI_RedLightOn   := FALSE;
+	GVL_HMI.stManualModeCmds.bNI_ResetLightOn := FALSE;
+	GVL_HMI.stManualModeCmds.bNI_StartLightOn := FALSE;
+END_IF
+
+//Green light
+bManualGreenLight	:=	GVL_HMI.stManualModeCmds.bNI_GreenLightOn;
+
+//Red light
+bManualRedLight	    :=	GVL_HMI.stManualModeCmds.bNI_RedLightOn;
+
+//Reset light
+bManualResetLight	:=	GVL_HMI.stManualModeCmds.bNI_ResetLightOn;
+
+//Start light
+bManualStartLight	:=	GVL_HMI.stManualModeCmds.bNI_StartLightOn;
+
+//Lock door
+bManualLockDoor		:=	GVL_HMI.stManualModeCmds.bNI_UnlockFrontDoor;
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_TimeTrig" Id="{3085ef88-7d2b-4701-ac2e-3c5d60257ddd}">
+      <Implementation>
+        <ST><![CDATA[// R-Triggers
+rtrigSeqTrig[1](CLK:=tonSeqTimer[7].Q);
+rtrigSeqTrig[2](CLK:=(stStationStruct.nState = 100));
+rtrigSeqTrig[3](CLK:=);
+rtrigSeqTrig[4](CLK:=);
+rtrigSeqTrig[5](CLK:=);
+rtrigSeqTrig[6](CLK:=);
+rtrigSeqTrig[7](CLK:=);
+rtrigSeqTrig[8](CLK:=);
+rtrigSeqTrig[9](CLK:=);
+rtrigSeqTrig[10](CLK:=);
+rtrigSeqTrig[11](CLK:=);
+rtrigSeqTrig[12](CLK:=stAlarms[2].aEventFlags[80]);
+rtrigSeqTrig[13](CLK:=tonSeqTimer[13].Q);
+rtrigSeqTrig[14](CLK:=tonSeqTimer[14].Q);
+rtrigSeqTrig[15](CLK:=tonSeqTimer[15].Q);
+
+// F-Triggers
+ftrigSeqTrig[1](CLK:= GVL_IO.dw_T07_EL1809.iPartPresentNest);
+ftrigSeqTrig[2](CLK:= GVL_IO.dw_T07_EL1809.iPartPresentNest);
+ftrigSeqTrig[3](CLK:= );
+ftrigSeqTrig[4](CLK:= );
+ftrigSeqTrig[5](CLK:= );
+ftrigSeqTrig[6](CLK:= );
+ftrigSeqTrig[7](CLK:= );
+ftrigSeqTrig[8](CLK:= );
+ftrigSeqTrig[9](CLK:= );
+ftrigSeqTrig[10](CLK:= );
+ftrigSeqTrig[11](CLK:= );
+ftrigSeqTrig[12](CLK:= );
+ftrigSeqTrig[13](CLK:= );
+ftrigSeqTrig[14](CLK:= );
+ftrigSeqTrig[15](CLK:= );
+
+// Timers
+tonSeqTimer[1](IN:=(stStationStruct.nState = 400),PT:=T#2000MS);
+tonSeqTimer[2](IN:=(stStationStruct.nState = 9000),PT:=T#200MS);
+tonSeqTimer[3](IN:=(stStationStruct.nState = 4100),PT:=T#2000MS);
+tonSeqTimer[4](IN:=(stStationStruct.nState = 1200),PT:=T#3000MS);
+tonSeqTimer[5](IN:=(stStationStruct.nState = 1500),PT:=T#3000MS);
+tonSeqTimer[6](IN:=(stStationStruct.nState = 1600),PT:=T#200MS);
+tonSeqTimer[7](IN:=(NOT GVL_IO.dw_T07_EL1809.iPartPresentNest AND GVL_IO.dw_T07_EL1809.iIndex_Table_Locked),PT:=T#200MS);  // AND GVL_IO.dw_T07_EL1809.iIndex_Table_Locked)
+tonSeqTimer[8](IN:=,PT:=T#100MS);
+tonSeqTimer[9](IN:=,PT:=T#100MS);
+tonSeqTimer[10](IN:=,PT:=T#100MS);
+tonSeqTimer[11](IN:=,PT:=T#100MS);
+tonSeqTimer[12](IN:=,PT:=T#100MS);
+tonSeqTimer[13](IN:=stMachineStatus.bImmediateStopped,PT:=T#50MS);
+tonSeqTimer[14](IN:=stMachineStatus.bImmediateFault,PT:=T#50MS);
+tonSeqTimer[15](IN:=stMachineStatus.bCycleStopFault,PT:=T#50MS);]]></ST>
+      </Implementation>
+    </Action>
+    <Method Name="SetEventTexts" Id="{975702b6-125b-455e-89c0-dab3065f25e2}">
+      <Declaration><![CDATA[METHOD PRIVATE SetEventTexts : BOOL
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//Immediate Faults
+stAlarms[4].aEventTexts[0] := 'SStation 4 - Nest Homing Time Out';
+//Cycle Stop Faults
+stAlarms[4].aEventTexts[4] := '';
+
+stAlarms[4].aEventTexts[63] := '';
+//Cycle Stop Requests
+
+stAlarms[4].aEventTexts[80] := '';
+stAlarms[4].aEventTexts[81] := '';
+stAlarms[4].aEventTexts[82] := '';
+
+stAlarms[4].aEventTexts[84] := '';
+stAlarms[4].aEventTexts[85] := '';
+stAlarms[4].aEventTexts[86] := '';
+stAlarms[4].aEventTexts[87] := ''; 
+stAlarms[4].aEventTexts[88] := '';
+stAlarms[4].aEventTexts[89] := '';
+
+//Master Messages
+stAlarms[4].aEventTexts[100] := 'Station 4 -  Nest Homing';
+stAlarms[4].aEventTexts[101] := '';
+stAlarms[4].aEventTexts[102] := 'Station 4 - Nest in Progress';
+stAlarms[4].aEventTexts[103] := '';
+stAlarms[4].aEventTexts[104] := '';
+stAlarms[4].aEventTexts[105] := '';
+stAlarms[4].aEventTexts[106] := '';
+stAlarms[4].aEventTexts[107] := '';
+stAlarms[4].aEventTexts[108] := '';
+stAlarms[4].aEventTexts[109] := '';
+stAlarms[4].aEventTexts[110] := '';
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <LineIds Name="Main_Nest">
+      <LineId Id="518" Count="189" />
+      <LineId Id="32" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Nest.ACT_ClearCMD">
+      <LineId Id="2" Count="0" />
+      <LineId Id="1" Count="0" />
+      <LineId Id="3" Count="4" />
+    </LineIds>
+    <LineIds Name="Main_Nest.ACT_FaultTrig">
+      <LineId Id="63" Count="66" />
+      <LineId Id="5" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Nest.ACT_IO">
+      <LineId Id="120" Count="50" />
+      <LineId Id="100" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Nest.ACT_ManualMove">
+      <LineId Id="54" Count="43" />
+      <LineId Id="39" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Nest.ACT_TimeTrig">
+      <LineId Id="51" Count="11" />
+      <LineId Id="100" Count="2" />
+      <LineId Id="66" Count="31" />
+      <LineId Id="103" Count="1" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Nest.SetEventTexts">
+      <LineId Id="446" Count="31" />
+      <LineId Id="362" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

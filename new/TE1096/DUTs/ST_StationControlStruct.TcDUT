@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="ST_StationControlStruct" Id="{11788a37-3613-42a9-8ced-9a22402d4a96}">
+    <Declaration><![CDATA[TYPE ST_StationControlStruct EXTENDS ST_StandardStationStruct :
+STRUCT
+	
+	bErrorInSequence 				: 	BOOL;
+// Additional structure data for StationControl
+	bStationOKToIndex				:	BOOL;
+	bAxisModulesInactive			:	BOOL; //All axis related modules are inactive	
+	fNestAxisPosTolerance			: 	LREAL; 
+	
+
+	
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -1,0 +1,83 @@
+<div id="Alarms" data-tchmi-type="TcHmi.Controls.System.TcHmiContent" data-tchmi-top="0" data-tchmi-left="0" data-tchmi-width="1270" data-tchmi-height="525" data-tchmi-creator-viewport-width="1280" data-tchmi-creator-viewport-height="800">
+
+<div id="TcHmiDatagrid_6" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiDatagrid" data-tchmi-height="515" data-tchmi-height-unit="px" data-tchmi-left="0" data-tchmi-left-unit="px" data-tchmi-top="0" data-tchmi-top-unit="px" data-tchmi-width="1270" data-tchmi-width-unit="px" data-tchmi-src-data="%s%PLC1.GVL_HMI.stHistoricEvents%/s%" data-tchmi-row-numbers-font-size="20" data-tchmi-row-numbers-width="47" data-tchmi-header-height="40" data-tchmi-header-font-size="25" data-tchmi-table-border-width="3" data-tchmi-row-height="40" data-tchmi-grid-font-size="22">
+
+
+<script data-tchmi-target-attribute="data-tchmi-cell-content-padding" type="application/json">
+{
+  "left": 3,
+  "leftUnit": "px",
+  "right": 3,
+  "rightUnit": "px",
+  "top": 0,
+  "topUnit": "px",
+  "bottom": 0,
+  "bottomUnit": "px"
+}
+</script>
+
+
+<script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">[
+  {
+    "event": "TcHmiDatagrid_6.onDataChanged",
+    "actions": [
+      {
+        "objectType": "WriteToSymbol",
+        "active": false,
+        "symbolExpression": "%s%PLC1.GVL_Persistent.aEventLog%/s%",
+        "valueType": "tchmi:server#/definitions/PLC1.ARRAY (0..250) OF Tc2_System.T_MaxString",
+        "value": {
+          "objectType": "Symbol",
+          "symbolExpression": "%ctrl%TcHmiDatagrid_6::SrcData%/ctrl%"
+        },
+        "asyncWait": true
+      }
+    ]
+  }
+]</script>
+
+<script data-tchmi-target-attribute="data-tchmi-src-column" type="application/json">
+[
+  {
+    "name": "EventColour",
+    "label": "Type",
+    "control": "TextBlock",
+    "width": 0,
+    "widthUnit": "px",
+    "resize": false,
+    "sortable": true,
+    "minWidth": 100,
+    "minWidthUnit": "px",
+    "editable": false,
+    "horizontalAlignment": "Center",
+    "verticalAlignment": "Center",
+    "headerHorizontalAlignment": "Center",
+    "headerVerticalAlignment": "Center",
+    "ignoreEscapeSequences": false,
+    "autoFocusOut": true,
+    "autoSelectText": false
+  },
+  {
+    "name": "Event",
+    "label": "Historic Events",
+    "control": "TextBlock",
+    "width": 0,
+    "widthUnit": "px",
+    "resize": false,
+    "sortable": false,
+    "minWidth": 1100,
+    "minWidthUnit": "px",
+    "editable": false,
+    "horizontalAlignment": "Left",
+    "verticalAlignment": "Center",
+    "headerHorizontalAlignment": "Center",
+    "headerVerticalAlignment": "Center",
+    "ignoreEscapeSequences": false,
+    "autoFocusOut": true,
+    "autoSelectText": false
+  }
+]
+</script>
+</div>
+
+</div>

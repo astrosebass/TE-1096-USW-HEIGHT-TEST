@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4022.12">
+  <POU Name="FC_PushBuffer" Id="{da3e2f55-031f-452f-9241-896b1374ea33}" SpecialFunc="None">
+    <Declaration><![CDATA[//Function for moving any data array by one position down
+//Works with any type of data - CAUTION NEEDED - POSSIBILITY OF MOVING MEMORY SPACE USED BY OTHER OBJECTS!
+FUNCTION FC_PushBuffer : INT
+VAR_INPUT
+	bufferData				:POINTER TO BYTE; 	//Pointer to array of any type (address of the first element of the buffer array)
+	elementSize				:UINT;				//Size of buffer array's element (use SIZEOF() function)
+	length					:UINT;				//Buffer length starting from 0 (e.g. if buffer is an Array[0..9] then length = 10)
+END_VAR
+VAR CONSTANT
+	BUFFER_MAX_SIZE 		:UINT := 1000; 		//Maximum number of elements in the buffer
+	ELEMENTS_MAX_SIZE		:UINT := 1000;		//Maximum size for an element in the buffer in bytes
+END_VAR
+VAR
+	dataSrc					:POINTER TO BYTE; 	//Auxiliary pointer to source data
+	dataDst					:POINTER TO BYTE; 	//Auxiliary pointer to destination data
+	i						:UINT;				//Temporary index for loop
+	j						:UINT;				//Second index for internal loop
+END_VAR	
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//Check number of elements and return fault value if input data incorrect
+IF (length <= 0) OR (length > BUFFER_MAX_SIZE) OR (elementSize = 0) OR (elementSize > ELEMENTS_MAX_SIZE) THEN
+	FC_PushBuffer := -1; //Wrong input data
+	RETURN; //Leave without doing anything
+END_IF
+
+//Move the buffer down by 1
+FOR i := (length - 1) TO 1 BY -1 DO
+	//Calculate pointer offset
+	dataSrc := bufferData + elementSize * (i - 1);	//Set pointer to the sorce element
+	dataDst := bufferData + elementSize * (i);		//Set pointer to the destination element
+		
+	//Copy byte-by-byte from source do destination address
+	FOR j := 0 TO (elementSize - 1) DO
+		dataDst[j] := dataSrc[j];
+	END_FOR;
+END_FOR
+	
+//Zero each byte in the first element of an array
+FOR j := 0 TO (elementSize - 1) DO
+	bufferData[j] := 0;
+END_FOR;
+	
+FC_PushBuffer := 1;	//Function executed without any errors]]></ST>
+    </Implementation>
+    <LineIds Name="FC_PushBuffer">
+      <LineId Id="12" Count="9" />
+      <LineId Id="63" Count="0" />
+      <LineId Id="23" Count="4" />
+      <LineId Id="66" Count="0" />
+      <LineId Id="29" Count="6" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

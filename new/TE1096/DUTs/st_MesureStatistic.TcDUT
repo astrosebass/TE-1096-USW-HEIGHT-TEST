@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_MesureStatistic" Id="{a7dc54f3-5947-4f19-a954-2174cdb7aa7d}">
+    <Declaration><![CDATA[TYPE st_MesureStatistic :
+STRUCT
+     bOutLimitMax	 : BOOL;
+	 bOutLimitMin    : BOOL;
+	 nMesureFaultMin : UINT;
+	 nMesureFaultMax : UINT;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

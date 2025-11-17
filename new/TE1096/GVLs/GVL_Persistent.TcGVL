@@ -1,0 +1,104 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <GVL Name="GVL_Persistent" Id="{20042dc1-6e95-4706-a912-4345a2378296}">
+    <Declaration><![CDATA[VAR_GLOBAL PERSISTENT
+	
+	(*--------------------------------------------------------- HMI -------------------------------------------------------------*)
+	sStationName					: STRING ;	// Name of the station (unique)	
+	aUsersLog						: ARRAY [0..250] OF T_MaxSTring;	//Event log - connected to alarm history in HMI
+	
+	(*-------------------------------------------------------- Alarms ----------------------------------------------------------*)
+	fSetGramL                       : REAL;
+	fAnalogSetup                    : REAL;
+	(*--------------------------------------------------- Counted Parts ---------------------------------------------------------*)
+
+	nPartsGood                      : DINT;
+	nTotalPartsGood                 : DINT;        
+	nPartsFailed                    : DINT;
+	nTotalPartsFailed               : DINT;
+	fOverallEfficiency				: REAL;
+	(*--------------------------------------------------------- --- -------------------------------------------------------------*)
+    bScanBeforePrintON              : BOOL;
+	bCheckBatchName                 : BOOL;
+	bCheckBatchDate                 : BOOL;
+	bSynchroDateWithPLC             : BOOL;
+	bBatchNumbOffA                  : BOOL;
+	bBatchNumbOffB                  : BOOL;
+	nCurrentJobID                   : UINT := 1;
+	sResultOfScan                   : ARRAY[1..2] OF STRING;
+	
+	nBatchVariabNumb                : ARRAY [1..6] OF UINT;
+	sBatchVariabNumb                : ARRAY [1..6] OF STRING;
+	sBatchVariabLet                 : ARRAY [1..2] OF STRING;
+	nBatchDay                       : UINT;
+	sBatchMonth                     : STRING;
+	nBatchMonth                     : UINT;
+	nBatchMonthA                    : UINT;
+	nBatchMonthB                    : UINT;
+	sBatchMonthCap                  : STRING;
+	nBatchYear                      : UINT;
+	sBatchName                      : STRING;
+    sBatchDate                      : STRING;
+	sBatchDateCap                   : STRING;
+	
+	// Part Status
+    nNewProgram                     : UINT;
+	nTempAquID                      : UINT;
+	// Manual Data
+	aRecipes						:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);
+	aRecipes_1   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);	
+	aRecipes_2   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_3   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_4   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_5   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_6   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_7   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_8   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);	
+	aRecipes_9   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);	
+	aRecipes_10   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);
+	aRecipes_11   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);	
+	aRecipes_12   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_13   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_14   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_15   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_16   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_17   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_18   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);	
+	aRecipes_19   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);	
+	aRecipes_20   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);			
+	aRecipes_21   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);	
+	aRecipes_22   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_23   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);		
+	aRecipes_24   					:	ARRAY[0..Max_Mesure_Cols, 0..Max_Mesure_Rows] OF STRING(Max_CSV_Field_Length);
+	
+	aTempRecipe						:	ARRAY[0..Max_Mesure_Cols] OF STRING(Max_CSV_Field_Length);
+    nReciMesuNum                    :   ARRAY[1..24] OF INT;
+	nMesure100                      :   ARRAY[1..24] OF INT;
+	
+	// Test mode - repeatedly run activation without keyence or pass fail analysis
+	bTestMode						: BOOL ;
+	
+//	dwNestUpData                    : ARRAY[1..4] OF st_NestUpDate;	
+	nPositionPromt                  : INT;	
+	dwNestFailStat                  : ARRAY[1..12] OF UINT; 
+
+	(************** Days to Finished *****************)
+	nDayOFYearTemp                  : UINT;
+	nDaysToFinished                 : UINT;
+	nDayOFYearStamp                 : UINT;	
+	nYearTemp                       : UINT;
+	nYearStamp                      : UINT;	
+	
+	sRawDateStamp                   : STRING;
+	sYearStamp                      : STRING;
+	sMonthStamp                     : STRING;
+	sDayStamp                       : STRING;
+
+	nMonthStamp                     : UINT;
+	nDayStamp                       : UINT;
+	
+	stMesureStatistic               : ARRAY[0..4] OF st_MesureStatistic;
+	
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

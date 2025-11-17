@@ -1,0 +1,776 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="PRG_FaultHandling" Id="{e686f409-3524-41a9-97a7-bc763d4bcd83}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM PRG_FaultHandling
+VAR
+
+	
+	bFirstCycle                     :BOOL := TRUE;  //First cycle flag 
+	bCycleRateLow                   :BOOL;  // Avrage cycle rate to low for long time
+    bStartCheckCycleRate            :BOOL; 
+	bEndBatchFault                  :BOOL; 
+    bBoxInWorkPos                   :BOOL;
+	bStationCycleFaultFlag          :BOOL;
+	bStartFlag                      :BOOL;
+	bErrorCodeExcl_1                :BOOL;
+	bErrorCodeExcl_2                :BOOL;
+	bFlagResetOn                    :BOOL;
+	bAllarm63Temp                   :BOOL;
+	i                               :INT;	
+	stStn02Manager                  :INT;
+	tonCycleRateLow                 :TC2_Standard.TON; // timer for avrage cycle rate
+	tonStoWithLineClearance         :TC2_Standard.TON;
+	tonPresureSensorLow             :TC2_Standard.TON;
+	tonAutoCycleON                  :Tc2_Standard.TON;
+	tonSafetyOKFlagDelay            :Tc2_Standard.TON;
+	tonResetSafetySoftDelay         :Tc2_Standard.TON;	
+	rtrigFirstCycle                 :TC2_Standard.R_TRIG;    
+	rtrigFirstChangeCRate           :TC2_Standard.R_TRIG; 
+	ftrigSoftReset                  :Tc2_Standard.F_TRIG; 
+	rtrigScanLablFault              :TC2_Standard.R_TRIG; 
+	rtrigSafetyOKFlagDelay          :Tc2_Standard.R_TRIG;
+	rtrigRejectTrayFull             :Tc2_Standard.R_TRIG;
+    rtrigResetSafetySoft            :Tc2_Standard.R_TRIG;	
+	rtrigMismatchCycleStop          :Tc2_Standard.R_TRIG;
+	rtrigCycleError                 :Tc2_Standard.R_TRIG;
+	tonStationStoppingDelay         :Tc2_Standard.TON;	
+	rtrigTrigEvents                 :ARRAY[1..20] OF Tc2_Standard.R_TRIG;
+	
+    p                               :INT;
+	w                               :INT;
+END_VAR
+
+VAR_IN_OUT
+
+  aAlarms                           :ARRAY[0..4] OF ST_Events;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[ACT_FaultTrig();
+IF   stButtonsLamps.bResetButtonFallingEdge THEN 
+FOR p := 0 TO 99 DO
+	stAlarms[0].aEventColor[p] := nRED;
+END_FOR
+FOR w := 100 TO 127 DO
+	stAlarms[0].aEventColor[w] := nYELLOW;
+END_FOR
+END_IF
+
+
+tonResetSafetySoftDelay(IN:= bFlagResetOn,PT:=T#100MS);
+rtrigResetSafetySoft(CLK:=tonResetSafetySoftDelay.Q);
+
+(************************************** Faults reset **********************************************)
+IF   stButtonsLamps.bResetButtonFallingEdge  OR rtrigResetSafetySoft.Q THEN 
+	FOR i := 0 TO 127 DO
+		stAlarms[0].aEventFlags[i] := FALSE;
+	END_FOR
+END_IF
+
+
+ftrigSoftReset(CLK:=GVL_IO.dw_SAFETY.bSafetyAirPressurising);
+IF ftrigSoftReset.Q THEN
+   bFlagResetOn := TRUE;
+ELSIF rtrigResetSafetySoft.Q THEN
+    bFlagResetOn := FALSE;   
+END_IF 
+
+//===============================================================
+//Initialize event texts on first scan
+IF NOT stAlarms[0].bEventTextsSet THEN
+	SetEventTexts();
+	stAlarms[0].bEventTextsSet := TRUE;
+END_IF
+IF NOT stAlarms[0].bEventTextsSet THEN
+
+	stAlarms[0].bEventTextsSet := TRUE;
+END_IF
+
+
+
+(***************************************************************************************************)
+//Immediate fault
+stAlarms[0].bImmediateFault := FALSE;
+FOR i := 0 TO 32DO
+	stAlarms[0].bImmediateFault := stAlarms[0].bImmediateFault OR stAlarms[0].aEventFlags[i];
+END_FOR
+
+//Cycle stop fault
+stAlarms[0].bCycleStopFault := FALSE;
+FOR i := 33 TO 79 DO
+	stAlarms[0].bCycleStopFault := stAlarms[0].bCycleStopFault OR stAlarms[0].aEventFlags[i];
+END_FOR
+
+stAlarms[0].bCycleStopRequest := FALSE;
+FOR i := 80 TO 99 DO
+	stAlarms[0].bCycleStopRequest := stAlarms[0].bCycleStopRequest OR stAlarms[0].aEventFlags[i];
+END_FOR
+
+
+(**************************** Master Fault Monitors ***********************************************)
+(* Station Immediate Fault Monitor *)
+stMasterControl.bNoStationImmediateFault := NOT stAlarms[0].bImmediateFault AND NOT stAlarms[1].bImmediateFault AND
+                                            NOT stAlarms[2].bImmediateFault AND NOT stAlarms[3].bImmediateFault AND
+                                            NOT stAlarms[4].bImmediateFault;
+
+(**************************************************************************************************)
+(**************************** Cycle stop falt  **************************************)
+bStationCycleFaultFlag := NOT stAlarms[0].bCycleStopFault AND NOT stAlarms[1].bCycleStopFault AND
+                          NOT stAlarms[2].bCycleStopFault AND NOT stAlarms[2].bCycleStopFault AND
+                          NOT stAlarms[3].bCycleStopFault;
+
+(**************************** Master Immediate Fault Monitor **************************************)
+stMasterControl.bNoMachineImmediateFault := NOT stAlarms[0].bImmediateFault AND NOT stAlarms[1].bImmediateFault AND
+                                            NOT stAlarms[2].bImmediateFault AND NOT stAlarms[2].bImmediateFault AND
+                                            NOT stAlarms[3].bImmediateFault; 
+
+									
+(**************************************************************************************************)
+
+(* Master Cycle Stop Fault Monitor *)
+rtrigCycleError(CLK:= (GVL_Master.stStationSruct[0].nState = 100));
+stMasterControl.bNoCycleStopFault := NOT stAlarms[0].bCycleStopFault AND NOT rtrigCycleError.Q ;
+
+
+(**************************************************************************************************)	
+
+(**************************** Master Cycle Stop Request Monitor ***********************************)
+IF (NOT stAlarms[0].bCycleStopRequest) 
+
+THEN
+	stMasterControl.bCycleStopRequest	:=	FALSE;
+
+ELSIF stAlarms[0].bCycleStopRequest 
+
+THEN
+	stMasterControl.bCycleStopRequest	:=	TRUE;
+END_IF
+(**************************************************************************************************)]]></ST>
+    </Implementation>
+    <Action Name="ACT_FaultTrig" Id="{596798cf-98c4-43dc-a6cd-6bf1123e16eb}">
+      <Implementation>
+        <ST><![CDATA[(**************************************************************************************************)
+(**************************** Master Immediate Fault Stop *****************************************)
+(**************************************************************************************************)
+(* Copy Safety Immediate Stop Faults to Master Immediate Stop Faults *)
+(* Safety alarms*)																	
+//E-STOP
+IF NOT GVL_IO.dw_T04_EL1918.iEStop_HMI_Ch1   OR NOT GVL_IO.dw_T04_EL1918.iEStop_HMI_Ch2 THEN // E-Stop HMI 
+	stAlarms[0].aEventFlags[0] := TRUE;
+END_IF
+
+//Safety Flap
+stAlarms[0].aEventTimers[1](IN:= NOT GVL_IO.dw_T05_EL1918.iSafetyFlap_Ch1 OR NOT GVL_IO.dw_T05_EL1918.iSafetyFlap_Ch2 ,PT:=T#50MS);
+IF stAlarms[0].aEventTimers[1].Q THEN // 
+	stAlarms[0].aEventFlags[1] := TRUE;
+END_IF
+
+//Door closed
+stAlarms[0].aEventTimers[2](IN:= NOT GVL_IO.dw_SAFETY.bDoorClosed,PT:=T#300MS);
+IF stAlarms[0].aEventTimers[2].Q  THEN //
+	stAlarms[0].aEventFlags[2] := TRUE;
+END_IF
+
+//Safety not ok
+stAlarms[0].aEventTimers[3](IN:= NOT GVL_IO.dw_SAFETY.bSafety_StatusOK
+							,PT:=T#300MS);
+IF stAlarms[0].aEventTimers[3].Q THEN //
+	stAlarms[0].aEventFlags[3] := TRUE;
+END_IF
+
+stAlarms[0].aEventTimers[4](IN:=(NOT GVL_IO.dw_SAFETY.bAirPressureOK),PT:=T#200MS); 
+rtrigTrigEvents[1](CLK:=stAlarms[0].aEventTimers[4].Q);
+IF rtrigTrigEvents[1].Q   THEN // Air Fault
+	stAlarms[0].aEventFlags[4] := TRUE;
+END_IF
+(*
+IF GVL_IO.dw_T10_EL1809.iFaultDriverLabelPrinter THEN
+   stAlarms[0].aEventFlags[5] := TRUE;
+ELSIF NOT GVL_IO.dw_T10_EL1809.iFaultDriverLabelPrinter THEN
+   stAlarms[0].aEventFlags[5] := FALSE;
+END_IF  
+
+stAlarms[0].aEventTimers[6](IN := ( stMachineStatus.bSystemAutoCycle AND NOT GVL_IO.dw_T10_EL1809.iPrinterFault),PT:=T#2S);
+IF stAlarms[0].aEventTimers[6].Q THEN // Label Printer Engin Fault
+	stAlarms[0].aEventFlags[6] := TRUE;
+END_IF
+
+IF GVL_IO.dw_B01_IS2802C.isError   THEN // 
+	stAlarms[0].aEventFlags[7] := TRUE;
+END_IF
+
+
+stAlarms[0].aEventTimers[8](IN := GVL_Master.stStationSruct[1].nState=1400, PT:=T#3S);
+IF stAlarms[0].aEventTimers[8].Q  THEN // 
+	stAlarms[0].aEventFlags[8] := TRUE;
+END_IF
+
+stAlarms[0].aEventTimers[10](IN := GVL_Master.stStationSruct[3].nState = 600,PT:= T#30S);
+IF stAlarms[0].aEventTimers[10].Q  THEN // 
+	stAlarms[0].aEventFlags[10] := TRUE;
+END_IF
+
+
+
+(*
+//IF bErrorTurn THEN // 
+//	stAlarms[0].aEventFlags[9] := TRUE;
+//END_IF
+
+IF (GVL_IO.dw_B15_MDU1000.nErrCode_1=3006 OR GVL_IO.dw_B15_MDU1000.nErrCode_2=3006) AND stMachineStatus.bSystemAutoCycle THEN // 
+	stAlarms[0].aEventFlags[10] := TRUE;
+END_IF
+bErrorCodeExcl_1 := GVL_IO.dw_B15_MDU1000.nErrCode_1=3005;
+bErrorCodeExcl_2 := GVL_IO.dw_B15_MDU1000.nErrCode_2=3005;
+IF ((GVL_IO.dw_B15_MDU1000.nErrCode_1<>0 AND NOT bErrorCodeExcl_1) OR (GVL_IO.dw_B15_MDU1000.nErrCode_2<>0 AND NOT bErrorCodeExcl_2)) AND stMachineStatus.bSystemAutoCycle THEN // 
+	stAlarms[0].aEventFlags[11] := TRUE;
+END_IF
+
+//IF bMoveError  THEN // 
+//	stAlarms[0].aEventFlags[12] := TRUE;
+//END_IF
+
+IF (bPartPrinting OR bPartScaning ) AND GVL_IO.dw_T08_EL1809.iTable_Position_S4 AND stMachineStatus.bSystemAutoCycle THEN // 
+	stAlarms[0].aEventFlags[13] := TRUE;
+END_IF
+*)
+IF stButtonsLamps.bStartButtonFallingEdge THEN
+	bStartFlag := TRUE;
+ELSIF tonAutoCycleON.Q THEN
+	bStartFlag := FALSE;	
+END_IF
+tonAutoCycleON(IN:=bStartFlag ,PT:=T#700MS);
+stAlarms[0].aEventTimers[14](IN:= bStartFlag AND NOT GVL_IO.dw_T07_EL1809.iIndex_Table_Locked ,PT:=T#500MS);
+IF stAlarms[0].aEventTimers[14].Q  THEN // 
+	stAlarms[0].aEventFlags[14] := TRUE;
+END_IF
+
+ 
+IF stAlarms[0].aEventTimers[15].Q THEN // 
+	stAlarms[0].aEventFlags[15] := TRUE;
+END_IF
+
+Other (Electrical, UPS, no Air faults etc.) alarms - 16 to 31 *)
+
+
+
+
+//UP 24VDC Power Supply Failure
+stAlarms[0].aEventTimers[16](IN := NOT GVL_IO.dw_T07_EL1809.iUp_24v_OK, PT := T#500MS);
+IF stAlarms[0].aEventTimers[16].Q THEN
+	stAlarms[0].aEventFlags[16] := TRUE;
+END_IF
+//US 24VDC Power Supply Failure
+stAlarms[0].aEventTimers [17](IN := NOT  GVL_IO.dw_T07_EL1809.iUs_24v_OK , PT := T#500MS);
+IF stAlarms[0].aEventTimers [17].Q THEN
+	stAlarms[0].aEventFlags[17] := TRUE;
+END_IF
+
+IF stAlarms[0].aEventTimers[19].Q  THEN // External - 
+	stAlarms[0].aEventFlags[19] := TRUE;
+END_IF
+
+
+//Stop Button Failure
+stAlarms[0].aEventTimers[18](IN := NOT  GVL_IO.dw_T07_EL1809.iStopButton, PT := T#500MS);
+IF stAlarms[0].aEventTimers[18].Q THEN
+	stAlarms[0].aEventFlags[18] := TRUE;
+END_IF
+
+rtrigTrigEvents[2](CLK:=NOT GVL_IO.dw_T04_EL1918.iFesto_MS6_DumpValve);
+IF rtrigTrigEvents[2].Q AND (stMachineStatus.bSystemInitialising OR stMachineStatus.bSystemReadyToStart OR stMachineStatus.bSystemAutoCycle OR 
+   stMachineStatus.bSystemDwell OR stMachineStatus.bSystemStopping OR stMachineStatus.bCycleStopped OR stMachineStatus.bManualMode) THEN //   
+	stAlarms[0].aEventFlags[20] := TRUE;
+END_IF
+
+//System stopping timeout
+stAlarms[0].aEventTimers[21](IN := ( stMachineStatus.bSystemStopping ), PT := T#20S);
+IF stAlarms[0].aEventTimers[21].Q THEN
+	stAlarms[0].aEventFlags[21] := TRUE;	
+END_IF
+
+//User not Log In
+stAlarms[0].aEventTimers[22](IN := (bNoUserLogIn), PT := T#200MS);
+IF stAlarms[0].aEventTimers[22].Q THEN
+	stAlarms[0].aEventFlags[22] := TRUE;	
+END_IF
+
+//E-Stop Fault Channel 1 
+IF NOT dw_T04_EL1918.iEStop_HMI_Ch1 THEN
+	stAlarms[0].aEventFlags[23] := TRUE;
+END_IF
+
+//E-Stop Fault Channel 2
+IF NOT dw_T04_EL1918.iEStop_HMI_Ch2 THEN
+	stAlarms[0].aEventFlags[24] := TRUE;
+END_IF
+
+
+
+(*
+
+
+
+(************** Batch forced to end during auto cycle **************)
+IF bEndBatchFault THEN 
+	stAlarms[0].aEventFlags[24] := TRUE;
+	ELSIF stButtonsLamps.bResetButtonRisingEdge THEN
+    stAlarms[0].aEventFlags[24] := FALSE;
+	
+END_IF
+*)
+
+IF NOT GVL_IO.dw_SAFETY.bSafetyIN_Run  THEN // TwinSAFE not runing
+	stAlarms[0].aEventFlags[28] := TRUE;
+END_IF
+//IF GVL_IO.dw_SAFETY.bSafetyCom_Err THEN // TwinSAFE Com Error
+//	stAlarms[0].aEventFlags[29] := TRUE;
+//END_IF
+IF GVL_IO.dw_SAFETY.bSafetyFB_Err THEN // TwinSAFE FB Error
+	stAlarms[0].aEventFlags[30] := TRUE;
+END_IF
+IF GVL_IO.dw_SAFETY.bSafetyError THEN // TwinSAFE Error
+	stAlarms[0].aEventFlags[31] := TRUE;
+END_IF
+
+IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwTerminalInfo[1].nTerminal_State<>8 THEN
+	stAlarms[0].aEventFlags[32] := TRUE;
+END_IF
+IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwTerminalInfo[2].nTerminal_State<>8 THEN
+	stAlarms[0].aEventFlags[33] := TRUE;
+END_IF
+IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwTerminalInfo[3].nTerminal_State<>8 THEN
+	stAlarms[0].aEventFlags[34] := TRUE;
+END_IF
+IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwTerminalInfo[4].nTerminal_State<>8 THEN
+	stAlarms[0].aEventFlags[35] := TRUE;
+END_IF
+IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwTerminalInfo[5].nTerminal_State<>8 THEN
+	stAlarms[0].aEventFlags[36] := TRUE;
+END_IF
+IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwTerminalInfo[6].nTerminal_State<>8 THEN
+	stAlarms[0].aEventFlags[37] := TRUE;
+END_IF
+//IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwTerminalInfo[7].nTerminal_State<>8 THEN
+//	stAlarms[0].aEventFlags[38] := TRUE;
+//END_IF
+IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwTerminalInfo[7].nTerminal_State<>8 THEN
+	stAlarms[0].aEventFlags[39] := TRUE;
+END_IF
+IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwTerminalInfo[8].nTerminal_State<>8 THEN
+	stAlarms[0].aEventFlags[40] := TRUE;
+END_IF
+IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwTerminalInfo[9].nTerminal_State<>8 THEN
+	stAlarms[0].aEventFlags[41] := TRUE;
+END_IF
+IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwTerminalInfo[10].nTerminal_State<>8 THEN
+	stAlarms[0].aEventFlags[42] := TRUE;
+END_IF
+IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwTerminalInfo[11].nTerminal_State<>8 THEN
+	stAlarms[0].aEventFlags[43] := TRUE;
+END_IF
+IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwTerminalInfo[12].nTerminal_State<>8 THEN
+	stAlarms[0].aEventFlags[44] := TRUE;
+END_IF
+//=====================
+IF NOT stMachineStatus.bSystemPowerUp AND GVL_IO.dwBoxInfo[15].nPnIoBoxState<>0 THEN
+	stAlarms[0].aEventFlags[45] := TRUE;
+END_IF
+
+
+IF GVL_IO.dw_B01_DL_PN1.dldErrorStt THEN
+	stAlarms[0].aEventFlags[47] := TRUE;
+END_IF
+
+
+IF bManualModeError THEN
+	stAlarms[0].aEventFlags[50] := TRUE;	
+END_IF
+//=====================
+(*
+IF GVL_Master.stStationSruct[2].nState >= 2100 AND GVL_Master.stStationSruct[2].nState<= 2200 AND GVL_IO.dw_T10_EL1809.iRejectSensor AND GVL_Master.stStationSruct[4].bStationNotMoving THEN
+	stAlarms[0].aEventFlags[51] := TRUE;
+END_IF
+IF NOT stMachineStatus.bSystemPowerUp AND (GVL_IO.dwBoxInfo[16].nPnIoBoxDiag=1 OR GVL_IO.dwBoxInfo[15].nPnIoBoxDiag>2) THEN
+	stAlarms[0].aEventFlags[52] := TRUE;
+END_IF
+
+
+stAlarms[0].aEventTimers[53](IN:= GVL_IO.dw_T09_EL1809.iRejeckShutePartPresent AND stMachineStatus.bSystemAutoCycle,PT:= T#5S); 
+IF stAlarms[0].aEventTimers[53].Q THEN
+	stAlarms[0].aEventFlags[53] := TRUE;
+END_IF
+*)
+
+stAlarms[0].aEventTimers[54](IN:= ((GVL_hmi.sCurrentUser='') AND stMachineStatus.bSystemAutoCycle),PT:= T#1S); 
+IF stAlarms[0].aEventTimers[54].Q THEN
+	stAlarms[0].aEventFlags[54] := TRUE;
+END_IF
+
+stAlarms[0].aEventTimers[55](IN:= ((GVL_hmi.sCurrentUser='') AND stMachineStatus.bManualMode),PT:= T#1S); 
+IF stAlarms[0].aEventTimers[55].Q THEN
+	stAlarms[0].aEventFlags[55] := TRUE;
+END_IF
+
+
+
+(**************************************************************************************************)
+//stAlarms[0].aEventTimers[63](IN:= GVL_Master.stStationSruct[4].nState=1340 AND NOT GVL_IO.dw_B01_IS2802C.isJobPass);
+
+
+
+
+(*GVL_IO.dw_B01_IS2802C.isJobPass
+
+
+*)
+
+(**************************************************************************************************)
+
+
+
+
+(**************************************************************************************************)
+
+//IF (stMachineStatus.bSystemStopping OR stButtonsLamps.bStopButtonFallingEdge) AND NOT stAlarms[0].aEventFlags[80] THEN
+//	stAlarms[0].aEventFlags[80]	:=	TRUE;
+//ELSIF stMachineStatus.bCycleStopped (*AND NOT stAlarms[0].aEventFlags[37]*) THEN
+//	stAlarms[0].aEventFlags[80]	:=	FALSE;
+//END_IF  
+
+
+(*
+
+IF tonStationStoppingDelay.Q  THEN //
+	stAlarms[0].aEventFlags[106] := TRUE;
+ELSE
+	stAlarms[0].aEventFlags[106] := FALSE;
+END_IF
+*)
+(**************************** Master Cycle Stop Request *******************************************)
+(*Master - Stop Button Pressed*)
+(*
+IF (stMachineStatus.bSystemStopping OR stButtonsLamps.bStopButtonFallingEdge) AND NOT stAlarms[0].aEventFlags[80] THEN
+	stAlarms[0].aEventFlags[80]	:=	TRUE;
+ELSIF stMachineStatus.bCycleStopped (*AND NOT stAlarms[0].aEventFlags[37]*) THEN
+	stAlarms[0].aEventFlags[80]	:=	FALSE;
+END_IF 
+*)
+//
+(*
+IF   THEN
+	stAlarms[0].aEventFlags[81] := TRUE;
+END_IF 
+IF  THEN // 
+	stAlarms[0].aEventFlags[82] := TRUE;
+END_IF
+
+IF  THEN // 
+	stAlarms[0].aEventFlags[84] := TRUE;
+END_IF
+IF  THEN // 
+	stAlarms[0].aEventFlags[85] := TRUE;
+END_IF
+IF  THEN // 
+	stAlarms[0].aEventFlags[86] := TRUE;
+END_IF
+IF  THEN // 
+	stAlarms[0].aEventFlags[87] := TRUE;
+END_IF
+IF  THEN
+	stAlarms[0].aEventFlags[88] := TRUE;
+END_IF
+
+stAlarms[0].aEventTimers[89](IN:=,PT:=T#300MS);
+stAlarms[0].aEventTimers[88](IN:=,PT:=T#300MS);
+rtrigMismatchCycleStop(CLK:= stAlarms[0].aEventTimers[89].Q OR stAlarms[0].aEventTimers[88].Q );
+IF rtrigMismatchCycleStop.Q AND NOT stMachineStatus.bCycleStopped THEN
+	stAlarms[0].aEventFlags[89] := TRUE;
+END_IF
+*)
+
+
+
+
+(**************************************************************************************************)
+
+(******************************* Master Messages **************************************************)
+//
+IF NOT GVL_IO.dw_T04_EL1918.iFrontDoor_Chn1  OR NOT GVL_IO.dw_T04_EL1918.iFrontDoor_Chn2 THEN
+	stAlarms[0].aEventFlags[100] := TRUE;
+ELSIF GVL_IO.dw_SAFETY.bSafetyDoorLocked AND  GVL_IO.dw_T04_EL1918.iFrontDoor_Chn1  AND GVL_IO.dw_T04_EL1918.iFrontDoor_Chn2 THEN
+   	stAlarms[0].aEventFlags[100] := FALSE;
+END_IF
+
+
+IF stAlarms[0].aEventTimers[101].Q THEN ///
+	stAlarms[0].aEventFlags[101] := TRUE;
+ELSE
+    stAlarms[0].aEventFlags[101] := FALSE;
+END_IF
+
+IF GVL_IO.dw_SAFETY.bSafetyAirPressurising  THEN //
+	stAlarms[0].aEventFlags[102] := TRUE;
+ELSE
+	stAlarms[0].aEventFlags[102] := FALSE;
+END_IF
+
+(*
+stAlarms[0].aEventTimers[103](IN:= (GVL_Master.stStationSruct[3].nState = 600),PT:= T#2S);
+IF stAlarms[0].aEventTimers[103].Q   THEN //
+	stAlarms[0].aEventFlags[103] := TRUE;
+ELSE
+	stAlarms[0].aEventFlags[103] := FALSE;
+END_IF
+//stAlarms[0].aEventTimers[104](IN:= (NOT GVL_Master.stStationSruct[0].nState = 3000),PT:= T#4S);
+IF GVL_Master.stStationSruct[0].nState = 3000 THEN //
+	stAlarms[0].aEventFlags[104] := TRUE;
+ELSIF NOT GVL_IO.dw_T10_EL1809.iPartUnloadingSensor THEN
+	stAlarms[0].aEventFlags[104] := FALSE;
+END_IF
+IF NOT GVL_IO.dw_T05_EL1918.iRightDoor_Ch1  OR NOT GVL_IO.dw_T05_EL1918.iRightDoor_Ch2 THEN
+	stAlarms[0].aEventFlags[105] := TRUE;
+ELSIF GVL_IO.dw_SAFETY.bSafetyDoorLocked AND  GVL_IO.dw_T05_EL1918.iRightDoor_Ch1  AND GVL_IO.dw_T05_EL1918.iRightDoor_Ch2 THEN
+   	stAlarms[0].aEventFlags[105] := FALSE;
+END_IF
+IF PRG_MasterCycle.bAutoCycleStop  THEN //
+	stAlarms[0].aEventFlags[106] := TRUE;
+END_IF
+IF GVL_IO.dw_T09_EL1809.iRejeckShutePartPresent AND stMachineStatus.bSystemAutoCycle AND (GVL_Master.stStationSruct[0].nState =1000) THEN //
+	stAlarms[0].aEventFlags[107] := TRUE;
+ELSE
+    stAlarms[0].aEventFlags[107] := FALSE;	
+END_IF
+//iSafetyFlap_Ch1 
+IF NOT GVL_IO.dw_T05_EL1918.iSafetyFlap_Ch1  OR NOT GVL_IO.dw_T05_EL1918.iSafetyFlap_Ch2 THEN
+	stAlarms[0].aEventFlags[108] := TRUE;
+ELSIF GVL_IO.dw_SAFETY.bSafetyDoorLocked AND  GVL_IO.dw_T05_EL1918.iSafetyFlap_Ch1  AND GVL_IO.dw_T05_EL1918.iSafetyFlap_Ch2 THEN
+   	stAlarms[0].aEventFlags[108] := FALSE;
+END_IF
+
+stAlarms[0].aEventTimers[109](IN:= GVL_IO.dw_T09_EL1809.iRejeckShutePartPresent AND stMachineStatus.bSystemAutoCycle,PT:= T#3S); 
+IF stAlarms[0].aEventTimers[109].Q THEN
+	stAlarms[0].aEventFlags[109] := TRUE;
+ELSIF (NOT GVL_IO.dw_T09_EL1809.iRejeckShutePartPresent AND stMachineStatus.bSystemAutoCycle ) THEN
+    stAlarms[0].aEventFlags[109] := FALSE;	
+ELSIF NOT stMachineStatus.bSystemAutoCycle  THEN
+    stAlarms[0].aEventFlags[109] := FALSE;	
+END_IF
+*)
+IF GVL_Master.stStationSruct[0].bStationWaiting THEN
+	stAlarms[0].aEventFlags[110] := TRUE;
+ELSE
+    stAlarms[0].aEventFlags[110] := FALSE;	
+END_IF
+IF ((GVL_HMI.dwNest[nTablUnloadPos].nNestCode = 5) OR (GVL_HMI.dwNest[nTablUnloadPos].nNestCode = 4)) AND stMachineStatus.bSystemAutoCycle AND GVL_IO.dw_SAFETY.bTwoHandsOut THEN
+stAlarms[0].aEventFlags[111] := TRUE;
+ELSE
+    stAlarms[0].aEventFlags[111] := FALSE;	
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Method Name="SetEventTexts" Id="{1f304981-502b-41ea-a63e-ec63ead69be0}">
+      <Declaration><![CDATA[METHOD PRIVATE SetEventTexts : BOOL
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//Immediate Faults
+stAlarms[0].aEventTexts[0] := 'Emergency Stop HMI actuated';
+stAlarms[0].aEventTexts[1] := 'Safety Flap Opened';
+stAlarms[0].aEventTexts[2] := 'Front door opened';
+stAlarms[0].aEventTexts[3] := 'Safety not OK';
+
+//Cycle Stop Faults
+stAlarms[0].aEventTexts[4] := 'Main Air Presure to Low';
+stAlarms[0].aEventTexts[5] := '';
+stAlarms[0].aEventTexts[6] := '';
+stAlarms[0].aEventTexts[7] := '';
+stAlarms[0].aEventTexts[8] := '';
+stAlarms[0].aEventTexts[9] := ''; 
+stAlarms[0].aEventTexts[10] := 'Door Opened Channel 1'; 
+stAlarms[0].aEventTexts[11] := 'Door Opened Channel 2';
+stAlarms[0].aEventTexts[12] := 'Safety Flap Triggered Channel 1';
+stAlarms[0].aEventTexts[13] := 'Safety Flap Triggered Channel 2';
+stAlarms[0].aEventTexts[14] := '';
+stAlarms[0].aEventTexts[15] := '';
+stAlarms[0].aEventTexts[16] := 'Hardware Error - 24V UP power supply failure';
+stAlarms[0].aEventTexts[17] := 'Hardware Error - 24V US power supply failure';
+stAlarms[0].aEventTexts[18] := 'Hardware Error - Stop Button failure';
+stAlarms[0].aEventTexts[19] := '';
+stAlarms[0].aEventTexts[20] := 'Air Pressure to Low';
+stAlarms[0].aEventTexts[21] := 'Master - Stopping timeout';
+stAlarms[0].aEventTexts[22] := 'User Not Log IN';
+stAlarms[0].aEventTexts[23] := 'E-Stop Fault Channel 1';
+stAlarms[0].aEventTexts[24] := 'E-Stop Fault Channel 2';
+stAlarms[0].aEventTexts[28] := 'TwinSAFE Not Runing';
+stAlarms[0].aEventTexts[29] := '';
+stAlarms[0].aEventTexts[30] := 'TwinSAFE FB Error';
+stAlarms[0].aEventTexts[31] := 'TwinSAFE Error';
+stAlarms[0].aEventTexts[32] := 'Beckhoff EK1100 Not Operational';
+stAlarms[0].aEventTexts[33] := 'Beckhoff EL6070 Not Operational';
+stAlarms[0].aEventTexts[34] := 'Beckhoff EL6910 Not Operational';
+stAlarms[0].aEventTexts[35] := 'Beckhoff EL1918 Not Operational';
+stAlarms[0].aEventTexts[36] := 'Beckhoff EL1918 Not Operational';
+stAlarms[0].aEventTexts[37] := 'Beckhoff EL2904 Not Operational';
+stAlarms[0].aEventTexts[38] := '';
+stAlarms[0].aEventTexts[39] := 'Beckhoff EL1809 Not Operational';
+stAlarms[0].aEventTexts[40] := 'Beckhoff EL1889 Not Operational';
+stAlarms[0].aEventTexts[41] := 'Beckhoff EL2809 Not Operational';
+stAlarms[0].aEventTexts[42] := 'Beckhoff EL2809 Not Operational';
+stAlarms[0].aEventTexts[43] := 'Beckhoff EL3058 Not Operational';
+stAlarms[0].aEventTexts[44] := 'Beckhoff EL6631 Not Operational';
+stAlarms[0].aEventTexts[45] := '';
+stAlarms[0].aEventTexts[46] := 'Keyence DL-P1 Connection';
+stAlarms[0].aEventTexts[47] := 'Keyence DL-P1 Error';
+stAlarms[0].aEventTexts[48] := '';
+stAlarms[0].aEventTexts[49] := '';
+stAlarms[0].aEventTexts[50] := 'Manual Mode Access Error';
+stAlarms[0].aEventTexts[51] := '';
+stAlarms[0].aEventTexts[52] := 'Keyence DL-P1 Diagnostic Error';
+stAlarms[0].aEventTexts[53] := '';
+stAlarms[0].aEventTexts[54] := 'No User Log-In';
+stAlarms[0].aEventTexts[55] := 'User Log-Off Timeout Manual Mode';
+stAlarms[0].aEventTexts[60] := '';
+stAlarms[0].aEventTexts[61] := '';
+stAlarms[0].aEventTexts[62] := '';
+stAlarms[0].aEventTexts[63] := '';
+//Cycle Stop Requests
+
+stAlarms[0].aEventTexts[80] := '';
+stAlarms[0].aEventTexts[81] := '';
+stAlarms[0].aEventTexts[82] := '';
+
+stAlarms[0].aEventTexts[84] := '';
+stAlarms[0].aEventTexts[85] := '';
+stAlarms[0].aEventTexts[86] := '';
+stAlarms[0].aEventTexts[87] := ''; 
+stAlarms[0].aEventTexts[88] := '';
+stAlarms[0].aEventTexts[89] := '';
+
+//Master Messages
+
+stAlarms[0].aEventTexts[100] := 'Door not Closed';
+stAlarms[0].aEventTexts[101] := 'Lock door';
+stAlarms[0].aEventTexts[102] := 'Air Pressurizing';
+stAlarms[0].aEventTexts[103] := '';
+stAlarms[0].aEventTexts[104] := 'Please Remove Part From Unloading Station';
+stAlarms[0].aEventTexts[105] := 'Door not Locked';
+stAlarms[0].aEventTexts[106] := 'Machine Cycle Stop 10 Min Not Use Timeout';
+stAlarms[0].aEventTexts[107] := '';
+stAlarms[0].aEventTexts[108] := 'Safety Flap Triggered/Opened';
+stAlarms[0].aEventTexts[109] := '';
+stAlarms[0].aEventTexts[110] := 'Start Up Condition';
+stAlarms[0].aEventTexts[111] := 'Please Remove Part - Loading Station';
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <LineIds Name="PRG_FaultHandling">
+      <LineId Id="653" Count="0" />
+      <LineId Id="1655" Count="6" />
+      <LineId Id="1561" Count="0" />
+      <LineId Id="1564" Count="0" />
+      <LineId Id="1522" Count="0" />
+      <LineId Id="1484" Count="1" />
+      <LineId Id="655" Count="0" />
+      <LineId Id="186" Count="0" />
+      <LineId Id="730" Count="3" />
+      <LineId Id="185" Count="0" />
+      <LineId Id="1567" Count="1" />
+      <LineId Id="1570" Count="4" />
+      <LineId Id="1569" Count="0" />
+      <LineId Id="1566" Count="0" />
+      <LineId Id="736" Count="0" />
+      <LineId Id="740" Count="3" />
+      <LineId Id="737" Count="0" />
+      <LineId Id="1210" Count="2" />
+      <LineId Id="1206" Count="0" />
+      <LineId Id="739" Count="0" />
+      <LineId Id="735" Count="0" />
+      <LineId Id="681" Count="0" />
+      <LineId Id="1421" Count="5" />
+      <LineId Id="1429" Count="10" />
+      <LineId Id="1441" Count="0" />
+      <LineId Id="1440" Count="0" />
+      <LineId Id="47" Count="0" />
+      <LineId Id="51" Count="0" />
+      <LineId Id="142" Count="0" />
+      <LineId Id="1444" Count="1" />
+      <LineId Id="1191" Count="0" />
+      <LineId Id="58" Count="0" />
+      <LineId Id="431" Count="1" />
+      <LineId Id="1446" Count="1" />
+      <LineId Id="152" Count="0" />
+      <LineId Id="59" Count="0" />
+      <LineId Id="153" Count="0" />
+      <LineId Id="1448" Count="1" />
+      <LineId Id="1196" Count="0" />
+      <LineId Id="195" Count="0" />
+      <LineId Id="69" Count="0" />
+      <LineId Id="155" Count="0" />
+      <LineId Id="70" Count="0" />
+      <LineId Id="1615" Count="0" />
+      <LineId Id="157" Count="0" />
+      <LineId Id="1182" Count="0" />
+      <LineId Id="164" Count="0" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="943" Count="0" />
+      <LineId Id="10" Count="1" />
+      <LineId Id="172" Count="1" />
+      <LineId Id="20" Count="2" />
+      <LineId Id="175" Count="0" />
+      <LineId Id="177" Count="0" />
+      <LineId Id="25" Count="1" />
+      <LineId Id="178" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_FaultHandling.ACT_FaultTrig">
+      <LineId Id="878" Count="89" />
+      <LineId Id="1343" Count="3" />
+      <LineId Id="972" Count="7" />
+      <LineId Id="1336" Count="2" />
+      <LineId Id="1335" Count="0" />
+      <LineId Id="980" Count="9" />
+      <LineId Id="994" Count="4" />
+      <LineId Id="1329" Count="0" />
+      <LineId Id="1331" Count="3" />
+      <LineId Id="1330" Count="0" />
+      <LineId Id="1328" Count="0" />
+      <LineId Id="999" Count="4" />
+      <LineId Id="1304" Count="0" />
+      <LineId Id="1324" Count="3" />
+      <LineId Id="1305" Count="0" />
+      <LineId Id="1393" Count="5" />
+      <LineId Id="1315" Count="8" />
+      <LineId Id="1307" Count="2" />
+      <LineId Id="1303" Count="0" />
+      <LineId Id="1004" Count="0" />
+      <LineId Id="1009" Count="0" />
+      <LineId Id="1024" Count="9" />
+      <LineId Id="1347" Count="0" />
+      <LineId Id="1034" Count="34" />
+      <LineId Id="1370" Count="18" />
+      <LineId Id="1088" Count="1" />
+      <LineId Id="1348" Count="0" />
+      <LineId Id="1093" Count="4" />
+      <LineId Id="1106" Count="4" />
+      <LineId Id="1349" Count="0" />
+      <LineId Id="1111" Count="23" />
+      <LineId Id="1142" Count="19" />
+      <LineId Id="1389" Count="3" />
+      <LineId Id="1162" Count="12" />
+      <LineId Id="1350" Count="0" />
+      <LineId Id="1175" Count="58" />
+      <LineId Id="1299" Count="3" />
+      <LineId Id="1238" Count="42" />
+      <LineId Id="1399" Count="5" />
+      <LineId Id="1407" Count="3" />
+      <LineId Id="378" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_FaultHandling.SetEventTexts">
+      <LineId Id="432" Count="59" />
+      <LineId Id="523" Count="10" />
+      <LineId Id="492" Count="16" />
+      <LineId Id="362" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

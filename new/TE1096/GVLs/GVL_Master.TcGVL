@@ -1,0 +1,114 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <GVL Name="GVL_Master" Id="{b29b2c38-fc34-463c-a133-291ab747e40c}">
+    <Declaration><![CDATA[VAR_GLOBAL
+	(*-----------------------------------------------------------------------------------------------------------------*)
+	// System Pulses 
+	bFlash1Hz						: BOOL;
+	bFlash2Hz						: BOOL;
+	bFlash4Hz				   		: BOOL;
+	bFlash10Hz						: BOOL;
+	bFlash10BHz        		  		: BOOL;
+	bFlash100Hz      	      		: BOOL;
+	bFlashScale       	      		: BOOL;
+	bFlashScale4       		  		: BOOL;
+	bFlashScale5        	  		: BOOL;
+	bFlashingFreq2			  		: BOOL;
+	bFlashScaleFast       	  		: BOOL;
+	bFlash5sec                      : BOOL;
+	(*-----------------------------------------------------------------------------------------------------------------*)	
+    bManualMode                     : BOOL;
+	bMachineCycleDone               : BOOL;
+	(*-----------------------------------------------------------------------------------------------------------------*)
+    bStartNT                        : BOOL;
+	
+	fAVGReading                     : REAL;
+	(*******************************)
+    nLoadingBarPixels               : INT := 5;
+//  stMachineControl       			: ST_StationVariables;
+	dInspectResult                  : ARRAY[0..18] OF BYTE;
+	adwInspecResult                 : ARRAY[0..18] OF STRING;
+	bTrigClearData                  : BOOL;
+
+																		   
+	(*--------------------------- Table Data --------------------------------------------------------------------------*)																				   
+	 nTablLoadPos                   : UINT; 	
+     nTablInterMidPos               : UINT;
+	 nTablProcesPos                 : UINT;
+	 nTablScanPos                   : UINT;
+	 nTablUnloadPos                 : UINT;
+	 nTablePos                      : ARRAY [0..4] OF UINT;
+ 
+	bPartProcess                    : BOOL;
+    bEmpty                          : BOOL;
+    bScan                           : BOOL;
+    bPassed                         : BOOL;
+    bFailed                         : BOOL;
+    bUnload                         : BOOL;	
+    bReject                         : BOOL;
+    bClearNest                      : BOOL;		
+    bClearDataScan                  : BOOL;														   
+	(*-----------------------------------------------------------------------------------------------------------------*)																				   
+
+	(*----------------------------------- Master Cycle Variables ------------------------------------------------------*)
+    bVacuumePulsOn                  : BOOL;
+	bVacuumePulse                   : BOOL;
+	
+	bStartMachine_HMI               : BOOL;
+	bStopMachine_HMI                : BOOL;
+
+	fBowlSpeed_HMI                  : REAL;
+    bManualModeError                : BOOL;
+    bScanPart                       : BOOL;
+	bResultFromCamera               : BOOL;  // Result from Camera ready to read and convert.
+	bResultAKWFromConv              : BOOL;  // Result from Camera are converted and ready to proceed 
+	bAKWResConvDone                 : BOOL;
+	bResultsConvertDone             : ARRAY[1..2] OF BOOL;
+	anConvertBytes_A                : ARRAY[0..7] OF INT;
+	anConvertBytes_B                : ARRAY[0..7] OF INT;
+//==========================================================================================================	
+	iEstopFlag                      : BOOL;
+	iAccessDoorFlag                 : BOOL;
+	
+	sCSVPath						: STRING;
+	bMesureSaveFile                 : BOOL;
+	aMesureList                     : ARRAY [0..GVL_Constants.Max_Mesure_Rows] OF STRING(200);
+	nSelectedMesureID			    : INT;
+	nSelectedMesureCol			    : INT;
+	sSelectedMesureName			    : STRING(GVL_Constants.Max_CSV_Field_Length);	
+	bReadCSVTextMode				: BOOL;
+	bWriteCSVTextMode				: BOOL;
+	nSelectedMesure                 : INT;
+	sMarkerProgramName              : STRING; 
+	
+//==========================================================================================================
+	adwTablePos                     : ARRAY [1..24] OF INT;
+
+//==========================================================================================================
+	(*-----------------------------------------------------------------------------------------------------------------*)
+	(* Master Control System Tags *)
+	stMachineStatus					: ST_MachineStatusStruct;	
+	stMasterControl					: ST_MasterControlStruct;
+	stButtonsLamps					: ST_ButtonsLamps;
+	stAlarms                        : ARRAY [0..4] OF ST_Events;
+    stStationSruct                  : ARRAY[0..5] OF ST_StandardStationStruct; (* Station 0 - Master
+                                                                                  Station 1 - Table 
+	                                                                              Station 2 - Dukane
+																				  Station 3 - Inspection Camera
+																				  Station 4 - Nest 
+                                                                                   *)
+
+	
+	bManLockDoor                    : BOOL;
+	bMessageFlag                    : BOOL;
+    bAcnwResyltMain                 : BOOL;
+	
+	
+	
+
+END_VAR
+
+
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

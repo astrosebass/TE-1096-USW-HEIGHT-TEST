@@ -1,0 +1,703 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="Main_Dukane" Id="{f234ca77-2607-47d4-9d3c-f74d36dfdd16}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Main_Dukane
+VAR
+
+	 tonSeqTimer          : ARRAY [1..20] OF Tc2_Standard.TON;
+	 rtrigSeqTrig         : ARRAY [1..20] OF Tc2_Standard.R_TRIG;
+	 ftrigSeqTrig         : ARRAY [1..20] OF Tc2_Standard.F_TRIG;	
+     
+	 stDukane             : st_Dukane;
+	 	//Manual mode command
+	 bManualWelderCycle   : BOOL;
+	 bManualWelderStop    : BOOL;
+	 bManualWelderTeach   : BOOL;
+	 bMaualModeOff        : BOOL;
+	 bExitDukHMITeach     : BOOL;
+	 bExitDukHMITeachPop  : BOOL;
+	 bAlarmSig            : BOOL;
+	 m                    : INT;
+	 p                    : INT;
+	 w                    : INT;
+	 rtringWelderCycle    : R_TRIG;
+	 ftrigInCycle         : F_TRIG;
+	 rtigAlRejectPart     : Tc2_Standard.R_TRIG;
+	 
+//------------------------------------------------------------------------------------------------------------//
+	   bFirstScan 					: BOOL := TRUE; //PLC first scan flag
+	   bStateChanged				: BOOL;		//Manager state has changed
+//	   A_ManagerRef				    : ST_StationControlStruct; 	//Manager structure
+       fbUpdateStateMonitor		    : FB_UpdateStateMonitor;	//Aux function for updating State Buffer
+	   sStateDescription			: STRING;	//Manager state description
+	   sStateMonitor				: ARRAY[0..N_STATE_MONITOR_LENGTH - 1] OF STRING;	//State buffer array - contains last N states of the module
+	   
+	   rtrigStationAborted			: TC2_Standard.R_TRIG; 	//Program aborted one-shot
+	   //rtrigFirstScanNest           : Tc2_Standard.R_TRIG;  //First scan trigger 
+//------------------------------------------------------------------------------------------------------------//	
+
+	bTableReady: BOOL;
+END_VAR
+VAR_IN_OUT
+	stStationStruct          : ST_StandardStationStruct;
+END_VAR
+VAR CONSTANT
+	  N_STATE_MONITOR_LENGTH		: INT := 20;	//State buffer length	
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//Actions
+ACT_IO();
+ACT_TimeTrig();
+ACT_FaultTrig();
+IF stStationStruct.nState = 4000 THEN
+	ACT_ManualMove();
+ELSE
+	ACT_ClearCMD();
+END_IF
+
+IF rtrigSeqTrig[13].Q OR rtrigSeqTrig[14].Q OR rtrigSeqTrig[15].Q THEN
+	stStationStruct.nState := 100;
+END_IF
+
+CASE stStationStruct.nState OF 
+100:
+IF bStateChanged THEN
+   sStateDescription:='Station Wait for RESET';
+END_IF
+IF stStationStruct.bStationInitRequest THEN
+	stStationStruct.nState := 200;
+END_IF
+   stDukane.bUltraSoundActC_Start := FALSE;
+   stDukane.bRelayActiveWeldCycle := FALSE;
+   //Modification 20/05/25 Sebastian UIlloa Init
+   //Bug. When machine was stopped while the welder was working the signal " stDukane.bNestRequest " was True all the time
+   stDukane.bNestRequest 			:= FALSE;
+   //Modification 20/05/25 Sebastian UIlloa End
+200: 
+IF bStateChanged THEN
+   sStateDescription:='Check if Dukane not in Estop';
+END_IF
+IF NOT stDukane.bDukaneEstop THEN
+	stStationStruct.nState := 300;
+    ELSE
+    stStationStruct.nState := 9000;	// Alarm
+END_IF
+300:
+IF bStateChanged THEN
+   sStateDescription:='Check if Dukane not in Alarm Fault';
+END_IF
+IF NOT stDukane.bAlarm AND NOT stDukane.bAny_Fault THEN
+	stStationStruct.nState := 400;
+	ELSE
+    stStationStruct.nState := 9000;	// Alarm
+END_IF
+400: // Move Home
+IF bStateChanged THEN
+   sStateDescription:='Move Dukane to home Command';
+END_IF
+IF NOT stDukane.bHome THEN
+	stStationStruct.nState := 600;
+ELSIF stDukane.bHome THEN
+    stStationStruct.nState := 500;	
+END_IF
+500:
+IF bStateChanged THEN
+   sStateDescription:='Homing';
+END_IF
+IF stDukane.bHome THEN
+   stDukane.bRelayActiveWeldCycle := TRUE;
+   stStationStruct.nState := 520;
+ELSIF stDukane.bReady THEN
+   stStationStruct.nState := 600;
+END_IF
+520:
+IF bStateChanged THEN
+   sStateDescription:='Homing stus Check';
+END_IF
+IF stDukane.bRelayActiveWeldCycle AND stDukane.bReady THEN
+	stDukane.bRelayActiveWeldCycle := FALSE;
+	stStationStruct.nState := 540;
+ELSIF tonSeqTimer[1].Q THEN
+	stStationStruct.nState := 530;
+END_IF
+530:
+IF bStateChanged THEN
+   sStateDescription:='Retry Home Dukane';
+END_IF
+stDukane.bRelayActiveWeldCycle := FALSE;
+IF NOT stDukane.bRelayActiveWeldCycle THEN
+	stStationStruct.nState := 535;
+END_IF
+535:
+IF bStateChanged THEN
+   sStateDescription:='Retry Home Dukane';
+END_IF
+IF stDukane.nRetryHome< 3 THEN
+	stStationStruct.nState := 500;
+ELSIF stDukane.nRetryHome >= 3 THEN
+	stStationStruct.nState := 9000;
+END_IF
+540:
+IF bStateChanged THEN
+   sStateDescription:='Check Home Status';
+END_IF
+IF NOT stDukane.bHome THEN
+	stDukane.nRetryHome := 0;
+   stStationStruct.nState := 600;
+ELSE
+   stStationStruct.nState := 9000;
+END_IF
+600:
+IF bStateChanged THEN
+   sStateDescription:='Aknowledge Station Home';
+END_IF
+IF stStationStruct.bStationAcknowledge THEN
+	stStationStruct.nState := 900;
+END_IF
+900:
+IF bStateChanged THEN
+   sStateDescription:='Station Done Homing';
+END_IF
+stStationStruct.nState := 1000;
+
+//============== Homed ========================================================
+1000:
+IF bStateChanged THEN
+   sStateDescription:='Station Home and Ready';
+END_IF
+stDukane.bNestRequestUnlock:= FALSE;
+IF stMachineStatus.bSystemAutoCycle THEN
+	 stStationStruct.nState:= 1010;
+ELSIF stStationStruct.bStationStopRequest THEN
+ 	 stStationStruct.nState:= 1000; 	
+ELSIF stStationStruct.bStationManualRequest THEN
+	 stStationStruct.nState:= 4000; 
+END_IF
+//============== Auto Cycle ====================================================
+1010:
+IF bStateChanged THEN
+   sStateDescription:='Sattion AutoCycle - Waiting for request';
+END_IF
+IF stStationStruct.bStationRequest THEN
+	 stStationStruct.nState:= 1050;
+ELSIF stStationStruct.bStationStopRequest THEN
+ 	 stStationStruct.nState:= 1000; 
+END_IF
+1050:
+IF bStateChanged THEN
+   sStateDescription:='Detect part to weld';
+END_IF
+IF stDukane.bPartPresentDetct AND (GVL_HMI.dwNest[nTablProcesPos].nNestCode = 1) AND tonSeqTimer[2].Q THEN
+	stStationStruct.nState:= 1100;
+ELSIF (NOT stDukane.bPartPresentDetct AND (GVL_HMI.dwNest[nTablProcesPos].nNestCode = 1) OR
+	 stDukane.bPartPresentDetct AND	(GVL_HMI.dwNest[nTablProcesPos].nNestCode = 0))
+ AND tonSeqTimer[2].Q THEN
+	GVL_HMI.dwNest[nTablProcesPos].nReasonCode := 1; // Reason for Bad Part
+	stStationStruct.nState:= 1700;	
+END_IF
+1100:
+IF bStateChanged THEN
+   sStateDescription:='Start Nest';
+END_IF
+stDukane.bNestRequest := TRUE;
+IF stDukane.bNestWeldPos THEN
+	stStationStruct.nState:= 1200;
+END_IF
+1200:
+IF bStateChanged THEN
+   sStateDescription:='Check Nest Position';
+END_IF
+IF stDukane.bNestWeldPos THEN
+	stStationStruct.nState:= 1300;
+END_IF
+1300:
+IF bStateChanged THEN
+   sStateDescription:='Weld In Progress';
+END_IF
+IF NOT stDukane.bAlarm THEN
+stDukane.bUltraSoundActC_Start := TRUE;
+stDukane.bRelayActiveWeldCycle := TRUE;
+stStationStruct.nState:= 1400;
+END_IF
+1400:
+IF bStateChanged THEN
+   sStateDescription:='Weld In Progress Cycle';
+END_IF
+IF stDukane.bInCycle THEN
+    stStationStruct.nState:= 1450;
+END_IF
+1450:
+IF bStateChanged THEN
+   sStateDescription:='Weld Check If Cycle Done';
+END_IF
+IF NOT stDukane.bInCycle THEN
+   stDukane.bUltraSoundActC_Start := FALSE;
+   stDukane.bRelayActiveWeldCycle := FALSE;
+   stStationStruct.nState:= 1500;
+END_IF
+
+1500:
+IF bStateChanged THEN
+   sStateDescription:='Dukane Done Nest Weld Position Unlock';
+END_IF
+stDukane.bNestRequestUnlock:= TRUE;
+IF NOT stDukane.bNestWeldPos THEN
+	stStationStruct.nState:= 1600;
+END_IF
+1600:
+IF bStateChanged THEN
+   sStateDescription:='Check Results';
+END_IF
+stDukane.bNestRequest := FALSE;
+IF stDukane.bGood_Part THEN
+		GVL_HMI.dwNest[nTablProcesPos].bNestPartOK := TRUE;
+		GVL_HMI.dwNest[nTablProcesPos].bNestFail := FALSE;
+		GVL_HMI.dwNest[nTablProcesPos].bNestPartProced := TRUE;
+		GVL_HMI.dwNest[nTablProcesPos].nNestCode := 4; 	
+ELSIF stDukane.bBad_Part THEN
+		GVL_HMI.dwNest[nTablProcesPos].bNestPartOK := FALSE;
+		GVL_HMI.dwNest[nTablProcesPos].bNestFail := TRUE;
+		GVL_HMI.dwNest[nTablProcesPos].bNestPartProced := TRUE;
+		GVL_HMI.dwNest[nTablProcesPos].nNestCode := 5;  
+        GVL_HMI.dwNest[nTablProcesPos].nReasonCode := 2;  	
+END_IF
+IF tonSeqTimer[5].Q AND stDukane.bNestProcessDone THEN
+	stStationStruct.nState:= 1900;
+END_IF
+
+1700:
+IF bStateChanged THEN
+   sStateDescription:='Part Not Detected';
+END_IF
+        GVL_HMI.dwNest[nTablProcesPos].bNestPartOK := FALSE;
+		GVL_HMI.dwNest[nTablProcesPos].bNestFail := FALSE;
+		GVL_HMI.dwNest[nTablProcesPos].bNestPartProced := FALSE;
+		GVL_HMI.dwNest[nTablProcesPos].nNestCode := 5; 
+		GVL_HMI.dwNest[nTablProcesPos].nReasonCode := 1; 
+IF tonSeqTimer[4].Q THEN
+	stStationStruct.nState:= 1900;
+END_IF
+
+
+1900:
+IF bStateChanged THEN
+   sStateDescription:='Finished Cycle';
+END_IF
+stDukane.bNestRequestUnlock:= FALSE;
+stStationStruct.nState:= 1010;
+
+
+//========== Manual Mode ======================================================
+4000:
+IF bStateChanged THEN
+   sStateDescription:='Manual Mode';
+END_IF
+IF stStationStruct.bStationAbort THEN
+	stStationStruct.nState := 100;
+ELSIF NOT stStationStruct.bStationManualRequest THEN
+	 stStationStruct.nState:= 4100;		
+END_IF
+4100:
+IF bStateChanged THEN
+   sStateDescription:='Manual Mode Finising Top of stroke';
+END_IF
+IF stDukane.bTopOfStroke THEN
+	stStationStruct.nState := 1000;
+ELSIF NOT stDukane.bTopOfStroke AND tonSeqTimer[6].Q THEN
+    stStationStruct.nState := 4200;	
+END_IF
+4200:
+IF bStateChanged THEN
+   sStateDescription:='Manual Mode Finished';
+END_IF
+IF bExitDukHMITeach THEN
+	stStationStruct.nState := 4300;	
+END_IF
+4300:
+IF bStateChanged THEN
+   sStateDescription:='Manual Mode Finished Back';
+END_IF
+bExitDukHMITeach := FALSE;
+IF stDukane.bTopOfStroke THEN
+	stStationStruct.nState := 1000;
+ELSIF NOT stDukane.bTopOfStroke AND tonSeqTimer[7].Q THEN	
+	stStationStruct.nState := 9000; 
+END_IF
+
+//============= Error =========================================================
+9000:
+IF bStateChanged THEN
+   sStateDescription:='Station Error';
+END_IF
+IF tonSeqTimer[3].Q THEN
+	stStationStruct.nState:= 9100;
+END_IF
+9100:
+IF bStateChanged THEN
+   sStateDescription:='Station Error - Abort Station';
+END_IF
+stStationStruct.nState:= 100;
+
+
+END_CASE
+
+(*********************** STATE BUFFER ***********************)
+fbUpdateStateMonitor(	bEnable := TRUE,
+						bStateInterrupt := bFirstScan OR rtrigStationAborted.Q,
+					 	nActState := stStationStruct.nState,
+					 	bStateChanged => bStateChanged,
+					 	sStateDescr := sStateDescription,
+					 	sStateMonitor := sStateMonitor);
+						
+bFirstScan := FALSE; //Clear flag	]]></ST>
+    </Implementation>
+    <Action Name="ACT_ClearCMD" Id="{4d9438e5-2061-4d16-ad78-bc50e5e15b8e}">
+      <Implementation>
+        <ST><![CDATA[
+	bManualWelderCycle := FALSE;
+	bManualWelderStop  := FALSE;
+	bManualWelderTeach := FALSE;]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_FaultTrig" Id="{a7bafd64-f01e-49fe-8cd1-34c052ce1ef6}">
+      <Implementation>
+        <ST><![CDATA[(************************************** Faults reset **********************************************)
+IF   stButtonsLamps.bResetButtonFallingEdge THEN 
+	FOR m := 0 TO 127 DO
+		stAlarms[2].aEventFlags[m] := FALSE;
+	END_FOR
+END_IF
+IF   stButtonsLamps.bResetButtonFallingEdge THEN 
+FOR p := 0 TO 99 DO
+	stAlarms[2].aEventColor[p] := nRED;
+END_FOR
+FOR w := 100 TO 127 DO
+	stAlarms[2].aEventColor[w] := nYELLOW;
+END_FOR
+END_IF
+
+
+
+//===============================================================
+//Initialize event texts on first scan
+IF NOT stAlarms[2].bEventTextsSet THEN
+	SetEventTexts();
+	stAlarms[2].bEventTextsSet := TRUE;
+END_IF
+IF NOT stAlarms[2].bEventTextsSet THEN
+
+	stAlarms[2].bEventTextsSet := TRUE;
+END_IF
+
+
+
+(***************************************************************************************************)
+//Immediate fault
+stAlarms[2].bImmediateFault := FALSE;
+FOR m := 0 TO 32DO
+	stAlarms[2].bImmediateFault := stAlarms[2].bImmediateFault OR stAlarms[2].aEventFlags[m];
+END_FOR
+
+//Cycle stop fault
+stAlarms[2].bCycleStopFault := FALSE;
+FOR m := 33 TO 79 DO
+	stAlarms[2].bCycleStopFault := stAlarms[2].bCycleStopFault OR stAlarms[2].aEventFlags[m];
+END_FOR
+
+stAlarms[2].bCycleStopRequest := FALSE;
+FOR m := 80 TO 99 DO
+	stAlarms[2].bCycleStopRequest := stAlarms[2].bCycleStopRequest OR stAlarms[2].aEventFlags[m];
+END_FOR
+
+
+
+
+stAlarms[2].aEventTimers[0](IN:= stStationStruct.bStationInProgressInit,PT:= T#10000MS );
+IF stAlarms[2].aEventTimers[0].Q THEN // Fault 1
+	stAlarms[2].aEventFlags[0] := TRUE;
+END_IF
+
+stAlarms[2].aEventTimers[33](IN:= stDukane.bAny_Fault,PT:= T#50MS );
+IF stAlarms[2].aEventTimers[33].Q THEN // Fault 1
+	stAlarms[2].aEventFlags[33] := TRUE;
+END_IF
+
+stAlarms[2].aEventTimers[80](IN:= stStationStruct.bStationInProgress AND (GVL_HMI.dwNest[nTablProcesPos].nNestCode<>0) AND (stMachineStatus.bImmediateStopped OR stMachineStatus.bImmediateFault OR stMachineStatus.bCycleStopFault),PT:= T#10MS );
+IF stAlarms[2].aEventTimers[80].Q THEN // Fault 80 scrap part
+	stAlarms[2].aEventFlags[80] := TRUE;
+END_IF
+
+
+
+IF stStationStruct.bStationInProgressInit THEN
+	stAlarms[2].aEventFlags[100] := TRUE;
+ELSE 
+    stAlarms[2].aEventFlags[100] := FALSE;	
+END_IF
+
+IF stDukane.bBad_Part THEN
+	stAlarms[2].aEventFlags[101] := TRUE;
+ELSE 
+    stAlarms[2].aEventFlags[101] := FALSE;	
+END_IF
+
+
+IF stStationStruct.bStationInProgress THEN
+	stAlarms[2].aEventFlags[102] := TRUE;
+ELSE 
+    stAlarms[2].aEventFlags[102] := FALSE;	
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_IO" Id="{d186211c-367b-4a4d-b2d8-6ae91050b96d}">
+      <Implementation>
+        <ST><![CDATA[// Signals to Master 
+stStationStruct.bStationHomed := stStationStruct.nState=1000;
+stStationStruct.bStationCycleStopped := stStationStruct.nState = 1000;
+stStationStruct.bStationCycleCondition := stStationStruct.nState >=1010 AND stStationStruct.nState <3000;
+stStationStruct.bStationInProgress := stStationStruct.nState >1050 AND stStationStruct.nState <3000;
+stStationStruct.bStationInProgressInit := stStationStruct.nState >100 AND stStationStruct.nState <=900;
+stStationStruct.bStationNotMoving := stStationStruct.nState = 1010;
+stStationStruct.bStationInitDone := stStationStruct.nState =600;
+
+// Input Dukane 
+stDukane.bAlarm := GVL_IO.dw_T08_EL1889.iDukane_Alarm_ProgStatOut_3;
+stDukane.bAny_Fault := GVL_IO.dw_T08_EL1889.iDukane_AnyFaultStatus;
+stDukane.bBad_Part := GVL_IO.dw_T08_EL1889.iDukane_BadPartStatus;
+stDukane.bGood_Part := GVL_IO.dw_T08_EL1889.iDukane_GoodPartStatus;
+stDukane.bHome := GVL_IO.dw_T08_EL1889.iDukane_Home_ProgStatOut_1;
+stDukane.bInCycle := GVL_IO.dw_T08_EL1889.iDukane_InCycle_ProgStatOut_4;
+stDukane.bOverload := GVL_IO.dw_T08_EL1889.iDukane_OverloadStatus;
+stDukane.bReady := GVL_IO.dw_T08_EL1889.iDukane_ReadyStatus;
+stDukane.bTeaching := GVL_IO.dw_T08_EL1889.iDukane_Teaching_ProgStatOut_2;
+stDukane.bTopOfStroke := GVL_IO.dw_T08_EL1889.iDukane_TopofStrokeStatus;
+stDukane.bUltrasound := GVL_IO.dw_T08_EL1889.iDukane_UltrasoundStatus;
+stDukane.bDukaneEstop := GVL_IO.dw_T05_EL1918.iDukane_EStopStat;
+// Output Sign Dukane
+GVL_IO.dw_T10_EL2809.qDukane_AutoCycleStop := stDukane.bAutoCycleStop;
+GVL_IO.dw_T10_EL2809.qDukane_FrontPanelLockOut := stDukane.bFrontPanelLockOut;
+GVL_IO.dw_T10_EL2809.qDukane_RelayActiveaWeldCycle := stDukane.bRelayActiveWeldCycle OR bManualWelderCycle OR bManualWelderTeach OR bMaualModeOff;
+GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_0 := stDukane.bRemoteBit_0;
+GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_1 := stDukane.bRemoteBit_1;
+GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_2 := stDukane.bRemoteBit_2;
+GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_3 := stDukane.bRemoteBit_3;
+GVL_IO.dw_T10_EL2809.qDukane_Remote_Bit_4 := stDukane.bRemoteBit_4;
+GVL_IO.dw_T10_EL2809.qDukane_SystemLatchReset := stDukane.bSystemLatchReset;
+GVL_IO.dw_T10_EL2809.qDukane_UltraSoundActivCycleStart := stDukane.bUltraSoundActC_Start OR bManualWelderCycle;
+
+bMaualModeOff:= (stStationStruct.nState = 4100) OR (stStationStruct.nState = 4300);
+bExitDukHMITeachPop := (stStationStruct.nState = 4200);
+
+bTableReady := GVL_IO.dw_T07_EL1809.iIndex_Table_Ready;
+
+stDukane.bPartPresentDetct := GVL_IO.dw_T07_EL1809.iPartPresentWeld;
+IF stDukane.bPartPresentDetct AND (stStationStruct.nState = 1050) AND (GVL_HMI.dwNest[nTablProcesPos].nNestCode = 1) THEN
+	GVL_HMI.dwNest[nTablProcesPos].nNestCode := 1;
+END_IF
+
+GVL_Master.stStationSruct[4].bStationRequest := stDukane.bNestRequest;
+stDukane.bNestWeldPos := GVL_Master.stStationSruct[4].bStationWaiting;// Waiting for Dukane finishe job
+GVL_Master.stStationSruct[4].bStationWaitOnRequest := stDukane.bNestRequestUnlock;
+stDukane.bNestProcessDone := GVL_Master.stStationSruct[4].bStationNotMoving;
+
+IF rtrigSeqTrig[1].Q THEN
+	stDukane.nRetryHome := stDukane.nRetryHome + 1;
+ELSIF (stStationStruct.nState=1000) OR (stStationStruct.nState=100) THEN
+	stDukane.nRetryHome := 0;
+END_IF
+
+IF rtrigSeqTrig[12].Q THEN
+		GVL_HMI.dwNest[nTablProcesPos].bNestPartOK := FALSE;
+		GVL_HMI.dwNest[nTablProcesPos].bNestFail := TRUE;
+		GVL_HMI.dwNest[nTablProcesPos].bNestPartProced := TRUE;
+		GVL_HMI.dwNest[nTablProcesPos].nNestCode := 5;  
+        GVL_HMI.dwNest[nTablProcesPos].nReasonCode := 4; 
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_ManualMove" Id="{723fe147-9287-4de9-86c9-2779d9ff3fcd}">
+      <Implementation>
+        <ST><![CDATA[//Run one cycle
+rtringWelderCycle(clk:=NOT stMachineStatus.bSystemAutoCycle AND 
+						stMachineStatus.bManualMode AND
+						GVL_HMI.stManualModeCmds.bDW_Cycle AND
+						GVL_HMI.stManualModeCmds.bDW_Cycle_Enable AND
+						NOT bManualWelderStop);
+ftrigInCycle(clk:=stDukane.bInCycle);
+
+IF rtringWelderCycle.Q THEN
+	bManualWelderCycle := TRUE;
+	GVL_HMI.stManualModeCmds.bDW_Cycle	:=	FALSE;
+ELSIF (ftrigInCycle.Q AND bManualWelderCycle) OR bManualWelderStop THEN
+	bManualWelderCycle := FALSE;
+	GVL_HMI.stManualModeCmds.bDW_Cycle	:=	FALSE;
+END_IF
+
+//Stop command
+IF NOT stMachineStatus.bSystemAutoCycle AND stMachineStatus.bManualMode THEN
+	bManualWelderStop := GVL_HMI.stManualModeCmds.bDW_Stop;
+ELSE
+	bManualWelderStop := FALSE;
+END_IF
+
+//teaching
+IF GVL_HMI.stManualModeCmds.bDW_Teach_Enable AND NOT bManualWelderStop THEN
+	bManualWelderTeach	 := GVL_HMI.stManualModeCmds.bDW_Teach;
+ELSIF NOT GVL_HMI.stManualModeCmds.bDW_Teach_Enable OR bManualWelderStop THEN
+	bManualWelderTeach	 := FALSE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_TimeTrig" Id="{bb93455f-1fe5-4b68-9908-a00adf0e6253}">
+      <Implementation>
+        <ST><![CDATA[// R-Triggers
+rtrigSeqTrig[1](CLK:=(stStationStruct.nState = 535));
+rtrigSeqTrig[2](CLK:=stDukane.bPartPresentDetct AND (stStationStruct.nState = 1010) AND bTableReady AND NOT GVL_HMI.dwNest[nTablProcesPos].bNestPartProced);
+rtrigSeqTrig[3](CLK:=);
+rtrigSeqTrig[4](CLK:=);
+rtrigSeqTrig[5](CLK:=);
+rtrigSeqTrig[6](CLK:=);
+rtrigSeqTrig[7](CLK:=);
+rtrigSeqTrig[8](CLK:=);
+rtrigSeqTrig[9](CLK:=);
+rtrigSeqTrig[10](CLK:=);
+rtrigSeqTrig[11](CLK:=);
+rtrigSeqTrig[12](CLK:=stAlarms[2].aEventFlags[80] AND (stStationStruct.nState = 100));
+rtrigSeqTrig[13](CLK:=tonSeqTimer[13].Q);
+rtrigSeqTrig[14](CLK:=tonSeqTimer[14].Q);
+rtrigSeqTrig[15](CLK:=tonSeqTimer[15].Q);
+
+// F-Triggers
+ftrigSeqTrig[1](CLK:= );
+ftrigSeqTrig[2](CLK:= );
+ftrigSeqTrig[3](CLK:= );
+ftrigSeqTrig[4](CLK:= );
+ftrigSeqTrig[5](CLK:= );
+ftrigSeqTrig[6](CLK:= );
+ftrigSeqTrig[7](CLK:= );
+ftrigSeqTrig[8](CLK:= );
+ftrigSeqTrig[9](CLK:= );
+ftrigSeqTrig[10](CLK:= );
+ftrigSeqTrig[11](CLK:= );
+ftrigSeqTrig[12](CLK:= );
+ftrigSeqTrig[13](CLK:= );
+ftrigSeqTrig[14](CLK:= );
+ftrigSeqTrig[15](CLK:= );
+
+// Timers
+tonSeqTimer[1](IN:=(stStationStruct.nState = 520),PT:=T#5000MS);
+tonSeqTimer[2](IN:=(stStationStruct.nState = 1050),PT:=T#100MS);
+tonSeqTimer[3](IN:=(stStationStruct.nState = 9000),PT:=T#200MS);
+tonSeqTimer[4](IN:=(stStationStruct.nState = 1700),PT:=T#200MS);
+tonSeqTimer[5](IN:= (stStationStruct.nState = 1600),PT:=T#2000MS);
+tonSeqTimer[6](IN:=(stStationStruct.nState = 4100),PT:=T#10000MS);
+tonSeqTimer[7](IN:=(stStationStruct.nState = 4300),PT:=T#10000MS);
+tonSeqTimer[8](IN:=,PT:=T#100MS);
+tonSeqTimer[9](IN:=,PT:=T#100MS);
+tonSeqTimer[10](IN:=,PT:=T#100MS);
+tonSeqTimer[11](IN:=,PT:=T#100MS);
+tonSeqTimer[12](IN:=,PT:=T#100MS);
+tonSeqTimer[13](IN:=stMachineStatus.bImmediateStopped,PT:=T#50MS);
+tonSeqTimer[14](IN:=stMachineStatus.bImmediateFault,PT:=T#50MS);
+tonSeqTimer[15](IN:=stMachineStatus.bCycleStopFault,PT:=T#50MS);]]></ST>
+      </Implementation>
+    </Action>
+    <Method Name="SetEventTexts" Id="{72bfd81e-8627-4537-ab09-cb2a966ae6fd}">
+      <Declaration><![CDATA[METHOD PRIVATE SetEventTexts : BOOL
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//Immediate Faults
+stAlarms[2].aEventTexts[0] := 'Station 2 - Dukane Homing Time Out';
+//Cycle Stop Faults
+stAlarms[2].aEventTexts[4] := '';
+
+stAlarms[2].aEventTexts[33] := 'Dukane Fault - Contact With Technician';
+
+stAlarms[2].aEventTexts[63] := '';
+//Cycle Stop Requests
+
+stAlarms[2].aEventTexts[80] := 'Station 2 - Fault During Autocycle - Part Reject';
+stAlarms[2].aEventTexts[81] := '';
+stAlarms[2].aEventTexts[82] := '';
+
+stAlarms[2].aEventTexts[84] := '';
+stAlarms[2].aEventTexts[85] := '';
+stAlarms[2].aEventTexts[86] := '';
+stAlarms[2].aEventTexts[87] := ''; 
+stAlarms[2].aEventTexts[88] := '';
+stAlarms[2].aEventTexts[89] := '';
+
+//Master Messages
+stAlarms[2].aEventTexts[100] := 'Station 2 - Dukane Homing';
+stAlarms[2].aEventTexts[101] := 'Bad Part Weld';
+stAlarms[2].aEventTexts[102] := 'Station 2 - Welding in Progress';
+stAlarms[2].aEventTexts[103] := '';
+stAlarms[2].aEventTexts[104] := '';
+stAlarms[2].aEventTexts[105] := '';
+stAlarms[2].aEventTexts[106] := '';
+stAlarms[2].aEventTexts[107] := '';
+stAlarms[2].aEventTexts[108] := '';
+stAlarms[2].aEventTexts[109] := '';
+stAlarms[2].aEventTexts[110] := '';
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <LineIds Name="Main_Dukane">
+      <LineId Id="727" Count="23" />
+      <LineId Id="1123" Count="2" />
+      <LineId Id="1122" Count="0" />
+      <LineId Id="751" Count="113" />
+      <LineId Id="1073" Count="6" />
+      <LineId Id="870" Count="78" />
+      <LineId Id="1066" Count="0" />
+      <LineId Id="949" Count="74" />
+      <LineId Id="5" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Dukane.ACT_ClearCMD">
+      <LineId Id="2" Count="0" />
+      <LineId Id="1" Count="0" />
+      <LineId Id="3" Count="1" />
+    </LineIds>
+    <LineIds Name="Main_Dukane.ACT_FaultTrig">
+      <LineId Id="65" Count="60" />
+      <LineId Id="140" Count="2" />
+      <LineId Id="138" Count="1" />
+      <LineId Id="126" Count="11" />
+      <LineId Id="1" Count="0" />
+      <LineId Id="144" Count="6" />
+      <LineId Id="143" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Dukane.ACT_IO">
+      <LineId Id="55" Count="35" />
+      <LineId Id="107" Count="0" />
+      <LineId Id="106" Count="0" />
+      <LineId Id="91" Count="0" />
+      <LineId Id="116" Count="2" />
+      <LineId Id="95" Count="10" />
+      <LineId Id="40" Count="0" />
+      <LineId Id="109" Count="0" />
+      <LineId Id="108" Count="0" />
+      <LineId Id="112" Count="3" />
+      <LineId Id="110" Count="1" />
+    </LineIds>
+    <LineIds Name="Main_Dukane.ACT_ManualMove">
+      <LineId Id="44" Count="28" />
+      <LineId Id="38" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Dukane.ACT_TimeTrig">
+      <LineId Id="54" Count="48" />
+      <LineId Id="26" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Dukane.SetEventTexts">
+      <LineId Id="446" Count="9" />
+      <LineId Id="483" Count="1" />
+      <LineId Id="458" Count="21" />
+      <LineId Id="362" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

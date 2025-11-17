@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_Nest" Id="{e205ad8f-ec03-4c1e-8ad9-1d057af3105f}">
+    <Declaration><![CDATA[TYPE st_Nest :
+STRUCT
+	
+     nNestNumber        : UINT;
+	 nNestPosition      : UINT;
+	 nNestCode          : UINT; // 0 - Empty, 1 - Present, 2 - Proceed, 3 - Scaned, 4 - Part OK, 5 - Part Failed.
+	 
+     bNestPartProced    : BOOL;
+     bNestPartScan      : BOOL;
+     bNestPartOK        : BOOL;
+	 bNestFail          : BOOL;
+	 bNestLoad          : BOOL;
+	 bNestEmpty         : BOOL;
+	 bNestUnload        : BOOL;
+	 sNestStatus        : DWORD;
+	 
+	 ////////////////////////////
+	 nReasonCode		:UINT;	(*	0 - Good part;	
+									1 - Wrong position at welding nest
+									2 - Bad welding
+									3 - Failed inspection
+									4 - Reject Estop/Fault
+									5 - Part not welded
+									*)
+
+
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

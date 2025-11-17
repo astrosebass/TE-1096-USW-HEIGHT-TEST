@@ -1,0 +1,205 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "definitions": {
+    "WhiteIndicatorSelection": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\WhiteIndicatorSelection.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/WhiteIndicatorSelection"
+    },
+    "RedIndicator": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\RedIndicator.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/RedIndicator"
+    },
+    "HandIndicatorRight": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\HandIndicatorRight.usercontrol.json",
+      "id": "tchmi:project#/definitions/HandIndicatorRight",
+      "type": "object"
+    },
+    "HandIndicator": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\HandIndicator.usercontrol.json",
+      "id": "tchmi:project#/definitions/HandIndicator",
+      "type": "object"
+    },
+    "GreenIndicatorSelection": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\GreenIndicatorSelection.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/GreenIndicatorSelection"
+    },
+    "GreenIndicator": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\GreenIndicator.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/GreenIndicator"
+    },
+    "EStopIndicatorSelection": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\EStopIndicatorSelection.usercontrol.json",
+      "id": "tchmi:project#/definitions/EStopIndicatorSelection",
+      "type": "object"
+    },
+    "BlueIndicatorSelection": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\BlueIndicatorSelection.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/BlueIndicatorSelection"
+    },
+    "GreenIndicator_-_Copy": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\GreenIndicatorHome.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/GreenIndicator_-_Copy"
+    },
+    "BlueIndicatorSelection_-_Copy": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\BlueIndicatorSelectionHome.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/BlueIndicatorSelection_-_Copy"
+    },
+    "RedIndicator_-_Copy": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\RedIndicatorHome.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/RedIndicator_-_Copy"
+    },
+    "NestStatus": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\NestStatus.usercontrol.json",
+      "id": "tchmi:project#/definitions/NestStatus",
+      "type": "object"
+    },
+    "NestPos1": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\NestPos1.usercontrol.json",
+      "id": "tchmi:project#/definitions/NestPos1",
+      "type": "object"
+    },
+    "16_Ch_Digital": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\8_Ch_Digital.usercontrol.json",
+      "id": "tchmi:project#/definitions/16_Ch_Digital",
+      "type": "object"
+    },
+    "8_Ch_Analog_INT": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\8_Ch_Analog_INT.usercontrol.json",
+      "id": "tchmi:project#/definitions/8_Ch_Analog_INT",
+      "type": "object"
+    },
+    "8_Ch_Digital_-_Copy": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\4_Ch_Digital.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/8_Ch_Digital_-_Copy"
+    },
+    "4_Ch_Digital": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\4_Ch_Digital.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/4_Ch_Digital"
+    },
+    "DukaneUltrasonic": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\DukaneUltrasonic.usercontrol.json",
+      "id": "tchmi:project#/definitions/DukaneUltrasonic",
+      "type": "object"
+    },
+    "8_Ch_Digital_-_Copy_0": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\8_Notes.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/8_Ch_Digital_-_Copy_0"
+    },
+    "IndexTable": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\IndexTable.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/IndexTable"
+    },
+    "PartType5": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\PartType5.usercontrol.json",
+      "id": "tchmi:project#/definitions/PartType5",
+      "type": "object"
+    },
+    "GreenIndicatorHomeRef": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\GreenIndicatorHomeRef.usercontrol.json",
+      "id": "tchmi:project#/definitions/GreenIndicatorHomeRef",
+      "type": "object"
+    },
+    "SensorValSta": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\SensorValSta.usercontrol.json",
+      "id": "tchmi:project#/definitions/SensorValSta",
+      "type": "object"
+    },
+    "PartType5_-_Copy": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\PartType4.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/PartType5_-_Copy"
+    },
+    "PartType4": {
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff",
+      "frameworkControlType": "TcHmi.Controls.System.TcHmiUserControl",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkUserControlConfig": "User Control\\PartType4.usercontrol.json",
+      "type": "object",
+      "id": "tchmi:project#/definitions/PartType4"
+    }
+  }
+}

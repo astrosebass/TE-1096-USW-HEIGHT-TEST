@@ -1,0 +1,86 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <GVL Name="GVL_Constants" Id="{38c77d10-3068-4c01-8f99-457129c0538e}">
+    <Declaration><![CDATA[VAR_GLOBAL CONSTANT
+    sWHITE                              :   STRING(40)  := '{"color":"rgba(255,255,255,255)"}';
+    sBLACK                              :   STRING(40)  := '{"color":"rgba(0,0,0,1)"}';
+    sYELLOW                             :   STRING(40)  := '{"color":"rgba(255,255,0,1)"}';
+    sGREEN                             	:   STRING(40)  := '{"color":"rgba(70,166,63,1)"}';
+	sLGREEN                             :   STRING(40)  := '{"color":"rgba(58,211,20,1)"}';
+    sORANGE                             :   STRING(40)  := '{"color":"rgba(255,153,51,1)"}';
+    sNYPROORANGE                        :   STRING(40)  := '{"color":"rgba(255,140,0,1)"}';
+    sRED                                :   STRING(40)  := '{"color":"rgba(255,0,0,1)"}';
+	sLRED                               :   STRING(40)  := '{"color":"rgba(233,53,44,1)"}';
+    sBLUE                               :   STRING(40)  := '{"color":"rgba(0,0,255,1)"}';
+	sLBLUE                              :   STRING(40)  := '{"color":"rgba(0,162,232,1)"}';
+    sGREY                               :   STRING(40)  := '{"color":"rgba(164,158,158,1)"}';
+    sScreenGREY                         :   STRING(40)  := '{"color":"rgba(225,225,225,1)"}';
+    sDARKGREY                           :   STRING(40)  := '{"color":"rgba(50,50,50,1)"}';
+    sPURPLE                             :   STRING(40)  := '{"color":"rgba(128,0,128,1)"}';
+    sVIOLET                             :   STRING(40)  := '{"color":"rgba(204,153,255,1)"}';
+    sTRANSP                             :   STRING(40)  := '{"color":"rgba(255,255,255,0)"}';
+    sGREENPass                          :   STRING(40)  := '{"color":"rgba(0,153,51,1)"}';
+    sREDFail                            :   STRING(40)  := '{"color":"rgba(244,68,68,255)"}';
+    sBLUEInProgress                     :   STRING(40)  := '{"color":"rgba(54,100,221,1)"}';
+	sGREENISHTEAColor					:	STRING(40)  := '{"color":"rgba(60,192,134,255)"}'	;		
+
+	sJabilLogoBlue						:	STRING(40)	:= '{"color":"rgba(8,83,136,1)"}';
+	sJabilLogoGreen						:	STRING(40)	:= '{"color":"rgba(15,138,94,1)"}';	
+
+	nBLACK								: 	DWORD 	:= 	16#FF000000;	 // format: TTRRGGBB where T -> 00 = full transparency and FF = full opaque
+	nWHITE								: 	DWORD 	:= 	16#FFFFFFFF;
+	nYELLOW								: 	DWORD 	:= 	16#FFFFFF00; 
+	nGREEN								: 	DWORD 	:= 	16#FF008A00;
+	nLIGHTGREEN                         :   DWORD   :=  16#FF98FB89;
+	nORANGE								: 	DWORD 	:= 	16#FFFFA500;
+	nNYPROORANGE						:	DWORD	:=	16#FFF05322;//F05322;
+	nRED								: 	DWORD 	:= 	16#FFFF0000;
+	nBLUE								: 	DWORD 	:= 	16#FF0000FF;
+	nLIGHTBLUE                          :   DWORD   :=  16#FF08ADF4;//FF9FDDFB;
+	nGREY								: 	DWORD 	:= 	16#FFA9A9A9;	
+	nDARKGREY							:	DWORD	:=	16#FF808080;
+	nPURPLE								:	DWORD	:=	16#FF800080;
+	nVIOLET								:	DWORD	:=	16#FFEE82EE;
+	nTRANSP								:	DWORD	:=	16#00FFFFFF;	// full transparent WHITE
+	
+	nLCColNormal						:	DWORD	:= 16#10008A00;		// light curtain green
+	nLCColBroken						:	DWORD	:= 16#64FF0000;		// light curtain red
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////	
+	// array of ASCII chars for RFID translation
+	aAsciiChars							:	ARRAY[0..63] OF INT := [48,49,50,51,52,53,54,55,56,57,65,66,67,68,69,70,71,72,73,74,
+																	75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,97,98,99,
+																	100,101,102,103,104,105,106,107,108,109,110,111,112,113,
+																	114,115,116,117,118,119,120,121,122,45,46];
+	aAsciiCharsTrans					:	ARRAY[0..63] OF STRING := ['0','1','2','3','4','5','6','7','8','9','A','B','C','D',
+																		'E','F','G','H','I','J','K','L','M','N','O','P','Q','R',
+																		'S','T','U','V','W','X','Y','Z','a','b','c','d','e','f',
+																		'g','h','i','j','k','l','m','n','o','p','q','r','s','t',
+																		'u','v','w','x','y','z','-','.'];
+	
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////		
+
+	// Mesure Management
+	Max_Mesure_Rows						:	UINT	:=	100;
+	Max_Mesure_Cols						:	UINT	:=	9;
+	Max_CSV_Field_Length				:	UINT	:=	100;
+	Max_FileList						:	INT		:=	1000;
+	sMesurePath							:	T_MaxSTRING	:= 'C:\Camera\Mesure.csv';
+	adbsMesurePath                      :   ARRAY [1..24] OF T_MaxSTRING := ['C:\Camera\Mesure_1.csv','C:\Camera\Mesure_2.csv','C:\Camera\Mesure_3.csv','C:\Camera\Mesure_4.csv',
+                                                                            'C:\Camera\Mesure_5.csv','C:\Camera\Mesure_6.csv','C:\Camera\Mesure_7.csv','C:\Camera\Mesure_8.csv',
+                                                                            'C:\Camera\Mesure_9.csv','C:\Camera\Mesure_10.csv','C:\Camera\Mesure_11.csv','C:\Camera\Mesure_12.csv',
+                                                                            'C:\Camera\Mesure_13.csv','C:\Camera\Mesure_14.csv','C:\Camera\Mesure_15.csv','C:\Camera\Mesure_16.csv',
+                                                                            'C:\Camera\Mesure_17.csv','C:\Camera\Mesure_18.csv','C:\Camera\Mesure_19.csv','C:\Camera\Mesure_20.csv',
+                                                                            'C:\Camera\Mesure_21.csv','C:\Camera\Mesure_22.csv','C:\Camera\Mesure_23.csv','C:\Camera\Mesure_24.csv'];  
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////		
+	//Nest info
+	aNestCodeName					:ARRAY [0..5] OF STRING(20):=[	'Empty',
+																	'Present',
+																	'Proceed',
+																	'Scanned',
+																	'Part OK',
+																	'Part Failed'
+																];  																		
+	
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

@@ -1,0 +1,107 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <EnumerationTextList Name="E_BoxDiag" Id="{8940a5a4-dc97-41ab-b16e-882dfc27f142}">
+    <Declaration><![CDATA[TYPE E_BoxDiag :
+(
+	No_diagnosis                                   :=0,
+    IOC_AR_is_not_established                      := 1,
+    IOC_AR_is_established                          := 2,
+    IOC_AR_is_established_but_no_application_ready := 4,
+    IOC_AR_is_established_but_module_difference    := 8,
+    At_least_one_AlarmCR_got_a_diagnosis_alarm     := 10,
+    At_least_one_InputCR_is_invalid                := 100,
+    At_least_one_InputCR_Provider_is_in_stop       := 200,
+    At_least_one_InputCR_Problemindicator_is_set   := 400,
+    At_least_one_OutputCR_is_invalid               := 1000,
+    At_least_one_OutputCR_Provider_is_in_stop      := 2000,
+    At_least_one_OutputCR_Problemindicator_is_set  := 4000
+		
+);
+END_TYPE
+]]></Declaration>
+    <XmlArchive>
+      <Data>
+        <o xml:space="preserve" t="TextListEnumerationTextListObject">
+          <l n="TextList" t="ArrayList" cet="TextListRow">
+            <o>
+              <v n="TextID">"No_diagnosis"</v>
+              <v n="TextDefault">"0"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"IOC_AR_is_not_established"</v>
+              <v n="TextDefault">"1"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"IOC_AR_is_established"</v>
+              <v n="TextDefault">"2"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"IOC_AR_is_established_but_no_application_ready"</v>
+              <v n="TextDefault">"4"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"IOC_AR_is_established_but_module_difference"</v>
+              <v n="TextDefault">"8"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"At_least_one_AlarmCR_got_a_diagnosis_alarm"</v>
+              <v n="TextDefault">"10"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"At_least_one_InputCR_is_invalid"</v>
+              <v n="TextDefault">"100"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"At_least_one_InputCR_Provider_is_in_stop"</v>
+              <v n="TextDefault">"200"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"At_least_one_InputCR_Problemindicator_is_set"</v>
+              <v n="TextDefault">"400"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"At_least_one_OutputCR_is_invalid"</v>
+              <v n="TextDefault">"1000"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"At_least_one_OutputCR_Provider_is_in_stop"</v>
+              <v n="TextDefault">"2000"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"At_least_one_OutputCR_Problemindicator_is_set"</v>
+              <v n="TextDefault">"4000"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">""</v>
+              <v n="TextDefault">""</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+          </l>
+          <l n="Languages" t="ArrayList" />
+          <v n="GuidInit">{3e4fd432-e2c4-4b5d-b838-2562880bccd1}</v>
+          <v n="GuidReInit">{199d1fba-85ec-4034-90d9-e618dcba4e82}</v>
+          <v n="GuidExitX">{843c7b1b-a341-484f-a076-e9d9c06e0bbf}</v>
+        </o>
+      </Data>
+      <TypeList>
+        <Type n="ArrayList">System.Collections.ArrayList</Type>
+        <Type n="Guid">System.Guid</Type>
+        <Type n="String">System.String</Type>
+        <Type n="TextListEnumerationTextListObject">{4b60233c-f940-4beb-b331-82133b520151}</Type>
+        <Type n="TextListRow">{53da1be7-ad25-47c3-b0e8-e26286dad2e0}</Type>
+      </TypeList>
+    </XmlArchive>
+  </EnumerationTextList>
+</TcPlcObject>

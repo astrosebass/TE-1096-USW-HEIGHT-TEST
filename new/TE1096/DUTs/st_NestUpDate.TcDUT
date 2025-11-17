@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_NestUpDate" Id="{1fe4bad2-ae2b-4344-a906-a3e33c6538e1}">
+    <Declaration><![CDATA[TYPE st_NestUpDate :
+STRUCT
+	nNestPart : ARRAY[1..12] OF INT;
+	sNestScan : ARRAY[1..12] OF STRING;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

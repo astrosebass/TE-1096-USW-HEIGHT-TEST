@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.13">
+  <DUT Name="ST_DataLogProbesIns" Id="{1ab70752-8186-42bd-8ee4-b74dbb7ceedd}">
+    <Declaration><![CDATA[//Structure for data log of Cognex Inspection
+TYPE ST_DataLogProbesIns :
+STRUCT
+sUser				:STRING(20);//User
+sWeld				:STRING(4);//Weld Status
+sDistance_1_CurValue:STRING(10);//Current value at sensor I
+sDistance_1_MesValue	:STRING(10);//Measure value at sensor I
+sDistance_1_Status	:STRING(7);//Status of sensor I
+sDistance_2_CurValue	:STRING(10);//Current value at sensor II
+sDistance_2_MesValue	:STRING(10);//Measure value at sensor II
+sDistance_2_Status	:STRING(7);//Status of sensor I
+sDistance_3_CurValue	:STRING(10);//Current value at sensor III
+sDistance_3_MesValue	:STRING(10);//Measure value at sensor III
+sDistance_3_Status	:STRING(7);//Status of sensor III
+sResultInspection	:STRING(1);//Result Inspection
+sTimeStamp			:STRING(20);//Timestamp
+sID					:STRING(8);//ID record
+
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

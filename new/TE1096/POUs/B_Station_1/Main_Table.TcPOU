@@ -1,0 +1,672 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="Main_Table" Id="{24513e74-db23-4825-9a52-94f562fad9c1}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Main_Table
+VAR
+	
+
+	 tonSeqTimer           : ARRAY [1..20] OF Tc2_Standard.TON;
+	 rtrigSeqTrig          : ARRAY [1..20] OF Tc2_Standard.R_TRIG;
+	 ftrigSeqTrig          : ARRAY [1..20] OF Tc2_Standard.F_TRIG;
+	 rtrigMachineFault     : Tc2_Standard.R_TRIG;
+	 
+	 fbTablePosition       : FB_Position;
+	 
+	 bManualTrigTable      : BOOL;
+	 bAllStationHome       : BOOL;
+	 bMoveTableOneShot     : BOOL;
+	 bEnableDecode         : BOOL;
+	 bRotateTable          : BOOL;
+
+	 bEnableDecode2        : BOOL;
+	 bTableReady           : BOOL;
+	 bPartUnloadingPosition: BOOL;
+	 bTableCompleted       : BOOL;
+	 bTwoHandsOn           : BOOL;
+	 bTableLocked          : BOOL;
+	 bTabLockTest          : BOOL;
+     bMachineFault         : BOOL;
+	 bAllStationNotMove    : BOOL;
+	 bPartUnload           : BOOL;
+	 bNestHomePosition     : BOOL;
+	 i                     : INT;
+	 k                     : INT;
+	 n                     : INT;
+	 m                     : INT;
+	 p                     : INT;
+	 w                     : INT;
+     nNestNumber           : UINT;
+     nBitNumber            : ARRAY [1..4] OF UINT;	
+	 dwNestAux             : st_Nest; // +++++++++++++++++++++++++++++++++++++++++++++
+	// Test Only
+     tonRotateTableOn      : Tc2_Standard.TON;
+//------------------------------------------------------------------------------------------------------------//
+	   bFirstScan 					: BOOL := TRUE; //PLC first scan flag
+	   bStateChanged				: BOOL;		//Manager state has changed
+	   //A_ManagerRef				    : ST_StationControlStruct; 	//Manager structure
+       fbUpdateStateMonitor		    : FB_UpdateStateMonitor;	//Aux function for updating State Buffer
+	   sStateDescription			: STRING;	//Manager state description
+	   sStateMonitor				: ARRAY[0..N_STATE_MONITOR_LENGTH - 1] OF STRING;	//State buffer array - contains last N states of the module
+	   
+	   rtrigStationAborted			: TC2_Standard.R_TRIG; 	//Program aborted one-shot
+	  // rtrigFirstScanNest           : Tc2_Standard.R_TRIG;  //First scan trigger 
+//------------------------------------------------------------------------------------------------------------//	
+	//Manual command change code
+	rtrigNestChangeCode: ARRAY[1..4] OF R_TRIG;
+	index: INT;
+	bManualFanOn: BOOL;
+END_VAR
+VAR_IN_OUT
+	 stStationStruct       : ST_StandardStationStruct;
+END_VAR
+VAR CONSTANT
+	  N_STATE_MONITOR_LENGTH		: INT := 20;	//State buffer length	
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//Actions
+ACT_IO();
+ACT_TimeTrig();
+ACT_NestDecod();
+ACT_FaultTrig();
+IF stStationStruct.nState = 4000 THEN
+	ACT_ManualMove();
+ELSE
+	ACT_ClearCMD();
+END_IF
+
+
+//=============
+IF stMachineStatus.bImmediateFault OR stMachineStatus.bCycleStopFault THEN
+	bMachineFault := TRUE;
+ELSE
+    bMachineFault := FALSE;	
+END_IF
+rtrigMachineFault(CLK:= bMachineFault);
+IF rtrigMachineFault.Q THEN
+	stStationStruct.nState := 100;
+END_IF
+//===============
+
+// Sequence
+
+
+IF rtrigSeqTrig[13].Q OR rtrigSeqTrig[14].Q OR rtrigSeqTrig[15].Q THEN
+	stStationStruct.nState := 100;
+END_IF
+
+//bAllStationHome := GVL_Master.stStationSruct[3].nState =1000;
+bAllStationNotMove := GVL_Master.stStationSruct[2].bStationNotMoving AND GVL_Master.stStationSruct[3].bStationNotMoving AND GVL_Master.stStationSruct[4].bStationNotMoving;
+bAllStationHome := GVL_Master.stStationSruct[2].bStationHomed AND GVL_Master.stStationSruct[3].bStationHomed AND GVL_Master.stStationSruct[4].bStationHomed;
+
+CASE stStationStruct.nState OF
+100:
+IF bStateChanged THEN
+   sStateDescription:='Station Wait for RESET';
+END_IF
+bMoveTableOneShot := FALSE;
+IF stStationStruct.bStationInitRequest THEN
+	stStationStruct.nState:= 200;
+END_IF
+200:
+IF bStateChanged THEN
+   sStateDescription:='Station Request Progress';
+END_IF
+   stStationStruct.bStationInitRequest := FALSE;
+IF NOT stStationStruct.bStationInitRequest THEN
+	stStationStruct.nState:= 400;
+END_IF 
+400:
+IF bStateChanged THEN
+   sStateDescription:='Checking position of Table';
+END_IF  
+IF bTableReady AND bTableLocked THEN
+	bMoveTableOneShot := FALSE;
+	bManualTrigTable := FALSE;
+	stStationStruct.nState:= 600;
+ELSIF bTableCompleted THEN 
+	bMoveTableOneShot := FALSE;
+	bManualTrigTable := FALSE;
+	stStationStruct.nState:= 500;
+ELSE     	
+	stStationStruct.nState:= 500;
+END_IF
+500:
+IF bStateChanged THEN
+   sStateDescription:='Waiting for request for Table';
+END_IF 
+IF bTwoHandsOn AND bAllStationHome THEN
+	stStationStruct.nState:= 510;
+ELSIF bTwoHandsOn AND NOT bAllStationHome THEN
+	stStationStruct.nState:= 9000;	
+END_IF
+510:
+IF bStateChanged THEN
+   sStateDescription:='Table Move';
+END_IF
+ bMoveTableOneShot := TRUE;
+IF bMoveTableOneShot THEN
+	stStationStruct.nState:= 520;
+END_IF
+520:
+IF bTableCompleted THEN
+	bMoveTableOneShot := FALSE;
+	stStationStruct.nState:= 600;
+END_IF 
+ 
+600:
+IF bStateChanged THEN
+   sStateDescription:='Acknowledege Station Reset finished';
+END_IF
+IF stStationStruct.bStationAcknowledge THEN
+	stStationStruct.nState:= 900;
+END_IF
+900: 
+IF bStateChanged THEN
+   sStateDescription:='Station Ready';
+END_IF
+IF bTableReady THEN 
+	stStationStruct.nState:= 1000;
+END_IF
+//============== Homed ========================================================
+1000:
+IF bStateChanged THEN
+   sStateDescription:='Station Homed and Ready';
+END_IF
+bMoveTableOneShot := FALSE;
+IF stMachineStatus.bSystemAutoCycle THEN
+	bMoveTableOneShot := FALSE;
+	 stStationStruct.nState:= 1010;
+ELSIF stStationStruct.bStationStopRequest THEN
+ 	 stStationStruct.nState:= 1000; 	
+ELSIF stStationStruct.bStationManualRequest THEN
+	 stStationStruct.nState:= 4000; 
+END_IF
+//============== Auto Cycle ===================================================
+1010:
+IF bStateChanged THEN
+   sStateDescription:='Sattion AutoCycle - Waiting for request';
+END_IF
+IF stStationStruct.bStationRequest THEN
+	 stStationStruct.nState:= 1050;
+ELSIF stStationStruct.bStationStopRequest THEN
+ 	 stStationStruct.nState:= 1000; 
+END_IF
+1050:
+IF bStateChanged THEN
+   sStateDescription:='Table can be move - no parts processed';
+END_IF
+IF GVL_HMI.dwNest[nTablLoadPos].nNestCode = 0 OR GVL_HMI.dwNest[nTablLoadPos].nNestCode = 1 THEN 
+	stStationStruct.nState:= 1100;
+ELSIF GVL_HMI.dwNest[nTablLoadPos].nNestCode > 1 AND tonSeqTimer[1].Q THEN
+	stStationStruct.nState:= 1010;
+END_IF
+1100:
+IF bStateChanged THEN
+   sStateDescription:='All station in Home';
+END_IF
+IF bAllStationNotMove THEN
+	stStationStruct.nState:= 1200;
+END_IF
+1200:
+IF bStateChanged THEN
+   sStateDescription:='Move Table';
+END_IF
+ bMoveTableOneShot := TRUE;
+IF  bMoveTableOneShot THEN
+	stStationStruct.nState:= 1300;
+END_IF
+1300:
+IF bStateChanged THEN
+   sStateDescription:='Table movet - one cycle';
+END_IF
+IF bTableCompleted THEN
+	bMoveTableOneShot := FALSE;
+	stStationStruct.nState:= 1400;
+END_IF
+1400:
+IF bStateChanged THEN
+   sStateDescription:='Cycle finished';
+END_IF
+IF NOT bMoveTableOneShot AND  bTableReady AND NOT stStationStruct.bStationStopRequest THEN 
+	stStationStruct.nState:= 1010;
+ELSIF stStationStruct.bStationStopRequest AND bTableReady THEN 
+	stStationStruct.nState:= 1000;	
+END_IF
+
+//========== Manual Mode ======================================================
+4000: // Manual Mode 
+IF stStationStruct.bStationAbort THEN
+	stStationStruct.nState := 100;
+ELSIF NOT stStationStruct.bStationManualRequest THEN
+	 stStationStruct.nState:= 1000;		
+END_IF
+
+//============= Error =========================================================
+9000: // Error / Fault
+IF bStateChanged THEN
+   sStateDescription:='Station Error';
+END_IF
+IF tonSeqTimer[3].Q THEN
+	stStationStruct.nState:= 9100;
+END_IF
+9100:
+IF bStateChanged THEN
+   sStateDescription:='Station Error - Abort Station';
+END_IF
+stStationStruct.nState:= 100;	
+END_CASE
+
+
+(*********************** STATE BUFFER ***********************)
+fbUpdateStateMonitor(	bEnable := TRUE,
+						bStateInterrupt := bFirstScan OR rtrigStationAborted.Q,
+					 	nActState := stStationStruct.nState,
+					 	bStateChanged => bStateChanged,
+					 	sStateDescr := sStateDescription,
+					 	sStateMonitor := sStateMonitor);
+						
+bFirstScan := FALSE; //Clear flag	]]></ST>
+    </Implementation>
+    <Action Name="ACT_ClearCMD" Id="{aae36b07-ab1f-4e6c-a186-d24837675fb3}">
+      <Implementation>
+        <ST><![CDATA[
+	bManualTrigTable := FALSE;
+	bManualFanOn := FALSE;]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_FaultTrig" Id="{77f34a55-c87d-4268-933f-f62c861ad3d6}">
+      <Implementation>
+        <ST><![CDATA[(************************************** Faults reset **********************************************)
+IF   stButtonsLamps.bResetButtonFallingEdge THEN 
+	FOR m := 0 TO 127 DO
+		stAlarms[1].aEventFlags[m] := FALSE;
+	END_FOR
+END_IF
+
+
+IF   stButtonsLamps.bResetButtonFallingEdge THEN 
+FOR p := 0 TO 99 DO
+	stAlarms[1].aEventColor[p] := nRED;
+END_FOR
+FOR w := 100 TO 127 DO
+	stAlarms[1].aEventColor[w] := nYELLOW;
+END_FOR
+END_IF
+
+
+//===============================================================
+//Initialize event texts on first scan
+IF NOT stAlarms[1].bEventTextsSet THEN
+	SetEventTexts();
+	stAlarms[1].bEventTextsSet := TRUE;
+END_IF
+IF NOT stAlarms[1].bEventTextsSet THEN
+
+	stAlarms[1].bEventTextsSet := TRUE;
+END_IF
+
+
+
+
+(***************************************************************************************************)
+//Immediate fault
+stAlarms[1].bImmediateFault := FALSE;
+FOR m := 0 TO 32DO
+	stAlarms[1].bImmediateFault := stAlarms[1].bImmediateFault OR stAlarms[1].aEventFlags[m];
+END_FOR
+
+//Cycle stop fault
+stAlarms[1].bCycleStopFault := FALSE;
+FOR m := 33 TO 79 DO
+	stAlarms[1].bCycleStopFault := stAlarms[1].bCycleStopFault OR stAlarms[1].aEventFlags[m];
+END_FOR
+
+stAlarms[1].bCycleStopRequest := FALSE;
+FOR m := 80 TO 99 DO
+	stAlarms[1].bCycleStopRequest := stAlarms[1].bCycleStopRequest OR stAlarms[1].aEventFlags[m];
+END_FOR
+
+
+
+
+
+stAlarms[1].aEventTimers[0](IN:= stStationStruct.bStationInProgressInit AND NOT (stStationStruct.nState=500),PT:= T#10000MS );
+IF stAlarms[1].aEventTimers[0].Q  THEN // Fault 1
+	stAlarms[1].aEventFlags[0] := TRUE;
+END_IF
+
+
+stAlarms[1].aEventTimers[4](IN:=(NOT bTableCompleted AND (stStationStruct.nState = 1300)) ,PT:=T#5000MS);
+IF stAlarms[1].aEventTimers[4].Q  THEN // Fault 4
+	stAlarms[1].aEventFlags[4] := TRUE;
+END_IF
+stAlarms[1].aEventTimers[5](IN:=(NOT bTableLocked and NOT bMoveTableOneShot  AND (stStationStruct.nState = 1400) ),PT:=T#5000MS);
+IF stAlarms[1].aEventTimers[5].Q  THEN // Fault 5
+	stAlarms[1].aEventFlags[5] := TRUE;
+END_IF
+stAlarms[1].aEventTimers[6](IN:=NOT bTableReady AND NOT bMoveTableOneShot AND (stStationStruct.nState = 1400) ,PT:=T#5000MS);
+IF stAlarms[1].aEventTimers[6].Q  THEN // Fault 6
+	stAlarms[1].aEventFlags[6] := TRUE;
+END_IF
+
+//================================================================================================================================
+
+
+IF stStationStruct.bStationInProgressInit THEN
+	stAlarms[1].aEventFlags[100] := TRUE;
+ELSE 
+    stAlarms[1].aEventFlags[100] := FALSE;	
+END_IF
+
+
+IF stStationStruct.bStationInProgress THEN
+	stAlarms[1].aEventFlags[102] := TRUE;
+ELSE 
+    stAlarms[1].aEventFlags[102] := FALSE;	
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_IO" Id="{0137c1c5-dca4-459e-b7be-f6861856976f}">
+      <Implementation>
+        <ST><![CDATA[// Signals to Master 
+stStationStruct.bStationHomed := stStationStruct.nState=1000;
+stStationStruct.bStationCycleStopped := stStationStruct.nState = 1000;
+stStationStruct.bStationCycleCondition := stStationStruct.nState >=1010 AND stStationStruct.nState <3000;
+stStationStruct.bStationInProgress := stStationStruct.nState >1010 AND stStationStruct.nState <3000;
+stStationStruct.bStationInProgressInit := stStationStruct.nState >100 AND stStationStruct.nState <=900;
+stStationStruct.bStationNotMoving := stStationStruct.nState = 1010 AND bTableLocked;
+stStationStruct.bStationInitDone := stStationStruct.nState =600;
+stStationStruct.bStationWaitOnRequest := stStationStruct.nState =500;
+// Input 
+bTableReady := GVL_IO.dw_T07_EL1809.iIndex_Table_Ready;
+//bPartUnloadingPosition := GVL_IO.dw_T10_EL1809.iPartUnloadingSensor;
+bTableCompleted := GVL_IO.dw_T07_EL1809.iIndex_Table_Completed;
+bTableLocked := GVL_IO.dw_T07_EL1809.iIndex_Table_Locked;
+bTwoHandsOn := GVL_IO.dw_SAFETY.bTwoHandsOut;
+bNestHomePosition := GVL_IO.dw_T07_EL1809.iNestSupportCylRetract;
+//bPartUnload := GVL_IO.dw_T10_EL1809.iPartUnloadingSensor;
+
+IF bTableReady OR bTabLockTest THEN
+IF GVL_IO.dw_T07_EL1809.iTable_Position_S1  THEN
+	nBitNumber[1] := 1; 
+ELSE
+    nBitNumber[1] := 0;	
+END_IF
+IF GVL_IO.dw_T07_EL1809.iTable_Position_S2  THEN
+	nBitNumber[2] := 2; 
+ELSE
+    nBitNumber[2] := 0;	
+END_IF
+IF GVL_IO.dw_T07_EL1809.iTable_Position_S3  THEN
+	nBitNumber[3] := 4; 
+ELSE
+    nBitNumber[3] := 0;	
+END_IF
+END_IF
+nNestNumber:= nBitNumber[1] + nBitNumber[2]+ nBitNumber[3]+nBitNumber[4];
+
+
+IF rtrigSeqTrig[2].Q AND (GVL_HMI.dwNest[nTablProcesPos].nNestCode = 0 OR GVL_HMI.dwNest[nTablProcesPos].nNestCode = 1) THEN
+	IF  (GVL_HMI.dwNest[nTablProcesPos].nNestCode=0) THEN
+	GVL_HMI.dwNest[nTablProcesPos].nNestCode := 5;
+	GVL_HMI.dwNest[nTablProcesPos].nReasonCode := 1;
+	ELSE
+	GVL_HMI.dwNest[nTablProcesPos].nNestCode := 1;
+	END_IF
+ELSIF GVL_HMI.dwNest[nTablProcesPos].nNestCode = 1 AND rtrigSeqTrig[4].Q THEN
+	GVL_HMI.dwNest[nTablProcesPos].nNestCode := 5;
+	GVL_HMI.dwNest[nTablProcesPos].nReasonCode := 1;
+END_IF
+IF rtrigSeqTrig[3].Q AND GVL_HMI.dwNest[nTablLoadPos].nNestCode = 0 THEN
+	GVL_HMI.dwNest[nTablLoadPos].nNestCode := 1;	
+END_IF
+
+
+// Output 
+GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_B := bManualTrigTable OR bMoveTableOneShot OR bRotateTable;
+bPartUnloadingPosition := GVL_IO.dw_T07_EL1809.iPartPresentNest;
+GVL_IO.dw_T09_EL2809.qExtractorFanOnOff := stStationStruct.bStationCycleCondition OR bManualFanOn; // Extraction Fan
+
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_ManualMove" Id="{4bf238a6-9f08-45af-bf5c-15c6925b5aa2}">
+      <Implementation>
+        <ST><![CDATA[
+//Index table
+IF NOT stMachineStatus.bSystemAutoCycle AND stMachineStatus.bManualMode THEN
+IF ((*rtrigSeqTrig[1].Q OR*)GVL_HMI.stManualModeCmds.bIT_IndexTableCMD AND bTwoHandsOn) AND bNestHomePosition THEN
+	bManualTrigTable := TRUE;
+	GVL_HMI.stManualModeCmds.bIT_IndexTableCMD	:=	FALSE;//comment to turn constatly in manual mode
+ELSIF bTableCompleted THEN	
+	bManualTrigTable := FALSE;
+END_IF
+END_IF
+
+//Fan
+IF NOT stMachineStatus.bSystemAutoCycle AND stMachineStatus.bManualMode THEN
+IF (GVL_HMI.stManualModeCmds.bNI_RunFan ) AND GVL_HMI.stManualModeCmds.bNI_RunFan_Enable THEN
+	bManualFanOn := TRUE;
+ELSE
+	bManualFanOn := FALSE;
+END_IF
+END_IF
+
+//Change code
+rtrigNestChangeCode[1](clk:=GVL_HMI.stManualModeCmds.bIT_Nest_1_ChangeCode);
+rtrigNestChangeCode[2](clk:=GVL_HMI.stManualModeCmds.bIT_Nest_2_ChangeCode);
+rtrigNestChangeCode[3](clk:=GVL_HMI.stManualModeCmds.bIT_Nest_3_ChangeCode);
+rtrigNestChangeCode[4](clk:=GVL_HMI.stManualModeCmds.bIT_Nest_4_ChangeCode);
+
+IF rtrigNestChangeCode[1].Q THEN
+	FOR index:=1 TO 4 BY 1 DO
+		IF GVL_HMI.stHMINest[1].nNestPosition = GVL_HMI.dwNest[index].nNestPosition THEN
+			GVL_HMI.dwNest[index].nNestCode	:=	GVL_HMI.stManualModeCmds.nIT_Nest_1_Code;
+			EXIT;
+		END_IF
+	END_FOR
+	GVL_HMI.stManualModeCmds.bIT_Nest_1_ChangeCode	:=	FALSE;
+END_IF
+IF rtrigNestChangeCode[2].Q THEN
+	FOR index:=1 TO 4 BY 1 DO
+		IF GVL_HMI.stHMINest[2].nNestPosition = GVL_HMI.dwNest[index].nNestPosition THEN
+			GVL_HMI.dwNest[index].nNestCode	:=	GVL_HMI.stManualModeCmds.nIT_Nest_2_Code;
+			EXIT;
+		END_IF
+	END_FOR
+	GVL_HMI.stManualModeCmds.bIT_Nest_2_ChangeCode	:=	FALSE;
+END_IF
+IF rtrigNestChangeCode[3].Q THEN
+	FOR index:=1 TO 4 BY 1 DO
+		IF GVL_HMI.stHMINest[3].nNestPosition = GVL_HMI.dwNest[index].nNestPosition THEN
+			GVL_HMI.dwNest[index].nNestCode	:=	GVL_HMI.stManualModeCmds.nIT_Nest_3_Code;
+			EXIT;
+		END_IF
+	END_FOR
+	GVL_HMI.stManualModeCmds.bIT_Nest_3_ChangeCode	:=	FALSE;
+END_IF
+IF rtrigNestChangeCode[4].Q THEN
+	FOR index:=1 TO 4 BY 1 DO
+		IF GVL_HMI.stHMINest[4].nNestPosition = GVL_HMI.dwNest[index].nNestPosition THEN
+			GVL_HMI.dwNest[index].nNestCode	:=	GVL_HMI.stManualModeCmds.nIT_Nest_4_Code;
+			EXIT;
+		END_IF
+	END_FOR
+	GVL_HMI.stManualModeCmds.bIT_Nest_4_ChangeCode	:=	FALSE;
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_NestDecod" Id="{b4276169-6554-430e-8b32-5652456e9ec8}">
+      <Implementation>
+        <ST><![CDATA[
+fbTablePosition(nPositionTable :=  nNestNumber,
+	            bTableLocked   :=  bTableLocked OR bTabLockTest OR bTableReady,  // Table Locked and Ready need to be in right sequence 
+	            nLoadPos        => nTablLoadPos,
+		        nInterMidPos    => nTablInterMidPos,
+		        nProcesPos      => nTablProcesPos,
+				nScanPosition   => nTablScanPos,
+		        nUnloadPos      => nTablUnloadPos,
+		        nTablePos       => nTablePos);
+
+bEnableDecode := rtrigSeqTrig[1].Q ;
+
+IF bEnableDecode THEN
+	//////////////////////////////////////////
+	//Upgrade data nest
+    GVL_HMI.dwNest[nTablLoadPos].nNestPosition := 1;      //	nTablLoadPos;     // 1
+	GVL_HMI.dwNest[nTablInterMidPos].nNestPosition := 2 ; //	nTablInterMidPos; // 2		
+	GVL_HMI.dwNest[nTablProcesPos].nNestPosition := 3 ;   // 	nTablProcesPos;	  // 3		
+	GVL_HMI.dwNest[nTablScanPos].nNestPosition := 4 ;     //	nTablMesurePos;     // 4	
+			
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_TimeTrig" Id="{e3ebba72-554a-4074-91fc-732d79c437b1}">
+      <Implementation>
+        <ST><![CDATA[
+// R-Triggers
+rtrigSeqTrig[1](CLK:=tonSeqTimer[2].Q);
+rtrigSeqTrig[2](CLK:=bTableLocked AND GVL_IO.dw_T07_EL1809.iPartPresentWeld AND bTableReady);
+rtrigSeqTrig[3](CLK:=bTableLocked AND GVL_IO.dw_T07_EL1809.iPartPresentNest AND tonSeqTimer[4].Q AND (stStationStruct.nState = 1010) AND bTableReady);
+rtrigSeqTrig[4](CLK:=bTableLocked AND NOT GVL_IO.dw_T07_EL1809.iPartPresentWeld AND  (stStationStruct.nState = 1010));
+rtrigSeqTrig[5](CLK:=);
+rtrigSeqTrig[6](CLK:=);
+rtrigSeqTrig[7](CLK:=);
+rtrigSeqTrig[8](CLK:=);
+rtrigSeqTrig[9](CLK:=);
+rtrigSeqTrig[10](CLK:=);
+rtrigSeqTrig[11](CLK:=);
+rtrigSeqTrig[12](CLK:=);
+rtrigSeqTrig[13](CLK:=stMachineStatus.bImmediateStopped);
+rtrigSeqTrig[14](CLK:=stMachineStatus.bImmediateFault);
+rtrigSeqTrig[15](CLK:=stMachineStatus.bCycleStopFault);
+
+// F-Triggers
+ftrigSeqTrig[1](CLK:= );
+ftrigSeqTrig[2](CLK:= );
+ftrigSeqTrig[3](CLK:= );
+ftrigSeqTrig[4](CLK:= );
+ftrigSeqTrig[5](CLK:= );
+ftrigSeqTrig[6](CLK:= );
+ftrigSeqTrig[7](CLK:= );
+ftrigSeqTrig[8](CLK:= );
+ftrigSeqTrig[9](CLK:= );
+ftrigSeqTrig[10](CLK:= );
+ftrigSeqTrig[11](CLK:= );
+ftrigSeqTrig[12](CLK:= );
+ftrigSeqTrig[13](CLK:= );
+ftrigSeqTrig[14](CLK:= );
+ftrigSeqTrig[15](CLK:= );
+
+// Timers
+tonSeqTimer[1](IN:=(stStationStruct.nState=1050),PT:=T#200MS);
+tonSeqTimer[2](IN:=bTableLocked,PT:=T#200MS);
+tonSeqTimer[3](IN:=(stStationStruct.nState=9000),PT:=T#200MS);
+tonSeqTimer[4](IN:= (GVL_HMI.dwNest[nTablLoadPos].nNestCode = 0) AND bTableReady AND bTableLocked,PT:=T#1000MS);
+tonSeqTimer[5](IN:=,PT:=T#100MS);
+tonSeqTimer[6](IN:=,PT:=T#100MS);
+tonSeqTimer[7](IN:=,PT:=T#100MS);
+tonSeqTimer[8](IN:=,PT:=T#100MS);
+tonSeqTimer[9](IN:=,PT:=T#100MS);
+tonSeqTimer[10](IN:=,PT:=T#100MS);
+tonSeqTimer[11](IN:=,PT:=T#100MS);
+tonSeqTimer[12](IN:=,PT:=T#100MS);
+tonSeqTimer[13](IN:=,PT:=T#100MS);
+tonSeqTimer[14](IN:=,PT:=T#100MS);
+tonSeqTimer[15](IN:=,PT:=T#100MS);]]></ST>
+      </Implementation>
+    </Action>
+    <Method Name="SetEventTexts" Id="{15c4eb37-6cf4-47df-b9af-461c3f1bf4f9}">
+      <Declaration><![CDATA[METHOD PRIVATE SetEventTexts : BOOL
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//Immediate Faults
+stAlarms[1].aEventTexts[0] := 'Station 1 - Table Homing Time Out';
+//Cycle Stop Faults
+stAlarms[1].aEventTexts[4] := 'Station 1 - Table not Locked Timeout';
+stAlarms[1].aEventTexts[5] := 'Station 1 - Table not Ready Timeout';
+stAlarms[1].aEventTexts[6] := 'Station 1 - Table not Completed Timeout';
+
+stAlarms[1].aEventTexts[63] := '';
+//Cycle Stop Requests
+
+stAlarms[1].aEventTexts[80] := '';
+stAlarms[1].aEventTexts[81] := '';
+stAlarms[1].aEventTexts[82] := '';
+
+stAlarms[1].aEventTexts[84] := '';
+stAlarms[1].aEventTexts[85] := '';
+stAlarms[1].aEventTexts[86] := '';
+stAlarms[1].aEventTexts[87] := ''; 
+stAlarms[1].aEventTexts[88] := '';
+stAlarms[1].aEventTexts[89] := '';
+
+//Master Messages
+stAlarms[1].aEventTexts[100] := 'Station 1 - Table Homing';
+stAlarms[1].aEventTexts[101] := '';
+stAlarms[1].aEventTexts[102] := 'Station 1 - Table In Progress';
+stAlarms[1].aEventTexts[103] := '';
+stAlarms[1].aEventTexts[104] := '';
+stAlarms[1].aEventTexts[105] := '';
+stAlarms[1].aEventTexts[106] := '';
+stAlarms[1].aEventTexts[107] := '';
+stAlarms[1].aEventTexts[108] := '';
+stAlarms[1].aEventTexts[109] := '';
+stAlarms[1].aEventTexts[110] := '';
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <LineIds Name="Main_Table">
+      <LineId Id="923" Count="201" />
+      <LineId Id="71" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Table.ACT_ClearCMD">
+      <LineId Id="2" Count="0" />
+      <LineId Id="1" Count="0" />
+      <LineId Id="3" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Table.ACT_FaultTrig">
+      <LineId Id="65" Count="57" />
+      <LineId Id="152" Count="0" />
+      <LineId Id="137" Count="14" />
+      <LineId Id="123" Count="13" />
+      <LineId Id="13" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Table.ACT_IO">
+      <LineId Id="216" Count="38" />
+      <LineId Id="270" Count="4" />
+      <LineId Id="255" Count="2" />
+      <LineId Id="269" Count="0" />
+      <LineId Id="258" Count="10" />
+      <LineId Id="72" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Table.ACT_ManualMove">
+      <LineId Id="59" Count="9" />
+      <LineId Id="111" Count="8" />
+      <LineId Id="69" Count="41" />
+      <LineId Id="17" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Table.ACT_NestDecod">
+      <LineId Id="172" Count="20" />
+      <LineId Id="109" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Table.ACT_TimeTrig">
+      <LineId Id="58" Count="49" />
+      <LineId Id="6" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_Table.SetEventTexts">
+      <LineId Id="446" Count="1" />
+      <LineId Id="481" Count="0" />
+      <LineId Id="483" Count="1" />
+      <LineId Id="450" Count="0" />
+      <LineId Id="485" Count="0" />
+      <LineId Id="451" Count="26" />
+      <LineId Id="362" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

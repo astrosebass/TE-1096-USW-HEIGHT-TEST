@@ -1,0 +1,1296 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.13">
+  <POU Name="PRG_HMI" Id="{785338f5-5674-4d01-a5cb-4128bed9f90a}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM PRG_HMI
+VAR
+	bFirstScan						  : BOOL:=TRUE;
+	//Quit HMI
+	tonQuitChrome					  : TON;
+	fbQuitChrome			          : NT_StartProcess;
+	
+	//Dialogs
+	bProbeAlarm                       : BOOL;
+	bTest                             : BOOL;
+	bCMDRecorded                      : BOOL;
+	bStartApp                         : BOOL;
+	bTestCylAnimation                 : BOOL;
+	bErrorOpenApp                     : BOOL;
+	bTestWriteNewData                 : BOOL;
+	bContactTechDialog                : BOOL;
+
+	nInitUserGroup                    : INT;
+	nEndUserGroup                     : INT;
+	index                             : UINT;
+	nErrorOpenApp                     : UDINT;	
+	
+	fbStartApp                        : NT_StartProcess;
+	
+	rtrigOpenPassDialog               : R_trig;
+	rtrigOpenFailedDialog             : R_trig;
+	rtrigGoodOne                      : R_TRIG;
+	rtrigFailedOne                    : R_trig;
+	rtrigOpenWaitingHandsDialog       : R_trig;
+	rtrigCloseWaitingHandsDialog      : R_trig;
+	rtrigOpenLastImage                : R_trig;
+	rtrigManualCMD                    : R_TRIG;	
+	rtrigReadStatusNest               : R_trig;
+	rTrigWriteNewData	              : R_trig;
+	rtrigCompileData                  : R_trig;
+	rtrigSetAlarmStatusFalp           : R_trig;
+	rtrigOpenTechRequestedRejDialog   : R_trig;
+	rtrigSafetyFault                  : R_Trig;
+	rtrigOpenTechRequestedProbesDialog: R_trig;
+	rtrigNewTurn			          : Tc2_Standard.R_TRIG;	
+	rtrigSensorSelected               : ARRAY[1..4] OF R_TRIG;	
+
+	ftrigSetAlarmStatusFalp           : f_trig;
+	
+	tonDelayGoodDialog                : Ton;	
+	tonCheckHMIAlive                  : Ton;
+
+	fbPulseCompileDate                : FB_Pulse;
+	
+	stCurrentDataProbes		          : ST_DataLogProbesIns;
+
+	rtrigOpenTechRequestedDukaneDialog: R_trig;
+	bProbeStuckAlarm: BOOL;
+	rtrigOpenTechRequestedProbeStuckDialog: R_trig;
+	tonDelayFailedDialog: Ton;
+	tonSetParameter		: TON;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//Actions
+QuitHMI();
+Shutdown();
+Dialogs();
+Counters();
+ActionRequestedOperator();
+RejectedReason();
+ManualMode();
+OpenLastPicture();
+DataLogProbesIns();
+SetParameters(); //**LAA 19092025
+
+
+IF bFirstScan THEN
+	GetTermNames();
+END_IF
+
+//Mapping data
+MappingData();
+
+//End first cycle
+bFirstScan := FALSE;
+
+
+tonSetParameter(IN := GVL_HMI.bSetNewparameters, PT := T#1S);
+
+IF tonSetParameter.Q THEN
+	GVL_HMI.bSetNewparameters	:= FALSE;
+END_IF
+
+]]></ST>
+    </Implementation>
+    <Action Name="ActionRequestedOperator" Id="{2cbeff72-f7e2-444f-9277-d2d6152b541e}">
+      <Implementation>
+        <ST><![CDATA[//////////////////////////////////////////////////////////////////////////
+//Actions requested to operator
+IF (GVL_HMI.stHMINest[1].nNestCode = 5) AND
+	stMachineStatus.bSystemAutoCycle AND
+	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready
+	THEN
+	GVL_HMI.sMessageToOperator	:=	'Please, remove failed part and confirm';
+ELSIF (GVL_HMI.stHMINest[1].nNestCode = 4) AND
+	stMachineStatus.bSystemAutoCycle AND
+	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready
+	THEN
+	GVL_HMI.sMessageToOperator	:=	'Please, remove good part and confirm';
+ELSIF (GVL_HMI.stHMINest[1].nNestCode = 0) AND
+	stMachineStatus.bSystemAutoCycle AND
+	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready
+ 	THEN
+	IF GVL_Master.stStationSruct[0].nState = 1010 OR GVL_Master.stStationSruct[0].nState = 1190 THEN
+	GVL_HMI.sMessageToOperator	:=	'Add new parts or press touch buttons to turn';
+	ELSE
+	GVL_HMI.sMessageToOperator	:=	'Add new parts and wait until process is done';
+	END_IF
+ELSIF (GVL_HMI.stHMINest[1].nNestCode = 1) AND
+	stMachineStatus.bSystemAutoCycle AND
+	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready
+ 	THEN
+	IF GVL_Master.stStationSruct[0].nState = 1010 OR
+		GVL_Master.stStationSruct[0].nState = 1190 AND
+		(GVL_Master.stStationSruct[2].bStationNotMoving AND 
+		GVL_Master.stStationSruct[3].bStationNotMoving AND 
+		GVL_Master.stStationSruct[4].bStationNotMoving)
+ 	THEN
+		GVL_HMI.sMessageToOperator	:=	'Press touch buttons to turn';
+	ELSE
+		GVL_HMI.sMessageToOperator	:=	'Please, wait. Process in progress';
+	END_IF
+ELSIF ((GVL_HMI.stHMINest[2].nNestCode <> 0) OR
+	(GVL_HMI.stHMINest[3].nNestCode <> 0) OR
+	(GVL_HMI.stHMINest[4].nNestCode <> 0)
+	) AND
+	stMachineStatus.bSystemStopping AND
+	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready
+ 	THEN
+	GVL_HMI.sMessageToOperator	:=	'Press touch buttons to clear all nests';
+ELSIF stMachineStatus.bSystemReadyToStart THEN
+	GVL_HMI.sMessageToOperator	:=	'Press "Start" for Autocycle';
+ELSIF stMachineStatus.bCycleStopped OR 
+	stMachineStatus.bImmediateStopped OR 
+	stMachineStatus.bImmediateFault THEN
+	GVL_HMI.sMessageToOperator	:=	'Press "Reset" for Initialising';
+ELSE
+	GVL_HMI.sMessageToOperator	:=	'No actions requested';
+END_IF
+
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Counters" Id="{d6fb1b58-e97b-4c7d-b80e-a0d8cdb1319b}">
+      <Implementation>
+        <ST><![CDATA[
+//Count good ones
+rtrigGoodOne(CLK:= GVL_HMI.stHMINest[1].nNestCode = 4
+			);
+
+IF rtrigGoodOne.Q THEN
+	GVL_Persistent.nPartsGood			:=	GVL_Persistent.nPartsGood + 1;
+END_IF
+
+
+//Count failed ones
+rtrigFailedOne(CLK:=GVL_HMI.stHMINest[1].nNestCode = 5
+			);
+
+IF rtrigFailedOne.Q THEN
+	GVL_Persistent.nPartsFailed			:=	GVL_Persistent.nPartsFailed + 1;
+END_IF
+
+
+
+
+//Overall efficiency
+// avoid divide by 0
+IF GVL_Persistent.nPartsGood > 0 THEN
+	GVL_Persistent.fOverallEfficiency := FLOOR((UDINT_TO_LREAL(GVL_Persistent.nPartsGood) / (UDINT_TO_LREAL(GVL_Persistent.nPartsGood) + UDINT_TO_LREAL(GVL_Persistent.nPartsFailed))) * 100 );
+ELSE
+	GVL_Persistent.fOverallEfficiency := 0 ;
+END_IF	
+
+//Reset counters
+IF gvl_hmi.bResetCounters_Confirmation THEN
+	GVL_Persistent.nPartsGood			:=	0;
+	GVL_Persistent.nPartsFailed			:=	0;
+	gvl_hmi.bResetCounters_Confirmation	:=	FALSE;
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="DataLogProbesIns" Id="{9ef7c391-c78b-4837-a876-45f50d3d6b15}">
+      <Implementation>
+        <ST><![CDATA[(*******************
+DATA LOG COLLECTION
+(*
+sUser				:STRING(20);//User
+sWeld				:STRING(4);//Weld Status
+sSensor_1_CurValue	:STRING(10);//Current value at sensor I
+sSensor_1_MesValue	:STRING(10);//Measure value at sensor I
+sSensor_1_Status	:STRING(1);//Status of sensor I
+sSensor_2_CurValue	:STRING(10);//Current value at sensor II
+sSensor_2_MesValue	:STRING(10);//Measure value at sensor II
+sSensor_2_Status	:STRING(1);//Status of sensor I
+sSensor_3_CurValue	:STRING(10);//Current value at sensor III
+sSensor_3_MesValue	:STRING(10);//Measure value at sensor III
+sSensor_3_Status	:STRING(1);//Status of sensor III
+sSensor_4_CurValue	:STRING(10);//Current value at sensor IV
+sSensor_4_MesValue	:STRING(10);//Measure value at sensor IV
+sSensor_4_Status	:STRING(1);//Status of sensor IV
+sSensorReference	:STRING(1);//Sensor set as Reference
+//Result Inspection
+sTimeStamp			:STRING(20);//Timestamp
+sID					:STRING(8);//ID record
+
+*)
+*******************)
+//User
+stCurrentDataProbes.sUser			:=	GVL_hmi.sCurrentUser;
+//Weld Status
+rtrigReadStatusNest(clk:=Main_Mesure.bTrigFunc);
+IF rtrigReadStatusNest.Q AND 
+	(GVL_HMI.dwNest[nTablScanPos].nNestCode = 4) AND 
+	GVL_Master.stMachineStatus.bSystemAutoCycle 
+	THEN
+	stCurrentDataProbes.sWeld			:=	'Good';
+ELSIF rtrigReadStatusNest.Q AND 
+	(GVL_HMI.dwNest[nTablScanPos].nNestCode = 5) AND 
+	GVL_Master.stMachineStatus.bSystemAutoCycle 
+	THEN
+	stCurrentDataProbes.sWeld			:=	'Bad';
+ELSIF rtrigReadStatusNest.Q AND 
+	GVL_Master.stMachineStatus.bManualMode 
+	THEN
+	stCurrentDataProbes.sWeld			:=	'N/A';
+END_IF
+//Current value at sensor I
+(*IF Main_Mesure.rtrigSeqTrig[1].Q THEN
+	stCurrentDataProbes.sDistance_1_MesValue	:=	TO_STRING(Main_Mesure.rvalueSensor[1]);
+END_IF*)
+//Measure value at sensor I
+stCurrentDataProbes.sDistance_1_MesValue	:=	TO_STRING(GVL_HMI.stSetUp.rPI_RealDistance[1]);
+//Status of sensor I
+CASE GVL_HMI.nStatusInspection[1] OF
+	0:
+		stCurrentDataProbes.sDistance_1_Status	:=	'No Insp';
+	1:
+		stCurrentDataProbes.sDistance_1_Status	:=	'Pass';
+	2:
+		stCurrentDataProbes.sDistance_1_Status	:=	'Fail';
+	3:
+		stCurrentDataProbes.sDistance_1_Status	:=	'Warning';
+END_CASE
+//Current value at sensor II
+(*IF Main_Mesure.rtrigSeqTrig[1].Q THEN
+	stCurrentDataProbes.sDistance_2_MesValue	:=	TO_STRING(Main_Mesure.rvalueSensor[2]);
+END_IF*)
+//Measure value at sensor II
+stCurrentDataProbes.sDistance_2_MesValue	:=	TO_STRING(GVL_HMI.stSetUp.rPI_RealDistance[2]);
+//Status of sensor II
+CASE GVL_HMI.nStatusInspection[2] OF
+	0:
+		stCurrentDataProbes.sDistance_2_Status	:=	'No Insp';
+	1:
+		stCurrentDataProbes.sDistance_2_Status	:=	'Pass';
+	2:
+		stCurrentDataProbes.sDistance_2_Status	:=	'Fail';
+	3:
+		stCurrentDataProbes.sDistance_2_Status	:=	'Warning';
+END_CASE
+//Current value at sensor III
+(*IF Main_Mesure.rtrigSeqTrig[1].Q THEN
+	stCurrentDataProbes.sDistance_3_MesValue	:=	TO_STRING(Main_Mesure.rvalueSensor[3]);
+END_IF*)
+//Measure value at sensor III
+stCurrentDataProbes.sDistance_3_MesValue	:=	TO_STRING(GVL_HMI.stSetUp.rPI_RealDistance[3]);
+//Status of sensor III
+CASE GVL_HMI.nStatusInspection[3] OF
+	0:
+		stCurrentDataProbes.sDistance_3_Status	:=	'No Insp';
+	1:
+		stCurrentDataProbes.sDistance_3_Status	:=	'Pass';
+	2:
+		stCurrentDataProbes.sDistance_3_Status	:=	'Fail';
+	3:
+		stCurrentDataProbes.sDistance_3_Status	:=	'Warning';
+END_CASE
+
+
+//Result Inspection
+IF GVL_HMI.dwNest[nTablScanPos].bNestFail THEN
+stCurrentDataProbes.sResultInspection	:=	'F';
+ELSE
+stCurrentDataProbes.sResultInspection	:=	'P';
+END_IF
+//Timestamp
+stCurrentDataProbes.sTimeStamp			:= PRG_MasterSystemTime.sDateTimeSpaces;//STRING(20);//Timestamp
+
+//ID record
+stCurrentDataProbes.sID					:= TO_STRING(GVL_HMI.nID);
+
+(*
+///////////////////////////////////////////////////////////////////
+//Trigger to write new data
+rTrigWriteNewData(clk:=bTestWriteNewData OR Main_Camera.bTrigCam);
+	//data example
+aux_stDataLogCognexIns.sUser				:='Operator';//User
+aux_stDataLogCognexIns.sWeld				:= 'Good';//STRING(4);//Weld Status
+aux_stDataLogCognexIns.sMatchPattern		:= '78.3214';//STRING(8);//Match Pattern
+aux_stDataLogCognexIns.sAcceptedMatch		:= '60';//STRING(3);//Accepted Match
+aux_stDataLogCognexIns.sFoundPattern		:= 'Y';//STRING(1);//Found pattern
+aux_stDataLogCognexIns.sIncludePattern		:= 'Y';//STRING(1);//Include pattern
+aux_stDataLogCognexIns.sHighestScore		:= '98.1234';//STRING(8);//Highest score
+aux_stDataLogCognexIns.sLowestScore			:= '1.7896';//STRING(8);//Lowest Score
+aux_stDataLogCognexIns.sConfidence			:= '70';//STRING(3);//Confidence
+aux_stDataLogCognexIns.sJobPass				:= 'Y';//STRING(1);//Job Pass
+aux_stDataLogCognexIns.sImageNumber			:= '49';
+aux_stDataLogCognexIns.sTimeStamp			:= PRG_MasterSystemTime.sDateTimeSpaces;//STRING(20);//Timestamp
+aux_stDataLogCognexIns.sID					:= '99999998';//TO_STRING(GVL_HMI.nID);
+/////////////////////////////////////////////////////////////////////////////
+*)
+//Trigger to write new data
+rTrigWriteNewData(clk:=bTestWriteNewData OR Main_Mesure.rtrigSeqTrig[2].Q);
+
+IF bResetDataLogID THEN
+	nID	:=	0;
+	bResetDataLogID	:=	FALSE;
+END_IF
+IF rTrigWriteNewData.Q THEN
+	bTestWriteNewData	:=	FALSE;
+	nID		:=	nID +1;
+	IF nID > 99999999 THEN
+		nID	:=	0;
+	END_IF
+	FOR index:=50 TO 1 BY (-1) DO
+		stDataLogProbesIns[index] := stDataLogProbesIns[index-1];
+	END_FOR
+		stDataLogProbesIns[0] := stCurrentDataProbes;
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Dialogs" Id="{27e7145d-dcda-46b0-b8c6-6b948377deb9}">
+      <Implementation>
+        <ST><![CDATA[
+//Open Pass dialog
+tonDelayGoodDialog(in:= NOT GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_B,PT:=T#1S);
+rtrigOpenPassDialog(clk:= (GVL_HMI.stHMINest[1].nNestCode = 4 AND 
+					tonDelayGoodDialog.Q AND
+					Main_Table.bTableReady AND
+					NOT GVL_HMI.bWaitingHands_OpenDialog)
+				);
+
+IF rtrigOpenPassDialog.Q THEN
+	GVL_HMI.bGoodPart_OpenDialog	:=	TRUE;
+END_IF
+
+IF (*GVL_HMI.bGoodPart_Confirmation OR Modification 26/05/25 Sebastian Ulloa (No acknowledge in good parts)*)
+	GVL_Master.stMachineStatus.bImmediateFault OR
+	GVL_HMI.stHMINest[1].nNestCode = 0 OR
+	GVL_HMI.stHMINest[1].nNestCode = 1
+	THEN	
+	GVL_HMI.bGoodPart_OpenDialog	:=	FALSE;
+	//GVL_HMI.bGoodPart_Confirmation	:=	FALSE; Modification 26/05/25 Sebastian Ulloa (No acknowledge in good parts)
+END_IF
+
+//Open Failed dialog
+
+tonDelayFailedDialog(in:= NOT GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_B,PT:=T#100MS);
+rtrigOpenFailedDialog(clk:= (GVL_HMI.stHMINest[1].nNestCode = 5 AND 
+							tonDelayFailedDialog.Q AND
+							Main_Table.bTableReady AND 
+							NOT GVL_HMI.bWaitingHands_OpenDialog)
+);
+
+IF rtrigOpenFailedDialog.Q THEN
+	GVL_HMI.bFailedPart_OpenDialog	:=	TRUE;
+END_IF
+
+IF GVL_HMI.bFailedPart_Confirmation OR GVL_Master.stMachineStatus.bImmediateFault THEN
+	GVL_HMI.bFailedPart_OpenDialog	:=	FALSE;
+	GVL_HMI.bFailedPart_Confirmation	:=	FALSE;
+END_IF
+
+//Open Waiting hands dialog
+
+rtrigOpenWaitingHandsDialog(clk:= GVL_Master.stStationSruct[1].bStationWaitOnRequest AND
+	stMachineStatus.bSystemInitialising
+				);
+
+IF rtrigOpenWaitingHandsDialog.Q THEN
+	GVL_HMI.bWaitingHands_OpenDialog	:=	TRUE;
+END_IF
+
+	//Close
+IF GVL_HMI.bWaitingHands_OpenDialog AND NOT stMachineStatus.bSystemInitialising THEN
+	GVL_HMI.bWaitingHands_OpenDialog	:=	FALSE;
+	GVL_HMI.bWaitingHands_CloseDialog	:=	TRUE;
+END_IF
+
+
+//Open technician requested for reject parts
+
+rtrigOpenTechRequestedRejDialog(clk:= bContactTechDialog//add condition to open here
+);
+
+IF rtrigOpenTechRequestedRejDialog.Q THEN
+	bContactTechDialog	:=	FALSE;
+	GVL_HMI.bContactTechReject_OpenDialog	:=	TRUE;
+END_IF
+
+IF NOT (stAlarms[0].aEventFlags[0] OR stAlarms[0].aEventFlags[1] OR stAlarms[0].aEventFlags[2]) THEN
+	bContactTechDialog	:=	FALSE;
+	GVL_HMI.bContactTechReject_OpenDialog	:=	FALSE;
+END_IF
+
+//Open technician requested for probes 
+
+IF stAlarms[3].aEventFlags[8] OR stAlarms[3].aEventFlags[9] OR stAlarms[3].aEventFlags[10]
+OR   stAlarms[3].aEventFlags[11] OR stAlarms[3].aEventFlags[12] OR stAlarms[3].aEventFlags[13]
+OR   stAlarms[3].aEventFlags[14] OR stAlarms[3].aEventFlags[15]
+THEN
+ bProbeAlarm := TRUE;
+ELSE
+ bProbeAlarm := FALSE;   
+END_IF
+
+
+rtrigOpenTechRequestedProbesDialog(clk:= bProbeAlarm);//add condition to open here
+
+IF rtrigOpenTechRequestedProbesDialog.Q THEN
+	GVL_HMI.bContactTechProbes_OpenDialog	:=	TRUE;
+END_IF
+
+IF GVL_Master.stMachineStatus.bSystemInitialising THEN
+	GVL_HMI.bContactTechProbes_OpenDialog	:=	FALSE;
+END_IF
+
+//Open technician requested for probes stuck
+
+IF stAlarms[3].aEventFlags[16] OR stAlarms[3].aEventFlags[17]
+OR stAlarms[3].aEventFlags[18] OR stAlarms[3].aEventFlags[19]
+THEN
+ bProbeStuckAlarm := TRUE;
+ELSE
+ bProbeStuckAlarm := FALSE;   
+END_IF
+
+
+rtrigOpenTechRequestedProbeStuckDialog(clk:= bProbeStuckAlarm);//add condition to open here
+
+IF rtrigOpenTechRequestedProbeStuckDialog.Q THEN
+	GVL_HMI.bContactTechProbesStuck_OpenDialog	:=	TRUE;
+END_IF
+
+IF FALSE (*not (stAlarms[0].aEventFlags[0]*) THEN
+	GVL_HMI.bContactTechProbesStuck_OpenDialog	:=	FALSE;
+END_IF
+
+//Open technician requested for Dukane fault
+
+rtrigOpenTechRequestedDukaneDialog(clk:= stAlarms[2].aEventFlags[33]//add condition to open here
+);
+
+IF rtrigOpenTechRequestedDukaneDialog.Q THEN
+	GVL_HMI.bContactTechRejectDukane_OpenDialog	:=	TRUE;
+END_IF
+
+IF NOT stAlarms[2].aEventFlags[33] THEN
+	GVL_HMI.bContactTechRejectDukane_OpenDialog	:=	FALSE;
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="GetTermNames" Id="{8f46ab4b-b949-42af-a84e-a236c098bb4a}">
+      <Implementation>
+        <ST><![CDATA[
+GVL_HMI.aIOList[0]	:=	'Overview';
+GVL_HMI.aIOList[1]	:=	'HMI - CP2913-0000 | Beckhoff HMI';
+GVL_HMI.aIOList[2]	:=	'PLC - C6015-0010 | Beckhoff PLC | Windows 10 Embedded';
+GVL_HMI.aIOList[3]	:=	'Terminal 1- EK1100 | EtherCAT Coupler';
+GVL_HMI.aIOList[4]	:=	'Terminal 2 - EL6070 | Licence ';
+GVL_HMI.aIOList[5]	:=	'Terminal 3 - EL6910 | TwinSAFE PLC';
+GVL_HMI.aIOList[6]	:=	CONCAT('Terminal 4 - ' , dw_T04_EL1918.sTerminalName);
+GVL_HMI.aIOList[7]	:=	CONCAT('Terminal 5 - ' , dw_T05_EL1918.sTerminalName);
+GVL_HMI.aIOList[8]	:=	CONCAT('Terminal 6 - ' , dw_T06_EL2904.sTerminalName);
+GVL_HMI.aIOList[9]	:=	CONCAT('Terminal 7 - ' , dw_T07_EL1809.sTerminalName);
+GVL_HMI.aIOList[10]	:=	'Terminal 8 - EL1889 | 16-Channel Digital Input Ground Switching';
+GVL_HMI.aIOList[11]	:=	CONCAT('Terminal 9 - ' , dw_T09_EL2809.sTerminalName);
+GVL_HMI.aIOList[12]	:=	CONCAT('Terminal 10 - ' , dw_T10_EL2809.sTerminalName);
+GVL_HMI.aIOList[13]	:=	'Terminal 11 - EL3058 | Analog Input | 4-20 mA';
+GVL_HMI.aIOList[14]	:=	'Terminal 12 - EL6631 |  2-port communication interface';
+GVL_HMI.aIOList[15]	:=	'DL-PN1 | Keyence Communication Unit | ProfiNET';
+GVL_HMI.aIOList[16]	:=	'Dukane Infinity Ultrasonic Press System';
+
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ManualMode" Id="{48a4bd69-9c6f-4496-bb5d-26b41d9c2f62}">
+      <Implementation>
+        <ST><![CDATA[
+//Enable commands
+GVL_HMI.bManualMode_ButtonEnable	:=	GVL_Master.stMachineStatus.bSystemReadyToStart;
+ManualModeEnables();
+
+//Clear commands
+ManualModeClearCMD();
+
+//Test command
+rtrigManualCMD(CLK:=GVL_HMI.stManualModeCmds.bNI_GreenLightOn);
+
+IF rtrigManualCMD.Q THEN
+	//GVL_HMI.stManualModeCmds.bNI_GreenLightOn	:= FALSE;
+	bCMDRecorded	:=	TRUE;
+END_IF
+	
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ManualModeClearCMD" Id="{2ee4b3af-7d15-429b-b528-47a1ae56c48e}">
+      <Implementation>
+        <ST><![CDATA[
+//Index table
+IF GVL_Master.stStationSruct[1].bStationAbort OR
+	NOT GVL_HMI.bManualModeToggle OR
+	NOT GVL_Master.stMachineStatus.bManualMode
+	THEN
+	GVL_HMI.stManualModeCmds.bIT_IndexTableCMD	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bIT_Nest_1_ChangeCode	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bIT_Nest_2_ChangeCode	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bIT_Nest_3_ChangeCode	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bIT_Nest_4_ChangeCode	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bNI_RunFan	:=	FALSE;
+END_IF
+
+//Welder
+IF GVL_Master.stStationSruct[2].bStationAbort OR
+	NOT GVL_HMI.bManualModeToggle OR
+	NOT GVL_Master.stMachineStatus.bManualMode
+	THEN
+	GVL_HMI.stManualModeCmds.bDW_JogDown	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bDW_JogUp	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bDW_Teach	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bDW_Cycle	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bDW_Stop	:=	FALSE;
+END_IF
+
+//Sensors
+
+IF GVL_Master.stStationSruct[3].bStationAbort OR
+	NOT GVL_HMI.bManualModeToggle OR
+	NOT GVL_Master.stMachineStatus.bManualMode
+	THEN
+	GVL_HMI.stManualModeCmds.bPI_ExtendCyl					:=  FALSE;
+	GVL_HMI.stManualModeCmds.bPI_RetractCyl					:=  FALSE;
+END_IF
+
+//Nest
+IF GVL_Master.stStationSruct[4].bStationAbort OR
+	NOT GVL_HMI.bManualModeToggle OR
+	NOT GVL_Master.stMachineStatus.bManualMode
+	THEN
+	GVL_HMI.stManualModeCmds.bDW_ExtendCyl	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bDW_RetractCyl	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bNI_GreenLightOn	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bNI_RedLightOn	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bNI_ResetLightOn	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bNI_StartLightOn	:=	FALSE;
+	GVL_HMI.stManualModeCmds.bNI_UnlockFrontDoor	:=	FALSE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ManualModeEnables" Id="{66395759-eb87-4405-8905-9da4daa4ae76}">
+      <Implementation>
+        <ST><![CDATA[//Index table commands
+
+	GVL_HMI.stManualModeCmds.bIT_IndexTableCMD_Enable			:=	GVL_IO.dw_T07_EL1809.iNestSupportCylRetract AND
+																	Main_Dukane.stDukane.bReady AND 
+																	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND 
+																	GVL_IO.dw_T07_EL1809.iProbeCylRetracted AND
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bIT_Nest_1_ChangeCode_Enable		:=	Main_Dukane.stDukane.bReady AND 
+																	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND
+																	NOT GVL_Master.stStationSruct[3].bStationInProgress AND 
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bIT_Nest_2_ChangeCode_Enable		:=	Main_Dukane.stDukane.bReady AND 
+																	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND
+																	NOT GVL_Master.stStationSruct[3].bStationInProgress AND 
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bIT_Nest_3_ChangeCode_Enable		:=	Main_Dukane.stDukane.bReady AND 
+																	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND
+																	NOT GVL_Master.stStationSruct[3].bStationInProgress AND 
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bIT_Nest_4_ChangeCode_Enable		:=	Main_Dukane.stDukane.bReady AND 
+																	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND
+																	NOT GVL_Master.stStationSruct[3].bStationInProgress AND
+																	gvl_master.stMachineStatus.bManualMode;
+                                                                         
+//Dukane Welder commands                                                 
+	GVL_HMI.stManualModeCmds.bDW_JogDown_Enable					:=	FALSE AND 
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bDW_JogUp_Enable					:=	FALSE AND 
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bDW_Teach_Enable					:=	Main_Dukane.stDukane.bTeaching AND 
+																	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND
+																	NOT GVL_HMI.stManualModeCmds.bIT_IndexTableCMD AND 
+																	NOT GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_B AND
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bDW_Cycle_Enable					:=	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND
+																	NOT GVL_HMI.stManualModeCmds.bIT_IndexTableCMD AND 
+																	NOT GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_B AND
+																	GVL_IO.dw_T07_EL1809.iNestSupportCylExtend AND
+																	Main_Dukane.stDukane.bReady AND
+																	NOT (Main_Dukane.stDukane.bInCycle OR 
+																		Main_Dukane.stDukane.bAny_Fault OR
+																		Main_Dukane.stDukane.bAlarm) AND
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bDW_Stop_Enable					:=	TRUE AND 
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bDW_ExtendCyl_Enable				:=	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND 
+																	NOT GVL_HMI.stManualModeCmds.bIT_IndexTableCMD AND
+																	NOT GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_B AND
+																	GVL_IO.dw_T07_EL1809.iNestSupportCylRetract AND
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bDW_RetractCyl_Enable				:=	(Main_Dukane.stDukane.bReady OR
+																	Main_Dukane.stDukane.bTeaching) AND 
+																	GVL_IO.dw_T07_EL1809.iNestSupportCylExtend AND
+																	gvl_master.stMachineStatus.bManualMode;
+
+//High accuary sensor | Probes Inspection
+	GVL_HMI.stManualModeCmds.bPI_ExtendCyl_Enable				:=	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND 
+																	NOT GVL_HMI.stManualModeCmds.bIT_IndexTableCMD AND
+																	NOT GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_B AND
+																	GVL_IO.dw_T07_EL1809.iProbeCylRetracted AND
+																	gvl_master.stMachineStatus.bManualMode;
+	
+	GVL_HMI.stManualModeCmds.bPI_RetractCyl_Enable				:=	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND 
+																	NOT GVL_HMI.stManualModeCmds.bIT_IndexTableCMD AND
+																	NOT GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_B AND
+																	GVL_IO.dw_T07_EL1809.iProbeCylExtended AND
+																	gvl_master.stMachineStatus.bManualMode;
+	
+	                                                                              
+//Nest and indicators commands                    	                     
+	GVL_HMI.stManualModeCmds.bNI_GreenLightOn_Enable			:=	TRUE AND 
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bNI_RedLightOn_Enable				:=	TRUE AND 
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bNI_UnlockFrontDoor_Enable			:=	(*Main_Dukane.stDukane.bReady AND 
+																	GVL_IO.dw_T07_EL1809.iIndex_Table_Ready AND 
+																	NOT GVL_HMI.stManualModeCmds.bIT_IndexTableCMD AND
+																	NOT GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_B AND
+																	GVL_IO.dw_T07_EL1809.iNestSupportCylRetract AND*)
+																	TRUE AND //comment this line and enable above if it is required
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bNI_StartLightOn_Enable			:=	TRUE AND 
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bNI_ResetLightOn_Enable			:=	TRUE AND 
+																	gvl_master.stMachineStatus.bManualMode;
+	GVL_HMI.stManualModeCmds.bNI_RunFan_Enable					:=	TRUE AND 
+																	gvl_master.stMachineStatus.bManualMode;
+	
+	
+	]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="MappingData" Id="{f051ff9b-61d0-477f-99dc-ce9b4b0d76f0}">
+      <Implementation>
+        <ST><![CDATA[//Mapping 
+//General
+GVL_HMI.bDisableAutoCycle	:=	NOT GVL_Master.stMachineStatus.bSystemAutoCycle;
+
+
+// Check if there is a user logged in
+tonCheckHMIAlive(in:= NOT GVL_HMI.bHMIAlive,PT:=T#3S);
+
+IF GVL_HMI.bHMIAlive THEN
+	
+	// all is OK, HMI remains logged in and Server up Time is incrementing
+	GVL_HMI.bHMIAlive := FALSE;
+	GVL_HMI.bNoUserLogIn := FALSE;
+ELSIF tonCheckHMIAlive.Q THEN
+	
+	// Server Up time has not incremented - HMI is logged out
+	gvl_hmi.sCurrentUser	:=	'';
+	GVL_HMI.bNoUserLogIn := TRUE;
+END_IF
+
+//Get user info
+nInitUserGroup	:=FIND(sCurrentUserGroup,'["')+2;
+IF FIND(sCurrentUserGroup,'",')=0 THEN
+	nEndUserGroup := FIND(sCurrentUserGroup,'"]');
+ELSE
+		nEndUserGroup	:=FIND(sCurrentUserGroup,'",');
+END_IF
+IF (nEndUserGroup-nInitUserGroup)>0 THEN
+	sCurrentUserGroupValid				:= mid(sCurrentUserGroup,(nEndUserGroup-nInitUserGroup),nInitUserGroup);
+	ELSE
+	sCurrentUserGroupValid	:= '';
+END_IF
+
+//Events
+fbPulseCompileDate(bEnable:= TRUE, tPulseOn:= T#100MS, tPulseOff:= T#100MS, bFlash=> );
+rtrigCompileData(clk:=fbPulseCompileDate.bFlash);
+IF rtrigCompileData.Q THEN
+	FOR index:=0 TO 39 BY 1 DO
+		stActiveEvents[index].ActiveEvent		:=	aActiveEvents[index];
+		IF aActivEventColour[index] = nRED THEN
+			stActiveEvents[index].ActivEventColour	:= 'Alarm';
+		ELSIF aActivEventColour[index] = nYELLOW THEN
+			stActiveEvents[index].ActivEventColour	:= 'Message';
+		ELSIF stActiveEvents[index].ActiveEvent = '' THEN
+			stActiveEvents[index].ActivEventColour	:= '';
+		END_IF
+	END_FOR
+	FOR index:=0 TO 250 BY 1 DO
+		stHistoricEvents[index].Event		:=	aEventLog[index];
+		IF aEventCoulrLog[index] = nRED THEN
+			stHistoricEvents[index].EventColour	:= 'Alarm';
+		ELSIF aEventCoulrLog[index] = nYELLOW THEN
+			stHistoricEvents[index].EventColour	:= 'Message';
+		ELSIF stHistoricEvents[index].Event = '' THEN
+			stHistoricEvents[index].EventColour	:= '';
+		END_IF
+	END_FOR
+END_IF
+
+//Mapping status
+	
+	//Change text of flap box
+	rtrigSetAlarmStatusFalp(clk:=NOT GVL_HMI.bSafetyFlapStatus AND gvl_io.dw_SAFETY.bFlapOK AND GVL_IO.dw_T04_EL1918.iResetButton);
+	ftrigSetAlarmStatusFalp(clk:=gvl_io.dw_SAFETY.bFlapOK);
+
+	
+		GVL_HMI.bSafetyFlapStatus := NOT stAlarms[0].aEventFlags[1];
+	
+	//Change colour of flap box
+GVL_HMI.bSafetyFlapBlink	:=	NOT GVL_HMI.bSafetyFlapStatus AND 
+							GVL_Master.bFlash2Hz;
+							
+	//Change text to 'Door opened/Closed' of front door box
+GVL_HMI.bSafetyDoorClosed	:=	gvl_io.dw_SAFETY.bDoorClosed;
+								
+	//Change text to 'Door locked' of front door box
+GVL_HMI.bSafetyDoorLocked	:=	gvl_io.dw_SAFETY.bLockDoorSafety AND 
+								gvl_io.dw_SAFETY.bDoorClosed;
+
+	//Change colour of front door box
+GVL_HMI.bSafetyDoorBlink	:=	(NOT GVL_HMI.bSafetyDoorClosed AND 
+								NOT gvl_io.dw_SAFETY.bSafety_StatusOK) AND
+							GVL_Master.bFlash2Hz;
+							
+	//Change colour of E-Stop box
+GVL_HMI.bSafetyEStopStatus	:=	NOT GVL_Master.iEstopFlag AND 
+							GVL_Master.bFlash2Hz;
+
+//IO
+GVL_HMI.rAirPressure		:=	PRG_Safety.fAirRead;
+
+//Index table
+GVL_HMI.bShowArrows		:=	NOT GVL_IO.dw_T07_EL1809.iIndex_Table_Locked AND 
+							GVL_Master.bFlash2Hz; 
+GVL_HMI.stHMINest[1].nNestCode			:=	GVL_HMI.dwNest[nTablLoadPos].nNestCode;	
+GVL_HMI.stHMINest[1].nNestPosition		:=	nTablLoadPos;		
+GVL_HMI.stHMINest[1].nReasonCode		:=	GVL_HMI.dwNest[nTablLoadPos].nReasonCode;
+GVL_HMI.stHMINest[2].nNestCode			:=	GVL_HMI.dwNest[nTablInterMidPos].nNestCode;		
+GVL_HMI.stHMINest[2].nNestPosition		:=	nTablInterMidPos;	
+GVL_HMI.stHMINest[2].nReasonCode		:=	GVL_HMI.dwNest[nTablInterMidPos].nReasonCode;	
+GVL_HMI.stHMINest[3].nNestCode			:=	GVL_HMI.dwNest[nTablProcesPos].nNestCode;		
+GVL_HMI.stHMINest[3].nNestPosition		:=	nTablProcesPos;		
+GVL_HMI.stHMINest[3].nReasonCode		:=	GVL_HMI.dwNest[nTablProcesPos].nReasonCode;
+GVL_HMI.stHMINest[4].nNestCode			:=	GVL_HMI.dwNest[nTablScanPos].nNestCode;		
+GVL_HMI.stHMINest[4].nNestPosition		:=	nTablScanPos;	
+GVL_HMI.stHMINest[4].nReasonCode		:=	GVL_HMI.dwNest[nTablScanPos].nReasonCode;
+		
+//Welder
+GVL_HMI.bWelderInCycle	:=	GVL_IO.dw_T08_EL1889.iDukane_InCycle_ProgStatOut_4;//bTest;
+GVL_HMI.bWelderCylinderExtended	:=	GVL_IO.dw_T07_EL1809.iNestSupportCylExtend;//bTestCylAnimation;
+
+//Nest
+GVL_HMI.bLeftTouchButtonStatus			:=	GVL_IO.dw_T05_EL1918.iLeftTuchButton_Ch2;
+GVL_HMI.bRightTouchButtonStatus			:=	GVL_IO.dw_T05_EL1918.iRightTuchButton_Ch2;
+
+//Inspection
+GVL_HMI.rInspection_Sensor[1]			:=	Main_Mesure.rvalueSensor[1];
+GVL_HMI.rInspection_Sensor[2]			:=	Main_Mesure.rvalueSensor[2];
+GVL_HMI.rInspection_Sensor[3]			:=	Main_Mesure.rvalueSensor[3];
+GVL_HMI.rInspection_Sensor[4]			:=	Main_Mesure.rvalueSensor[4];
+
+GVL_HMI.bInspection_Pass_Sensor[1]			:=	Main_Mesure.bResultSensor_mm[1];
+GVL_HMI.bInspection_Pass_Sensor[2]			:=	Main_Mesure.bResultSensor_mm[2];
+GVL_HMI.bInspection_Pass_Sensor[3]			:=	Main_Mesure.bResultSensor_mm[3];
+GVL_HMI.bInspection_Pass_Sensor[4]			:=	Main_Mesure.bResultSensor_mm[4];
+
+GVL_HMI.bInspection_Sensor_Extended		:=	GVL_IO.dw_T07_EL1809.iProbeCylExtended	;
+GVL_HMI.bInspection_Sensor_Retracted	:=	GVL_IO.dw_T07_EL1809.iProbeCylRetracted	;
+
+
+
+
+//settings
+IF GVL_HMI.nMainFrameNumber = 6 THEN
+	FOR index:=1 TO 3 BY 1 DO
+		GVL_HMI.stSetUp.rPI_Distance_Max[index]	:=	GVL_HMI.stSetUp.rPI_Distance_Target[index] + GVL_HMI.stSetUp.rPI_Distance_Tolerance[index];
+		GVL_HMI.stSetUp.rPI_Distance_Min[index]	:=	GVL_HMI.stSetUp.rPI_Distance_Target[index] - GVL_HMI.stSetUp.rPI_Distance_Tolerance[index];
+	END_FOR
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="OpenLastPicture" Id="{ca17aa10-4eb4-42ff-86d4-1d81b7bad2cd}">
+      <Implementation>
+        <ST><![CDATA[
+rtrigOpenLastImage(clk:=GVL_HMI.bOpenLastPicture);
+IF rtrigOpenLastImage.Q THEN
+	bStartApp	:=	TRUE;
+END_IF
+fbStartApp(NETID :=	NetAmsId,
+		  PATHSTR := '"C:\Program Files\Mozilla Firefox\firefox.exe" --kiosk file:///C:/ImageViewer/ImageViewer.html',
+		  DIRNAME := 'C:\Program Files\Mozilla Firefox\',
+		   START :=	bStartApp,
+		   TMOUT :=	T#60S,
+		   BUSY => ,
+		   ERR => bErrorOpenApp,
+		   ERRID =>nErrorOpenApp);
+		   
+		   IF bStartApp OR fbStartApp.BUSY THEN
+			   	bStartApp := FALSE;
+				GVL_HMI.bOpenLastPicture	:= FALSE;
+		   END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="QuitHMI" Id="{213b4d8a-1f33-44e7-bced-c71b3383e01a}">
+      <Implementation>
+        <ST><![CDATA[
+tonQuitChrome(IN := GVL_HMI.bQuitHMI, PT := T#500MS);
+
+fbQuitChrome(	NETID 		:=	NetAmsId,
+		   		PATHSTR 	:= 'C:\Windows\System32\cmd.exe',
+		   		DIRNAME 	:= 'C:\',
+		   		COMNDLINE 	:= '/C taskkill /im firefox.exe',
+		   		START 		:= GVL_HMI.bQuitHMI,
+		   		TMOUT 		:= T#60S,
+		   		BUSY 		=> ,
+		   		ERR 		=> ,
+		   		ERRID 		=>);
+				
+IF tonQuitChrome.Q THEN
+	GVL_HMI.bQuitHMI := FALSE ;
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="RejectedReason" Id="{70d3f1a5-7b8a-448b-a1cf-e3b976240ebc}">
+      <Implementation>
+        <ST><![CDATA[
+(*********************************)
+rtrigNewTurn(clk:=GVL_Master.stStationSruct[1].nState =1010 AND GVL_HMI.bFailedPart_OpenDialog);
+IF rtrigNewTurn.Q THEN
+	CASE GVL_HMI.stHMINest[1].nReasonCode OF
+		0:	//Good part, should not enter here
+			GVL_HMI.sFailedReason :=	'Unknown';
+		1:	//Wrong position at welding nest
+			GVL_HMI.sFailedReason :=	'Wrong position of part before welding';
+		2:	//Bad welding
+			GVL_HMI.sFailedReason :=	'Bad weld';
+		3:	//Failed inspection
+			GVL_HMI.sFailedReason :=	'Failed inspection';
+		4:	//Fault during cycle
+			GVL_HMI.sFailedReason :=	'Fault during cycle';
+		5:	//Part not welded
+			GVL_HMI.sFailedReason :=	'Part not welded';
+		ELSE	//Other reason 
+			GVL_HMI.sFailedReason :=	'Unknown';
+	END_CASE
+END_IF
+
+	///////////////////////////////////////// SAFETY Fault reject all parts
+rtrigSafetyFault(clk:=	stAlarms[0].aEventFlags[0] OR	//e-stop
+	stAlarms[0].aEventFlags[1] OR	//flap
+	stAlarms[0].aEventFlags[2]	//door
+);
+IF rtrigSafetyFault.Q THEN
+	FOR index:=1 TO 4 BY 1 DO
+		IF GVL_HMI.dwNest[index].nNestCode >0 THEN
+			GVL_HMI.dwNest[index].nNestCode := 5;
+			GVL_HMI.dwNest[index].nReasonCode := 4;
+		END_IF
+	END_FOR
+	IF GVL_HMI.dwNest[1].nNestCode = 5 OR
+		GVL_HMI.dwNest[2].nNestCode = 5 OR
+		GVL_HMI.dwNest[3].nNestCode = 5 OR
+		GVL_HMI.dwNest[4].nNestCode = 5 THEN
+	bContactTechDialog	:=	TRUE;
+	END_IF
+	/////////////////////////////////////////
+END_IF	]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="SetParameters" Id="{5fc423dd-f048-4a99-8926-383c9219d8db}">
+      <Implementation>
+        <ST><![CDATA[// Extend and Retract cylinder to Set Target with New Parameters   **LAA 18092025
+
+IF bHMIExtendCylinder AND nMainFrameNumber = 6 THEN
+		bsettingmanualExtendCyl			:=TRUE  ;
+		ELSIF bHMIRetractCylinder  AND nMainFrameNumber = 6  OR  nMainFrameNumber <> 6 THEN
+	bsettingmanualExtendCyl			:=FALSE  ;
+	END_IF
+
+// Set Target with New Parameters   **LAA 18092025
+
+IF bSetNewparameters THEN 
+	GVL_HMI.stSetUp.rPI_FixedPointByCalibration[1] := GVL_HMI.rInspection_Sensor[1];
+	GVL_HMI.stSetUp.rPI_FixedPointByCalibration[2]:= GVL_HMI.rInspection_Sensor[2];
+	GVL_HMI.stSetUp.rPI_FixedPointByCalibration[3]:= GVL_HMI.rInspection_Sensor[3];
+	GVL_HMI.stSetUp.rPI_FixedPointByCalibration[4]:= GVL_HMI.rInspection_Sensor[4];
+	bSetNewparameters:=FALSE;
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Shutdown" Id="{989c29e3-f47f-45f7-a87b-a79e8b6d554e}">
+      <Implementation>
+        <ST><![CDATA[(***************************(System Shut Down)***************************************************)
+IF bShutdownRequest THEN 
+	fbSystemShutDown( NETID := NetAmsId, DELAY := dShutdownDelay, START := bShutdownConfirm, TMOUT:= T#30S);
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <LineIds Name="PRG_HMI">
+      <LineId Id="10" Count="0" />
+      <LineId Id="5" Count="0" />
+      <LineId Id="17" Count="0" />
+      <LineId Id="49" Count="1" />
+      <LineId Id="60" Count="0" />
+      <LineId Id="62" Count="1" />
+      <LineId Id="78" Count="0" />
+      <LineId Id="143" Count="0" />
+      <LineId Id="200" Count="1" />
+      <LineId Id="25" Count="0" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="26" Count="1" />
+      <LineId Id="37" Count="0" />
+      <LineId Id="36" Count="0" />
+      <LineId Id="38" Count="0" />
+      <LineId Id="107" Count="0" />
+      <LineId Id="106" Count="0" />
+      <LineId Id="104" Count="0" />
+      <LineId Id="260" Count="1" />
+      <LineId Id="258" Count="0" />
+      <LineId Id="263" Count="1" />
+      <LineId Id="266" Count="1" />
+      <LineId Id="265" Count="0" />
+      <LineId Id="262" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.ActionRequestedOperator">
+      <LineId Id="33" Count="24" />
+      <LineId Id="81" Count="4" />
+      <LineId Id="58" Count="22" />
+      <LineId Id="8" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.Counters">
+      <LineId Id="15" Count="1" />
+      <LineId Id="21" Count="0" />
+      <LineId Id="37" Count="0" />
+      <LineId Id="24" Count="0" />
+      <LineId Id="23" Count="0" />
+      <LineId Id="27" Count="0" />
+      <LineId Id="26" Count="0" />
+      <LineId Id="22" Count="0" />
+      <LineId Id="18" Count="0" />
+      <LineId Id="28" Count="1" />
+      <LineId Id="36" Count="0" />
+      <LineId Id="30" Count="4" />
+      <LineId Id="17" Count="0" />
+      <LineId Id="20" Count="0" />
+      <LineId Id="19" Count="0" />
+      <LineId Id="2" Count="6" />
+      <LineId Id="14" Count="0" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="1" Count="0" />
+      <LineId Id="12" Count="1" />
+      <LineId Id="10" Count="1" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.DataLogProbesIns">
+      <LineId Id="2" Count="2" />
+      <LineId Id="111" Count="14" />
+      <LineId Id="239" Count="0" />
+      <LineId Id="126" Count="1" />
+      <LineId Id="17" Count="2" />
+      <LineId Id="130" Count="0" />
+      <LineId Id="146" Count="0" />
+      <LineId Id="131" Count="0" />
+      <LineId Id="148" Count="14" />
+      <LineId Id="147" Count="0" />
+      <LineId Id="132" Count="0" />
+      <LineId Id="226" Count="0" />
+      <LineId Id="229" Count="0" />
+      <LineId Id="228" Count="0" />
+      <LineId Id="133" Count="0" />
+      <LineId Id="221" Count="0" />
+      <LineId Id="211" Count="9" />
+      <LineId Id="134" Count="0" />
+      <LineId Id="230" Count="2" />
+      <LineId Id="135" Count="1" />
+      <LineId Id="222" Count="0" />
+      <LineId Id="201" Count="9" />
+      <LineId Id="137" Count="0" />
+      <LineId Id="233" Count="2" />
+      <LineId Id="138" Count="1" />
+      <LineId Id="223" Count="0" />
+      <LineId Id="191" Count="9" />
+      <LineId Id="140" Count="0" />
+      <LineId Id="183" Count="0" />
+      <LineId Id="169" Count="0" />
+      <LineId Id="240" Count="0" />
+      <LineId Id="243" Count="0" />
+      <LineId Id="246" Count="2" />
+      <LineId Id="245" Count="0" />
+      <LineId Id="145" Count="0" />
+      <LineId Id="165" Count="1" />
+      <LineId Id="129" Count="0" />
+      <LineId Id="163" Count="0" />
+      <LineId Id="72" Count="38" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.Dialogs">
+      <LineId Id="64" Count="4" />
+      <LineId Id="188" Count="1" />
+      <LineId Id="71" Count="5" />
+      <LineId Id="97" Count="3" />
+      <LineId Id="77" Count="0" />
+      <LineId Id="101" Count="0" />
+      <LineId Id="79" Count="4" />
+      <LineId Id="193" Count="0" />
+      <LineId Id="84" Count="0" />
+      <LineId Id="190" Count="2" />
+      <LineId Id="85" Count="0" />
+      <LineId Id="87" Count="8" />
+      <LineId Id="38" Count="2" />
+      <LineId Id="61" Count="0" />
+      <LineId Id="96" Count="0" />
+      <LineId Id="45" Count="3" />
+      <LineId Id="57" Count="0" />
+      <LineId Id="59" Count="0" />
+      <LineId Id="50" Count="4" />
+      <LineId Id="60" Count="0" />
+      <LineId Id="102" Count="2" />
+      <LineId Id="107" Count="0" />
+      <LineId Id="118" Count="0" />
+      <LineId Id="108" Count="1" />
+      <LineId Id="122" Count="0" />
+      <LineId Id="110" Count="1" />
+      <LineId Id="119" Count="2" />
+      <LineId Id="123" Count="0" />
+      <LineId Id="4" Count="0" />
+      <LineId Id="125" Count="0" />
+      <LineId Id="124" Count="0" />
+      <LineId Id="140" Count="1" />
+      <LineId Id="143" Count="0" />
+      <LineId Id="151" Count="0" />
+      <LineId Id="149" Count="0" />
+      <LineId Id="146" Count="2" />
+      <LineId Id="144" Count="0" />
+      <LineId Id="142" Count="0" />
+      <LineId Id="127" Count="1" />
+      <LineId Id="130" Count="1" />
+      <LineId Id="133" Count="3" />
+      <LineId Id="138" Count="1" />
+      <LineId Id="164" Count="2" />
+      <LineId Id="169" Count="0" />
+      <LineId Id="171" Count="16" />
+      <LineId Id="152" Count="11" />
+      <LineId Id="126" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.GetTermNames">
+      <LineId Id="2" Count="0" />
+      <LineId Id="19" Count="0" />
+      <LineId Id="23" Count="1" />
+      <LineId Id="39" Count="2" />
+      <LineId Id="22" Count="0" />
+      <LineId Id="25" Count="5" />
+      <LineId Id="33" Count="0" />
+      <LineId Id="35" Count="2" />
+      <LineId Id="45" Count="0" />
+      <LineId Id="20" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.ManualMode">
+      <LineId Id="29" Count="0" />
+      <LineId Id="27" Count="0" />
+      <LineId Id="34" Count="0" />
+      <LineId Id="25" Count="0" />
+      <LineId Id="32" Count="0" />
+      <LineId Id="31" Count="0" />
+      <LineId Id="33" Count="0" />
+      <LineId Id="30" Count="0" />
+      <LineId Id="28" Count="0" />
+      <LineId Id="18" Count="6" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.ManualModeClearCMD">
+      <LineId Id="2" Count="1" />
+      <LineId Id="1" Count="0" />
+      <LineId Id="6" Count="1" />
+      <LineId Id="4" Count="0" />
+      <LineId Id="8" Count="0" />
+      <LineId Id="33" Count="3" />
+      <LineId Id="77" Count="0" />
+      <LineId Id="5" Count="0" />
+      <LineId Id="18" Count="5" />
+      <LineId Id="27" Count="2" />
+      <LineId Id="24" Count="1" />
+      <LineId Id="10" Count="0" />
+      <LineId Id="67" Count="8" />
+      <LineId Id="47" Count="0" />
+      <LineId Id="76" Count="0" />
+      <LineId Id="11" Count="6" />
+      <LineId Id="48" Count="4" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="55" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.ManualModeEnables">
+      <LineId Id="1" Count="0" />
+      <LineId Id="4" Count="1" />
+      <LineId Id="75" Count="0" />
+      <LineId Id="66" Count="0" />
+      <LineId Id="128" Count="0" />
+      <LineId Id="73" Count="0" />
+      <LineId Id="6" Count="0" />
+      <LineId Id="88" Count="1" />
+      <LineId Id="65" Count="0" />
+      <LineId Id="90" Count="1" />
+      <LineId Id="7" Count="0" />
+      <LineId Id="64" Count="0" />
+      <LineId Id="92" Count="1" />
+      <LineId Id="8" Count="0" />
+      <LineId Id="63" Count="0" />
+      <LineId Id="94" Count="1" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="62" Count="0" />
+      <LineId Id="10" Count="0" />
+      <LineId Id="16" Count="1" />
+      <LineId Id="61" Count="0" />
+      <LineId Id="18" Count="0" />
+      <LineId Id="60" Count="0" />
+      <LineId Id="101" Count="0" />
+      <LineId Id="103" Count="0" />
+      <LineId Id="102" Count="0" />
+      <LineId Id="19" Count="0" />
+      <LineId Id="59" Count="0" />
+      <LineId Id="20" Count="0" />
+      <LineId Id="81" Count="0" />
+      <LineId Id="80" Count="0" />
+      <LineId Id="82" Count="4" />
+      <LineId Id="58" Count="0" />
+      <LineId Id="21" Count="0" />
+      <LineId Id="57" Count="0" />
+      <LineId Id="69" Count="1" />
+      <LineId Id="77" Count="1" />
+      <LineId Id="76" Count="0" />
+      <LineId Id="71" Count="0" />
+      <LineId Id="104" Count="0" />
+      <LineId Id="79" Count="0" />
+      <LineId Id="72" Count="0" />
+      <LineId Id="114" Count="1" />
+      <LineId Id="122" Count="1" />
+      <LineId Id="116" Count="0" />
+      <LineId Id="124" Count="0" />
+      <LineId Id="117" Count="1" />
+      <LineId Id="125" Count="2" />
+      <LineId Id="119" Count="2" />
+      <LineId Id="34" Count="0" />
+      <LineId Id="40" Count="1" />
+      <LineId Id="51" Count="0" />
+      <LineId Id="42" Count="0" />
+      <LineId Id="50" Count="0" />
+      <LineId Id="43" Count="0" />
+      <LineId Id="97" Count="1" />
+      <LineId Id="96" Count="0" />
+      <LineId Id="99" Count="1" />
+      <LineId Id="49" Count="0" />
+      <LineId Id="44" Count="0" />
+      <LineId Id="48" Count="0" />
+      <LineId Id="2" Count="0" />
+      <LineId Id="47" Count="0" />
+      <LineId Id="129" Count="2" />
+      <LineId Id="106" Count="1" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.MappingData">
+      <LineId Id="4" Count="0" />
+      <LineId Id="223" Count="0" />
+      <LineId Id="171" Count="0" />
+      <LineId Id="233" Count="0" />
+      <LineId Id="235" Count="14" />
+      <LineId Id="234" Count="0" />
+      <LineId Id="222" Count="0" />
+      <LineId Id="172" Count="10" />
+      <LineId Id="196" Count="25" />
+      <LineId Id="170" Count="0" />
+      <LineId Id="3" Count="0" />
+      <LineId Id="250" Count="2" />
+      <LineId Id="225" Count="0" />
+      <LineId Id="277" Count="0" />
+      <LineId Id="258" Count="1" />
+      <LineId Id="41" Count="0" />
+      <LineId Id="35" Count="1" />
+      <LineId Id="34" Count="0" />
+      <LineId Id="37" Count="0" />
+      <LineId Id="42" Count="0" />
+      <LineId Id="15" Count="0" />
+      <LineId Id="38" Count="0" />
+      <LineId Id="43" Count="0" />
+      <LineId Id="17" Count="1" />
+      <LineId Id="45" Count="0" />
+      <LineId Id="44" Count="0" />
+      <LineId Id="29" Count="0" />
+      <LineId Id="57" Count="0" />
+      <LineId Id="32" Count="0" />
+      <LineId Id="39" Count="0" />
+      <LineId Id="47" Count="0" />
+      <LineId Id="12" Count="0" />
+      <LineId Id="28" Count="0" />
+      <LineId Id="22" Count="0" />
+      <LineId Id="20" Count="0" />
+      <LineId Id="24" Count="1" />
+      <LineId Id="19" Count="0" />
+      <LineId Id="26" Count="0" />
+      <LineId Id="183" Count="12" />
+      <LineId Id="106" Count="0" />
+      <LineId Id="50" Count="1" />
+      <LineId Id="100" Count="0" />
+      <LineId Id="54" Count="0" />
+      <LineId Id="53" Count="0" />
+      <LineId Id="56" Count="0" />
+      <LineId Id="55" Count="0" />
+      <LineId Id="122" Count="0" />
+      <LineId Id="121" Count="0" />
+      <LineId Id="123" Count="3" />
+      <LineId Id="136" Count="0" />
+      <LineId Id="131" Count="4" />
+      <LineId Id="128" Count="0" />
+      <LineId Id="130" Count="0" />
+      <LineId Id="137" Count="0" />
+      <LineId Id="144" Count="0" />
+      <LineId Id="169" Count="0" />
+      <LineId Id="146" Count="0" />
+      <LineId Id="260" Count="0" />
+      <LineId Id="275" Count="0" />
+      <LineId Id="271" Count="1" />
+      <LineId Id="274" Count="0" />
+      <LineId Id="270" Count="0" />
+      <LineId Id="276" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.OpenLastPicture">
+      <LineId Id="25" Count="0" />
+      <LineId Id="16" Count="0" />
+      <LineId Id="18" Count="0" />
+      <LineId Id="17" Count="0" />
+      <LineId Id="57" Count="0" />
+      <LineId Id="43" Count="0" />
+      <LineId Id="73" Count="1" />
+      <LineId Id="47" Count="8" />
+      <LineId Id="41" Count="0" />
+      <LineId Id="58" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.QuitHMI">
+      <LineId Id="2" Count="14" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.RejectedReason">
+      <LineId Id="23" Count="11" />
+      <LineId Id="40" Count="1" />
+      <LineId Id="71" Count="1" />
+      <LineId Id="35" Count="4" />
+      <LineId Id="42" Count="1" />
+      <LineId Id="59" Count="0" />
+      <LineId Id="62" Count="1" />
+      <LineId Id="61" Count="0" />
+      <LineId Id="45" Count="6" />
+      <LineId Id="64" Count="1" />
+      <LineId Id="67" Count="1" />
+      <LineId Id="70" Count="0" />
+      <LineId Id="66" Count="0" />
+      <LineId Id="52" Count="0" />
+      <LineId Id="55" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.SetParameters">
+      <LineId Id="2" Count="13" />
+      <LineId Id="18" Count="0" />
+      <LineId Id="17" Count="0" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_HMI.Shutdown">
+      <LineId Id="2" Count="2" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

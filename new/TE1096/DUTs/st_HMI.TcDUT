@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_HMI" Id="{80d49de2-a9ef-40bd-b05c-1ffe3410ae41}">
+    <Declaration><![CDATA[TYPE st_HMI :
+STRUCT
+	
+    bManualReject        : BOOL;
+	bManualSequens       : BOOL;
+    bTriggerIndexTable   : BOOL;
+	bLineUnitRetracted   : BOOL;
+	bLineUnitExtend      : BOOL;
+	bSwiveUnitRetracted  : BOOL;
+	bSwiveUnitExtend     : BOOL;
+	bGripperClose        : BOOL;
+	bGripperOpen         : BOOL;
+	bTransferRetracted   : BOOL;
+	bTransferExtended    : BOOL;
+	bPrint               : BOOL;
+	bManPrintSeq         : BOOL;
+	bAutoAlarmOFF        : BOOL;
+	bAirKnifeON          : BOOL;
+	bAirKnifeOff         : BOOL;
+	bSMCRelease          : BOOL;
+	bSMCVaccum           : BOOL;
+	bSMCOFF              : BOOL;
+	bEnableTrig          : BOOL;
+	bTrigCam             : BOOL;
+	bClearErrorCam       : BOOL;
+	bAkwInspResult       : BOOL;
+	bClearExposComplete  : BOOL;
+	bSetOffline          : BOOL;
+	bExecuteCommand      : BOOL;
+	nCommandID           : UINT;
+	sCameraStatus        : STRING;
+	sInspectionResult    : STRING;
+	nJobCameraStatus     : DWORD;
+    
+	
+	bGripperOpen_Flag    : BOOL;
+    bGripperClose_Flag   : BOOL;
+
+
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

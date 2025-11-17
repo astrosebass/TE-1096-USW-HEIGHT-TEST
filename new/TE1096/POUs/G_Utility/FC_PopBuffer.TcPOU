@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4022.12">
+  <POU Name="FC_PopBuffer" Id="{da4d5afd-73ef-4b6d-a5df-f6a48f58a73a}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION FC_PopBuffer : INT
+VAR_INPUT
+	bufferData			:POINTER TO BYTE; 	//Pointer to data array
+	elementSize			:UINT;				//Element size - use SIZEOF() operator!
+	indexStart			:UINT;				//First index of the data array
+	indexEnd			:UINT;				//Last index of the data array
+END_VAR
+VAR CONSTANT
+	BUFFER_MAX_SIZE 		:UINT := 1000; 		//Maximum number of elements in the buffer
+	ELEMENTS_MAX_SIZE		:UINT := 1000;		//Maximum size for an element in the buffer in bytes
+END_VAR
+VAR
+	dataSrc					:POINTER TO BYTE; 	//Auxiliary pointer to source data
+	dataDst					:POINTER TO BYTE; 	//Auxiliary pointer to destination data
+	i						:UINT;				//Temporary index for loop
+	j						:UINT;				//Second index for internal loop
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//Check number of elements and return fault value if input data incorrect
+IF (indexStart >= indexEnd) OR (indexEnd > BUFFER_MAX_SIZE) 
+	OR (elementSize = 0) OR (elementSize > ELEMENTS_MAX_SIZE) 
+THEN
+	FC_PopBuffer := -1; //Wrong input data
+	RETURN; //Leave without doing anything
+END_IF
+
+//Move the buffer up by 1
+FOR i := indexStart TO indexEnd - 1 DO
+	//Calculate pointer offset
+	dataSrc := bufferData + elementSize * (i + 1);	//Set pointer to the source element
+	dataDst := bufferData + elementSize * (i);		//Set pointer to the destination element
+		
+	//Copy byte-by-byte from source do destination address
+	FOR j := 0 TO (elementSize - 1) DO
+		dataDst[j] := dataSrc[j];
+	END_FOR;
+END_FOR;
+	
+//Zero each byte in the last element of an array
+FOR j := indexEnd * elementSize  TO (indexEnd + 1) * elementSize - 1 DO
+	bufferData[j] := 0;
+END_FOR;
+	
+FC_PopBuffer := 1;	//Function executed without any errors]]></ST>
+    </Implementation>
+    <LineIds Name="FC_PopBuffer">
+      <LineId Id="21" Count="1" />
+      <LineId Id="63" Count="0" />
+      <LineId Id="26" Count="0" />
+      <LineId Id="23" Count="1" />
+      <LineId Id="7" Count="0" />
+      <LineId Id="28" Count="17" />
+      <LineId Id="27" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

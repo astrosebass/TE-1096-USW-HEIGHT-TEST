@@ -1,0 +1,85 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_ConvertAsciiToChar" Id="{a4c654ea-de3f-4663-b7e8-e0cac66b8c22}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_ConvertAsciiToChar
+VAR_INPUT
+	bExecute			:		BOOL ;
+	bAKWConvDone        :       BOOL ;
+END_VAR
+VAR_IN_OUT
+	
+	aAscii				:		ARRAY[*] OF INT ;
+	aAsciiChars			:		ARRAY[*] OF INT ;
+	aAsciiCharsTrans	:		ARRAY[*] OF STRING ;
+END_VAR
+VAR_OUTPUT
+	sResult				:		STRING;		// result as a string
+	bDone				:		BOOL ;
+END_VAR
+VAR
+	rtrigExecute		:		Tc2_Standard.R_TRIG;
+	rtrigAKWResDone     :       Tc2_Standard.R_TRIG;
+	i					:		INT ;
+	j					:		INT ;
+	Char				:		STRING ;
+	nLower1				:		INT ;
+	nUpper1				:		INT ;
+	
+	nLower2				:		INT ;
+	nUpper2				:		INT ;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[nUpper1	:=	DINT_TO_INT(UPPER_BOUND(aAscii, 1) ) ; // minus one as we do not want to include the last element
+nLower1	:=	DINT_TO_INT(LOWER_BOUND(aAscii, 1) +1) ; // plus one as we do not want to include the first element
+
+nUpper2	:=	DINT_TO_INT(UPPER_BOUND(aAsciiChars, 1)) ; 
+nLower2	:=	DINT_TO_INT(LOWER_BOUND(aAsciiChars, 1)) ; 
+
+rtrigExecute(CLK := bExecute);
+rtrigAKWResDone(CLK:= bAKWConvDone);
+
+IF rtrigExecute.Q THEN
+	sResult := '';
+	bExecute := FALSE ;
+	bDone := FALSE ;
+	FOR i := nLower1 TO nUpper1 DO		// ignore first and last elements of array
+		Char := INT_TO_STRING(aAscii[i]) ;
+		FOR j := nLower2 TO nUpper2 DO
+			IF Char = INT_TO_STRING(GVL_Constants.aAsciiChars[j]) THEN
+				sResult := CONCAT(sResult, GVL_Constants.aAsciiCharsTrans[j]) ;
+			END_IF
+		END_FOR
+	END_FOR
+	bDone := TRUE;
+END_IF
+
+IF rtrigAKWResDone.Q THEN
+	bDone := FALSE ;
+END_IF]]></ST>
+    </Implementation>
+    <LineIds Name="FB_ConvertAsciiToChar">
+      <LineId Id="34" Count="0" />
+      <LineId Id="36" Count="0" />
+      <LineId Id="46" Count="1" />
+      <LineId Id="42" Count="0" />
+      <LineId Id="54" Count="0" />
+      <LineId Id="53" Count="0" />
+      <LineId Id="83" Count="0" />
+      <LineId Id="51" Count="0" />
+      <LineId Id="27" Count="0" />
+      <LineId Id="32" Count="0" />
+      <LineId Id="55" Count="1" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="14" Count="0" />
+      <LineId Id="17" Count="1" />
+      <LineId Id="20" Count="1" />
+      <LineId Id="19" Count="0" />
+      <LineId Id="15" Count="0" />
+      <LineId Id="49" Count="0" />
+      <LineId Id="30" Count="0" />
+      <LineId Id="86" Count="2" />
+      <LineId Id="85" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

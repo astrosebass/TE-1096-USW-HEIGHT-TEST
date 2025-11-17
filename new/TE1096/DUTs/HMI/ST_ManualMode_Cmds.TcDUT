@@ -1,0 +1,63 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="ST_ManualMode_Cmds" Id="{4111df37-e627-4fe9-a8f7-fb70d05ea436}">
+    <Declaration><![CDATA[TYPE ST_ManualMode_Cmds :
+STRUCT
+	//Index table commands
+	bIT_IndexTableCMD					:   BOOL;
+	nIT_Nest_1_Code						:   UINT;
+	bIT_Nest_1_ChangeCode				:   BOOL;
+	nIT_Nest_2_Code						:   UINT;
+	bIT_Nest_2_ChangeCode				:   BOOL;
+	nIT_Nest_3_Code						:   UINT;
+	bIT_Nest_3_ChangeCode				:   BOOL;
+	nIT_Nest_4_Code						:   UINT;
+	bIT_Nest_4_ChangeCode				:   BOOL;
+	bIT_IndexTableCMD_Enable			:   BOOL;
+	bIT_Nest_1_ChangeCode_Enable		:   BOOL;
+	bIT_Nest_2_ChangeCode_Enable		:   BOOL;
+	bIT_Nest_3_ChangeCode_Enable		:   BOOL;
+	bIT_Nest_4_ChangeCode_Enable		:   BOOL;
+	
+	//Dukane Welder commands
+	bDW_JogDown							:BOOL;
+	bDW_JogUp							:BOOL;
+	bDW_Teach							:BOOL;
+	bDW_Cycle							:BOOL;
+	bDW_Stop							:BOOL;
+	bDW_ExtendCyl						:BOOL;
+	bDW_RetractCyl						:BOOL;
+	bDW_JogDown_Enable					:BOOL;
+	bDW_JogUp_Enable					:BOOL;
+	bDW_Teach_Enable					:BOOL;
+	bDW_Cycle_Enable					:BOOL;
+	bDW_Stop_Enable						:BOOL;
+	bDW_ExtendCyl_Enable				:BOOL;
+	bDW_RetractCyl_Enable				:BOOL;
+	
+	
+	//High-Accuracy Digital Contact Sensor | Probes Inspection
+	bPI_ExtendCyl						:BOOL;
+	bPI_RetractCyl						:BOOL;
+	bPI_ExtendCyl_Enable				:BOOL;
+	bPI_RetractCyl_Enable				:BOOL;
+	
+	//Nest and indicators commands
+	bNI_GreenLightOn					:BOOL;
+	bNI_RedLightOn						:BOOL;
+	bNI_UnlockFrontDoor					:BOOL;
+	bNI_StartLightOn					:BOOL;
+	bNI_ResetLightOn					:BOOL;
+	bNI_RunFan							:BOOL;
+	bNI_GreenLightOn_Enable				:BOOL;
+	bNI_RedLightOn_Enable				:BOOL;
+	bNI_UnlockFrontDoor_Enable			:BOOL;
+	bNI_StartLightOn_Enable				:BOOL;
+	bNI_ResetLightOn_Enable				:BOOL;
+	bNI_RunFan_Enable					:BOOL;
+	
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

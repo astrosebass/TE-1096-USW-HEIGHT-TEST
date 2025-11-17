@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="ST_ButtonsLamps" Id="{82334778-316c-4c26-bc5b-706ea259aab8}">
+    <Declaration><![CDATA[TYPE ST_ButtonsLamps :
+STRUCT
+
+	bStartButtonRisingEdge				: 	BOOL;
+	bStartButtonFallingEdge				:	BOOL;
+	bResetButtonRisingEdge				: 	BOOL;
+	bResetButtonFallingEdge				: 	BOOL;
+	bStopButtonRisingEdge				:	BOOL;
+	bStopButtonFallingEdge				:	BOOL;
+	
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

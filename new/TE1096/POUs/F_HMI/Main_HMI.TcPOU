@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="Main_HMI" Id="{6d2bfdfc-003c-4e02-82f1-0f5f5fe5e83e}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Main_HMI
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+PRG_HMI();
+]]></ST>
+    </Implementation>
+    <LineIds Name="Main_HMI">
+      <LineId Id="6" Count="0" />
+      <LineId Id="5" Count="0" />
+      <LineId Id="7" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_IS2802C" Id="{60cd4b18-b3e8-4138-89b2-94e6e83aba1e}">
+    <Declaration><![CDATA[TYPE st_IS2802C :
+STRUCT
+	
+// Camera Output 
+    aqcTriggerEnable               AT%Q*       : BOOL;
+    aqcTrigger                     AT%Q*       : BOOL;
+    aqcClearExposureComplete       AT%Q*       : BOOL;
+    aqcSetOffline                  AT%Q*       : BOOL;
+    icBufferResultsEnable          AT%Q*       : BOOL;
+    icInspectionResultsAcknowledge AT%Q*       : BOOL;
+    icSetUserData                  AT%Q*       : BOOL;
+    icExecuteCommand               AT%Q*       : BOOL;
+    icClearError                   AT%Q*       : BOOL;
+	ccCommandID                    AT%Q*       : UINT;
+	jcSetCurrentJobID              AT%Q*       : USINT;
+// Camera Input	
+    aqsTriggerReady                AT%I*       : BOOL; 
+    aqsTriggerAcknowledge          AT%I*       : BOOL; 
+	aqsExposureComplete            AT%I*       : BOOL;
+	aqsAcquisitionError            AT%I*       : BOOL;
+	aqsOfflineReason_00            AT%I*       : BOOL; 
+	aqsOfflineReason_01            AT%I*       : BOOL; 
+	aqsOfflineReason_02            AT%I*       : BOOL; 
+    aqsOnline                      AT%I*       : BOOL; 	
+	aqsAcquisitionID               AT%I*       : UINT;
+	
+	
+	
+	jcCurrentJobID                 AT%I*       : USINT;
+	irInspectionCount              AT%I*       : UINT;
+	irResultCode                   AT%I*       : INT;
+    isInspecting                   AT%I*       : BOOL;
+    isInspectionCompleted          AT%I*       : BOOL;  
+    isResultsBufferOverrun         AT%I*       : BOOL; 
+    isResultsValid                 AT%I*       : BOOL; 
+	isJobLoading                   AT%I*       : BOOL; 
+	isTogglesWhenJobLoadCompletes  AT%I*       : BOOL;
+	isSetWhenLastJobLoadFailed     AT%I*       : BOOL;
+	isCommandExecuting             AT%I*       : BOOL;      
+	isCommandCompleted             AT%I*       : BOOL;
+	isCommandFailed                AT%I*       : BOOL;
+	isUserDataSteAKW               AT%I*       : BOOL;
+	isJobPass                      AT%I*       : BOOL;
+	isError                        AT%I*       : BOOL;
+	isErrorID                      AT%I*       : UINT;
+	ccCurrentJobID                 AT%I*       : UINT;
+	ccCommandResultCode            AT%I*       : UINT;
+	irInspectionID                 AT%I*       : UINT; 
+    irInspectionResultsCode        AT%I*       : UINT; 
+    irInspectionResults            AT%I*       : ARRAY[0..63]OF BYTE; 
+	
+
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

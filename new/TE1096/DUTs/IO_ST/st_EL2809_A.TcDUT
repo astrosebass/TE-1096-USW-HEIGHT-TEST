@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_EL2809_A" Id="{1e25e874-fb45-4495-9584-8ca23b10b786}">
+    <Declaration><![CDATA[TYPE st_EL2809_A :
+STRUCT
+	sTerminalName                                           :   STRING(200):= 'EL2809 | 16-Channel Digital Output';
+	//=============================================================================================================
+	// TERMINAL - EL2809	16-Channel Digital Output Terminal	 (Term ...)
+	qStartButton_Indicator 					AT %Q*			: 	BOOL;	// EL2809 channel 1
+	qRESETButton_Indicator					AT %Q* 			: 	BOOL;	// EL2809 channel 2
+	qLED_RED_Ind             				AT %Q*	 		: 	BOOL;	// EL2809 channel 3 			
+	qLED_GREEN_Ind       					AT %Q*	 		: 	BOOL;	// EL2809 channel 4 
+	qIndex_Table_Rotate_Port_B   			AT %Q*	 		: 	BOOL;	// EL2809 channel 5
+	qIndex_Table_Rotate_Port_A  			AT %Q*	 		: 	BOOL;	// EL2809 channel 6 	
+	qNestSupportCylRetract_Down    		    AT %Q*			: 	BOOL;	// EL2809 channel 7	
+	qNestSupportCylExtend_Up     			AT %Q*	 		: 	BOOL;	// EL2809 channel 8	
+	qExtractorFanOnOff                      AT %Q*          :   BOOL;   // EL2809 channel 9
+	qProbeCylExtend                         AT %Q*          :   BOOL;   // EL2809 channel 10   	
+	qProbeCylRetract                 		AT %Q*	 		: 	BOOL;	// EL2809 channel 11	
+	qSpare_12                  				AT %Q*	 		: 	BOOL;	// EL2809 channel 12 
+    qSpare_13              			        AT %Q*	 		: 	BOOL;	// EL2809 channel 13 
+	qSpare_14                               AT %Q*	 		: 	BOOL;	// EL2809 channel 14 
+	qSpare_15                  				AT %Q*	 		: 	BOOL;	// EL2809 channel 15 
+    qSpare_16                  		        AT %Q*	 		: 	BOOL;	// EL2809 channel 16  
+
+
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

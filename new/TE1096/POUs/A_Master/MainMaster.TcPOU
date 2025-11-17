@@ -1,0 +1,247 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="MainMaster" Id="{f567c47f-f415-49e0-8706-2e57a01548f4}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MainMaster
+VAR
+	//==============================================
+
+      bSystemRedyToAutocycle  :BOOL;
+
+      rtrigButton             :ARRAY[1..3] OF Tc2_Standard.R_TRIG;
+      ftrigButton             :ARRAY[1..3] OF Tc2_Standard.F_TRIG;
+	  
+	  
+	  // Event Loger
+      fbEventLogger			  :FB_EventLog;
+	  fbStringFormatter       :Tc2_Utilities.FB_FormatString;
+	  
+	// Terminal 06 Read FsOE
+	  bRead06Busy             :ARRAY[1..4] OF BOOL;
+	  bRead06Error            :ARRAY[1..4] OF BOOL;
+	  nValue06                :ARRAY[1..4] OF INT;
+	  nRead06ID               :ARRAY[1..4] OF UDINT;
+	  fbReadOutSafety06       :ARRAY[1..4] OF Tc2_EtherCat.FB_EcCoESdoRead;
+	  nTermSlaveAddr06        :UINT:=1006;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[PRG_FaultHandling(aAlarms := GVL_Master.stAlarms);
+PRG_MachineStatus();
+PRG_MasterCycle(stStationStruct:= GVL_Master.stStationSruct[0]);
+PRG_MasterSystemTime();
+PRG_Safety();
+PRG_TerminBoxInfo();
+//Actions
+ACT_ButtonLamp();
+ACT_SafetyOutEL2904_Read();
+//Methods
+MapUnitEventsToHmi();
+
+
+
+fbEventLogger(	bEnable       := (*PRG_MasterSystemTime.bReadyToRead AND*) stMasterControl.bPowerUpTimerComplete,
+			    sDateTime     := PRG_MasterSystemTime.sDateTimeSpaces,
+			    aEventFlags   := GVL_HMI.aEventFlags,
+			    aEventTexts   := GVL_HMI.aEventTexts,
+			    aActiveEvents := GVL_HMI.aActiveEvents,
+			    aEventLog     := GVL_HMI.aEventLog,
+                aEventColour  := GVL_HMI.aEventColour,
+                aActivEventCoulr := GVL_HMI.aActivEventColour,
+                aEventColourLog  := GVL_HMI.aEventCoulrLog);]]></ST>
+    </Implementation>
+    <Action Name="ACT_ButtonLamp" Id="{0fc12406-7d8b-4aa9-a22b-6ead9e1c064f}">
+      <Implementation>
+        <ST><![CDATA[//===================================================================
+stButtonsLamps.bStartButtonFallingEdge := ftrigButton[1].Q ;
+stButtonsLamps.bStartButtonRisingEdge := rtrigButton[1].Q ;
+stButtonsLamps.bStopButtonFallingEdge := ftrigButton[2].Q ; 
+stButtonsLamps.bStopButtonRisingEdge := rtrigButton[2].Q ;  
+stButtonsLamps.bResetButtonFallingEdge := ftrigButton[3].Q ;
+stButtonsLamps.bResetButtonRisingEdge := rtrigButton[3].Q ;
+
+
+
+ftrigButton[1](CLK:=GVL_IO.dw_T07_EL1809.iStartButton);
+rtrigButton[1](CLK:=GVL_IO.dw_T07_EL1809.iStartButton);
+ftrigButton[2](CLK:=GVL_IO.dw_T07_EL1809.iStopButton);
+rtrigButton[2](CLK:=GVL_IO.dw_T07_EL1809.iStopButton);
+ftrigButton[3](CLK:=GVL_IO.dw_T04_EL1918.iResetButton );
+rtrigButton[3](CLK:=GVL_IO.dw_T04_EL1918.iResetButton );
+
+bSystemRedyToAutocycle := stMachineStatus.bSystemReadyToStart OR stMachineStatus.bSystemAutoCycle;
+GVL_IO.dw_T09_EL2809.qRESETButton_Indicator := (bFlash2Hz AND NOT bSystemRedyToAutocycle AND NOT stMachineStatus.bManualMode) OR (GVL_Master.stMachineStatus.bManualMode AND Main_Nest.bManualResetLight);
+GVL_IO.dw_T09_EL2809.qStartButton_Indicator := (bFlash2Hz AND stMachineStatus.bSystemReadyToStart) OR (stMachineStatus.bSystemAutoCycle) OR (stMachineStatus.bManualMode AND bFlash4Hz) OR (GVL_Master.stMachineStatus.bManualMode AND Main_Nest.bManualStartLight);
+
+
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_SafetyOutEL2904_Read" Id="{d141cbe2-974f-4a19-a5ca-3381333e2c2f}">
+      <Implementation>
+        <ST><![CDATA[// Terminal 06
+GVL_IO.dw_T06_EL2904.qPILZ_PSR_1 :=SEL((nValue06[1]=1),FALSE,TRUE);
+GVL_IO.dw_T06_EL2904.qPILZ_PSR_2 :=SEL((nValue06[2]=1),FALSE,TRUE);
+GVL_IO.dw_T06_EL2904.qSafetyFrontDoorControl :=SEL((nValue06[3]=1),FALSE,TRUE);
+GVL_IO.dw_T06_EL2904.qSpare      :=SEL((nValue06[4]=1),FALSE,TRUE);
+
+fbReadOutSafety06[1](sNetId     :=NetAmsIdDevice,
+	                 nSlaveAddr :=nTermSlaveAddr06,
+					 nSubIndex  :=0001,
+					 nIndex     :=16#7001 ,
+					 pDstBuf    :=ADR(nValue06[1]),
+					 cbBufLen   :=SIZEOF(nValue06[1]),
+					 bExecute   := bFlash4Hz,
+					 tTimeout   := T#500MS,
+					 bBusy       => bRead06Busy[1],
+					 bError      => bRead06Error[1],
+					 nErrID      => nRead06ID[1]);
+fbReadOutSafety06[2](sNetId     :=NetAmsIdDevice,
+	                 nSlaveAddr :=nTermSlaveAddr06,
+					 nSubIndex  :=0002,
+					 nIndex     :=16#7001 ,
+					 pDstBuf    :=ADR(nValue06[2]),
+					 cbBufLen   :=SIZEOF(nValue06[2]),
+					 bExecute   := bFlash4Hz,
+					 tTimeout   := T#500MS,
+					 bBusy       => bRead06Busy[2],
+					 bError      => bRead06Error[2],
+					 nErrID      => nRead06ID[2]);
+fbReadOutSafety06[3](sNetId     :=NetAmsIdDevice,
+	                 nSlaveAddr :=nTermSlaveAddr06,
+					 nSubIndex  :=0003,
+					 nIndex     :=16#7001 ,
+					 pDstBuf    :=ADR(nValue06[3]),
+					 cbBufLen   :=SIZEOF(nValue06[3]),
+					 bExecute   := bFlash4Hz,
+					 tTimeout   := T#500MS,
+					 bBusy       => bRead06Busy[3],
+					 bError      => bRead06Error[3],
+					 nErrID      => nRead06ID[3]);
+fbReadOutSafety06[4](sNetId     :=NetAmsIdDevice,
+	                 nSlaveAddr :=nTermSlaveAddr06,
+					 nSubIndex  :=0004,
+					 nIndex     :=16#7001 ,
+					 pDstBuf    :=ADR(nValue06[4]),
+					 cbBufLen   :=SIZEOF(nValue06[4]),
+					 bExecute   := bFlash4Hz,
+					 tTimeout   := T#500MS,
+					 bBusy       => bRead06Busy[4],
+					 bError      => bRead06Error[4],
+					 nErrID      => nRead06ID[4]);
+]]></ST>
+      </Implementation>
+    </Action>
+    <Method Name="MapUnitEventsToHmi" Id="{65009763-2045-4a7b-a208-45247e4d9c95}">
+      <Declaration><![CDATA[METHOD MapUnitEventsToHmi : BOOL
+VAR_INPUT
+END_VAR
+VAR
+	i		:INT; 	//Unit index
+	j		:INT;	//Unit event index
+	k		:INT; 	//HMI event index	
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//Set event texts first
+IF GVL_Master.stAlarms[0].bEventTextsSet AND
+   GVL_Master.stAlarms[1].bEventTextsSet AND
+   GVL_Master.stAlarms[2].bEventTextsSet AND
+   GVL_Master.stAlarms[3].bEventTextsSet AND
+   GVL_Master.stAlarms[4].bEventTextsSet AND
+   NOT GVL_HMI.bEventTextsSet 
+THEN
+	SetEventTexts();
+		
+	GVL_HMI.bEventTextsSet := TRUE;
+END_IF
+
+//Map events from master and stations into HMI events
+IF GVL_HMI.bEventTextsSet THEN
+	k := 0; 
+	FOR i := 0 TO 4 DO
+		FOR j := 0 TO 128 - 1 DO
+			GVL_HMI.aEventFlags[k] := stAlarms[i].aEventFlags[j];
+			GVL_HMI.aEventColour[k]:= stAlarms[i].aEventColor[j];
+			k := k + 1;
+		END_FOR
+	END_FOR
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetEventTexts" Id="{26b178fd-9a25-4d04-961c-f1d5dbc6390f}">
+      <Declaration><![CDATA[METHOD SetEventTexts : BOOL
+VAR_INPUT
+END_VAR
+VAR
+	i				:INT; 	//Unit index
+	j				:INT;	//HMI event index
+	k				:INT;	//
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//Set global event texts based on unit event texts (master and stations
+k := 0;
+FOR i := 0 TO 4 DO
+	//For each unit (master, station1, station2)
+	//Alarm texts
+	FOR j := 0 TO 99 DO
+		fbStringFormatter(	sFormat := 'Alarm No. %d - %s', 
+					 	arg1 := F_INT(k), 
+						arg2 := F_String(GVL_Master.stAlarms[i].aEventTexts[j]),
+						sOut => GVL_HMI.aEventTexts[k]);
+		aEventColour[k] := GVL_Master.stAlarms[i].aEventColor[j];//nRED;				
+		k := k + 1; //Increment global events index
+	END_FOR
+	
+	//Messages
+	FOR j := 100 TO 127 DO
+		fbStringFormatter(	sFormat := 'Message No. %d - %s', 
+					 		arg1 := F_INT(k), 
+							arg2 := F_String(GVL_Master.stAlarms[i].aEventTexts[j]),
+							sOut => GVL_HMI.aEventTexts[k]);
+		aEventColour[k] := GVL_Master.stAlarms[i].aEventColor[j];//nYELLOW;						
+		k := k + 1; //Increment global events index
+	END_FOR
+END_FOR]]></ST>
+      </Implementation>
+    </Method>
+    <LineIds Name="MainMaster">
+      <LineId Id="58" Count="1" />
+      <LineId Id="82" Count="0" />
+      <LineId Id="56" Count="1" />
+      <LineId Id="10" Count="1" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="33" Count="0" />
+      <LineId Id="40" Count="0" />
+      <LineId Id="55" Count="0" />
+      <LineId Id="41" Count="7" />
+      <LineId Id="105" Count="2" />
+      <LineId Id="32" Count="0" />
+    </LineIds>
+    <LineIds Name="MainMaster.ACT_ButtonLamp">
+      <LineId Id="2" Count="21" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="MainMaster.ACT_SafetyOutEL2904_Read">
+      <LineId Id="2" Count="49" />
+      <LineId Id="102" Count="0" />
+    </LineIds>
+    <LineIds Name="MainMaster.MapUnitEventsToHmi">
+      <LineId Id="13" Count="1" />
+      <LineId Id="32" Count="0" />
+      <LineId Id="68" Count="0" />
+      <LineId Id="78" Count="0" />
+      <LineId Id="70" Count="0" />
+      <LineId Id="16" Count="1" />
+      <LineId Id="43" Count="0" />
+      <LineId Id="48" Count="9" />
+      <LineId Id="86" Count="0" />
+      <LineId Id="58" Count="2" />
+      <LineId Id="40" Count="0" />
+      <LineId Id="20" Count="0" />
+    </LineIds>
+    <LineIds Name="MainMaster.SetEventTexts">
+      <LineId Id="11" Count="22" />
+      <LineId Id="5" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

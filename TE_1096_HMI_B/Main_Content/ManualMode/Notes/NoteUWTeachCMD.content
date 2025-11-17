@@ -1,0 +1,28 @@
+<div id="AddUserDialog_15" data-tchmi-type="TcHmi.Controls.System.TcHmiContent" data-tchmi-top="0" data-tchmi-left="0" data-tchmi-width="1280" data-tchmi-height="800" data-tchmi-creator-viewport-width="1280" data-tchmi-creator-viewport-height="800" data-tchmi-opacity="1" data-tchmi-zindex="1">
+
+
+<script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "rgba(232, 227, 227, 0.3921568)"
+}
+</script>
+<div id="UserControl1_45" data-tchmi-type="TcHmi.Controls.System.TcHmiUserControlHost" data-tchmi-height="425" data-tchmi-height-unit="px" data-tchmi-left="440" data-tchmi-left-unit="px" data-tchmi-target-user-control="User Control/8_Notes.usercontrol" data-tchmi-top="190" data-tchmi-top-unit="px" data-tchmi-width="840" data-tchmi-width-unit="px" data-tchmi-reason1_enable="true" data-tchmi-reason1_text="Welder Is In 'Teaching' Status" data-tchmi-reason1="%s%PLC1.Main_Dukane.stDukane.bTeaching%/s%" data-tchmi-reason2="%f%%s%PLC1.GVL_IO.dw_T07_EL1809.iIndex_Table_Ready%/s%%/f%" data-tchmi-reason2_text="Index Table Ready" data-tchmi-reason2_enable="true" data-tchmi-reason3_enable="true" data-tchmi-reason3="%f%!%s%PLC1.GVL_IO.dw_T09_EL2809.qIndex_Table_Rotate_Port_B%/s%%/f%" data-tchmi-reason3_text="Index Table Is Not indexing">
+</div>
+
+<script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+[
+  {
+    "event": "AddUserDialog_15.onPressed",
+    "actions": [
+      {
+        "objectType": "ActionTemplate",
+        "active": true,
+        "templateName": "CloseDialog",
+        "fnParams": [],
+        "asyncWait": true
+      }
+    ]
+  }
+]
+</script>
+</div>

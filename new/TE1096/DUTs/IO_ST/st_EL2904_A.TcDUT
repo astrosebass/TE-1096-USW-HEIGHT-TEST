@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_EL2904_A" Id="{06fe87e2-0809-4642-aef3-baa87e3a59a8}">
+    <Declaration><![CDATA[TYPE st_EL2904_A :
+STRUCT
+    sTerminalName                                           :   STRING(200):= 'EL2904 | EtherCAT Terminal, 4-channel digital output, 24 V DC, 0.5 A, TwinSAFE';
+	//=============================================================================================================
+	// TERMINAL - EL2904  | EtherCAT Terminal, 4-channel digital output, 24 V DC, 0.5 A, TwinSAFE	
+
+	qPILZ_PSR_1                 		   		: 	BOOL;	// EL2904 channel 1
+	qPILZ_PSR_2                 		   		: 	BOOL;	// EL2904 channel 2
+	qSafetyFrontDoorControl           		   	: 	BOOL;	// EL2904 channel 3	
+	qSpare                           			: 	BOOL;	// EL2904 channel 4
+	
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

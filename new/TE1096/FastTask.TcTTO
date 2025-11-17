@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <Task Name="FastTask" Id="{104af2c6-cd0c-471c-8546-01593f40efd4}">
+    <!--CycleTime in micro seconds.-->
+    <CycleTime>2000</CycleTime>
+    <Priority>1</Priority>
+    <PouCall>
+      <Name>MainFAST</Name>
+    </PouCall>
+    <TaskFBGuid>{b3f1ef57-0933-4c7f-934c-7d7d425b70ff}</TaskFBGuid>
+    <Fb_init>{6aafb281-2697-44aa-9ef3-ca9494972a11}</Fb_init>
+    <Fb_exit>{ba937a7a-9b8d-480b-8666-20b4c56a622d}</Fb_exit>
+    <CycleUpdate>{12e235ba-5a73-4710-8432-2721f20b1444}</CycleUpdate>
+    <PostCycleUpdate>{c39a95c8-dc6d-4c2b-84d5-71fdd69c8daf}</PostCycleUpdate>
+  </Task>
+</TcPlcObject>

@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="ST_EventLogHistoric" Id="{bdcb3cb2-ddbd-4c78-9c3f-dc399e5f4ef5}">
+    <Declaration><![CDATA[TYPE ST_EventLogHistoric :
+STRUCT
+	Event				   :  T_MaxSTring;
+	EventColour             :  string(8);
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

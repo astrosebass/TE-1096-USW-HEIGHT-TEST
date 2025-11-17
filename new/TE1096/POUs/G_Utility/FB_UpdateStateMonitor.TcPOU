@@ -1,0 +1,76 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_UpdateStateMonitor" Id="{b09746b3-cfc7-42d4-950e-5c1156bebd3a}" SpecialFunc="None">
+    <Declaration><![CDATA[//Function for updating string array State Buffer. Outputs StateChanged and UpdateDone flags. Uses FC_PushBuffer function.
+//Important note: interrupted states needs to be active for at least 2 cycles for the function to be able to detect proper state changes.
+FUNCTION_BLOCK FB_UpdateStateMonitor
+VAR_INPUT
+	bEnable					:	BOOL;	//Enable function operation
+	bStateInterrupt			:	BOOL;	//State was interrupted - update buffer immediately
+	nActState				:	DINT;	//Actual object state number
+END_VAR
+VAR_OUTPUT
+	bStateChanged			:	BOOL;	//State change detected
+	bUpdateDone				:	BOOL;	//Update done
+END_VAR
+VAR_IN_OUT
+	sStateDescr				:	STRING;	//Description of the actual state 
+	sStateMonitor			:	ARRAY[*] OF STRING; //State buffer array to be updated
+END_VAR
+VAR
+	bStateChangeDetected	:	BOOL; 	//State change has been detected
+	nStateOld				:	DINT;	//Old value of state (from previous cycle)
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//Push buffer one element down and clear the first element
+IF (bStateChangeDetected OR bStateInterrupt) AND (sStateMonitor[0] <> '') THEN
+	FC_PushBuffer(bufferData := sStateMonitor, SIZEOF(sStateMonitor[0]), DINT_TO_UINT(UPPER_BOUND(sStateMonitor, 1) - LOWER_BOUND(sStateMonitor, 1) + 1)); 
+END_IF;
+
+//Update State
+IF bEnable AND bStateInterrupt THEN
+	//Concatenate strings to produce state description in a form 'Step 1000 - Idle'
+	sStateMonitor[0] := CONCAT('Step ', DINT_TO_STRING(nActState)); //Use actual state
+	sStateMonitor[0] := CONCAT(sStateMonitor[0], ' - ');
+	sStateMonitor[0] := CONCAT(sStateMonitor[0], sStateDescr);
+	
+	bUpdateDone := TRUE; //Output flag
+	
+//Update State Buffer with 1 PLC cycle delay when state change detected
+ELSIF bEnable AND bStateChangeDetected THEN
+	//Concatenate strings to produce state description in a form 'Step 1000 - Idle'
+	sStateMonitor[0] := CONCAT('Step ', DINT_TO_STRING(nStateOld)); //Use old value of state
+	sStateMonitor[0] := CONCAT(sStateMonitor[0], ' - ');
+	sStateMonitor[0] := CONCAT(sStateMonitor[0], sStateDescr);
+	
+	bUpdateDone := TRUE; //Output flag
+ELSE
+	bUpdateDone := FALSE; //Output flag
+END_IF
+
+//State change detection
+bStateChangeDetected := NOT bStateInterrupt AND (nActState <> nStateOld);
+
+//Store previous scan state
+nStateOld := nActState;
+
+//Outputs flags
+bStateChanged := bStateInterrupt OR bStateChangeDetected;]]></ST>
+    </Implementation>
+    <LineIds Name="FB_UpdateStateMonitor">
+      <LineId Id="49" Count="0" />
+      <LineId Id="24" Count="9" />
+      <LineId Id="54" Count="0" />
+      <LineId Id="57" Count="0" />
+      <LineId Id="56" Count="0" />
+      <LineId Id="35" Count="5" />
+      <LineId Id="58" Count="3" />
+      <LineId Id="41" Count="5" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="52" Count="0" />
+      <LineId Id="51" Count="0" />
+      <LineId Id="53" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

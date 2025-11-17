@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="st_EL1809_A" Id="{7292a515-ad2c-4aa6-b00c-31c79922246a}">
+    <Declaration><![CDATA[TYPE st_EL1809_A :
+STRUCT
+		//--------------------------------------------------------------------------------------------------------
+	sTerminalName                                           :   STRING(200):= 'EL1809 | 16-Channel Digital Input';
+    //============================================================================================================================	
+	// TERMINAL - EL1809 16-Channel Digital Input Terminal 
+    (*Terminal 08*)
+	iStartButton                			AT %I*			: 	BOOL;	// EL1809 channel 1
+	iStopButton                             AT %I*			: 	BOOL;	// EL1809 channel 2
+	iUp_24v_OK								AT %I*	 		: 	BOOL;	// EL1809 channel 3
+	iUs_24v_OK								AT %I*	 		: 	BOOL;	// EL1809 channel 4
+	iTable_Position_S1                      AT %I*	 		: 	BOOL;	// EL1809 channel 5 		     			
+	iTable_Position_S2  					AT %I*			: 	BOOL;	// EL1809 channel 6
+	iIndex_Table_Completed   				AT %I*	 		: 	BOOL;	// EL1809 channel 7 
+	iIndex_Table_Locked 					AT %I*	 		: 	BOOL;	// EL1809 channel 8 
+	iIndex_Table_Ready                      AT %I*          :   BOOL;   // EL1809 channel 9 
+	iNestSupportCylRetract                  AT %I*          :   BOOL;   // EL1809 channel 10
+	iNestSupportCylExtend                   AT %I*          :   BOOL;   // EL1809 channel 11	   
+	iPartPresentNest         		    	AT %I*	 		: 	BOOL;	// EL1809 channel 12
+	iPartPresentWeld             			AT %I*			: 	BOOL;	// EL1809 channel 13
+	iProbeCylRetracted                      AT %I*			: 	BOOL;	// EL1809 channel 14
+	iProbeCylExtended      					AT %I*	 		: 	BOOL;	// EL1809 channel 15
+	iTable_Position_S3       				AT %I*	 		: 	BOOL;	// EL1809 channel 16
+
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

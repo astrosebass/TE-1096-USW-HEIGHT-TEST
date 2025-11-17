@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_Position" Id="{63457955-e6cf-480c-bb14-9bb0d0069577}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_Position
+VAR_INPUT
+         nPositionTable  : UINT;	
+         bTableLocked    : BOOL;
+
+
+END_VAR
+VAR_OUTPUT
+     nLoadPos            : UINT;
+     nInterMidPos        : UINT; 	
+	 nProcesPos          : UINT;
+	 nScanPosition       : UINT;
+	 nUnloadPos          : UINT;
+     nTablePos           : ARRAY [0..4] OF UINT;
+END_VAR
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF bTableLocked THEN
+
+// Position 1
+
+IF nPositionTable = 1 THEN
+nLoadPos := nUnloadPos := nTablePos[1] := nPositionTable;
+nInterMidPos :=	nTablePos[2] := nPositionTable +3;
+nProcesPos := nTablePos[3] := nPositionTable +2;
+nScanPosition := nTablePos[4] := nPositionTable +1;
+ELSIF nPositionTable = 2 THEN
+nLoadPos := nUnloadPos := nTablePos[1] := nPositionTable;
+nInterMidPos :=	nTablePos[2] := nPositionTable - 1;
+nProcesPos := nTablePos[3] := nPositionTable + 2;
+nScanPosition := nTablePos[4] := nPositionTable + 1;
+ELSIF nPositionTable = 3 THEN
+nLoadPos := nUnloadPos := nTablePos[1] := nPositionTable;
+nInterMidPos :=	nTablePos[2] := nPositionTable - 1;
+nProcesPos := nTablePos[3] := nPositionTable - 2;
+nScanPosition := nTablePos[4] := nPositionTable + 1;
+ELSIF nPositionTable = 4 THEN
+nLoadPos := nUnloadPos := nTablePos[1] := nPositionTable;
+nInterMidPos :=	nTablePos[2] := nPositionTable - 1;
+nProcesPos := nTablePos[3] := nPositionTable - 2;
+nScanPosition := nTablePos[4] := nPositionTable - 3;
+END_IF
+
+END_IF]]></ST>
+    </Implementation>
+    <LineIds Name="FB_Position">
+      <LineId Id="25" Count="2" />
+      <LineId Id="266" Count="2" />
+      <LineId Id="270" Count="2" />
+      <LineId Id="274" Count="3" />
+      <LineId Id="273" Count="0" />
+      <LineId Id="279" Count="3" />
+      <LineId Id="278" Count="0" />
+      <LineId Id="284" Count="3" />
+      <LineId Id="283" Count="0" />
+      <LineId Id="269" Count="0" />
+      <LineId Id="288" Count="0" />
+      <LineId Id="218" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

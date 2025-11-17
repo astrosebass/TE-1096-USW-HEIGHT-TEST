@@ -1,0 +1,222 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="PRG_Safety" Id="{b57c689c-40ce-4b7c-b9f0-de58b3601b99}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM PRG_Safety
+VAR
+	tonStartSafety		:		Tc2_Standard.TON;
+	tonResetSafety		:		ARRAY [0..4] OF Tc2_Standard.TON;
+	tonDelAirReset      :       ARRAY [1..2] OF Tc2_Standard.TON; 
+	tonAllarmSignal     :       Tc2_Standard.TON;
+	tofResetSafety		:		ARRAY [0..4] OF Tc2_Standard.TOF;
+	tofAllarmSignal     :       Tc2_Standard.TOF;
+	tonSafetyError      :       Tc2_Standard.TON;
+	rtrigSafetyError    :       Tc2_Standard.R_TRIG; 
+    rtrigAllarmSignal   :       Tc2_Standard.R_TRIG;
+    rtrigHomeStation    :       Tc2_Standard.R_TRIG;
+	rtrigAllarmError    :       Tc2_Standard.R_TRIG;
+	
+	bSafetyError		:		BOOL;
+	bResetSafety		:		BOOL:=	TRUE;	
+	bResetAir           :       BOOL;
+	bResetAirFlag       :       BOOL;	
+	bMachineHoming      :       BOOL;
+	bLockDoor           :       BOOL;
+	btestclosedoor      :       BOOL;
+	bPlcNoSafety        :       BOOL:= TRUE;	
+	bDukaneHoming       :       BOOL;
+	fAirRead            :       REAL;
+	bDoorLock_DukaneHoming    : BOOL;
+	
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[ACT_Init();
+ACT_AirReset();
+ACT_LinkIO();
+ACT_ResetDukane();
+
+tonStartSafety(IN:=TRUE,PT:=T#500MS);
+tonResetSafety[0](IN:=bResetSafety,PT:= T#600MS); 
+tonResetSafety[1](IN:=tonResetSafety[0].Q,PT:= T#100MS);
+
+// Start Safety 
+GVL_IO.dw_SAFETY.bStartSafety := tonStartSafety.Q AND NOT tonResetSafety[0].Q AND NOT rtrigAllarmSignal.Q AND NOT rtrigAllarmError.Q;
+
+IF tonResetSafety[1].Q  THEN bResetSafety :=FALSE;END_IF
+
+GVL_IO.dw_SAFETY.bResetSafety := bResetSafety;
+
+
+tonSafetyError(IN:=GVL_IO.dw_SAFETY.bSafetyFB_Err ,PT:=T#2S);
+rtrigSafetyError(CLK:=tonSafetyError.Q AND NOT GVL_IO.dw_T04_EL1918.iResetButton);
+IF rtrigSafetyError.Q THEN
+	bResetSafety := TRUE;
+END_IF
+
+
+tofResetSafety[0](IN:=GVL_IO.dw_T04_EL1918.iFrontDoor_FeedBack  AND GVL_IO.dw_T05_EL1918.iSafetyFlap_Ch1 AND GVL_IO.dw_T05_EL1918.iSafetyFlap_Ch2 ,PT:= T#300MS);
+GVL_Master.iAccessDoorFlag := tofResetSafety[0].Q;
+GVL_Master.iEstopFlag:= GVL_IO.dw_T04_EL1918.iEStop_HMI_Ch1 AND GVL_IO.dw_T04_EL1918.iEStop_HMI_Ch2;     
+
+GVL_IO.dw_SAFETY.bAirPressureOK:= GVL_IO.dw_T12_EL3058.iMainAirPressure>12000;
+
+GVL_IO.dw_SAFETY.bPLCNoAllarm := bPlcNoSafety;
+]]></ST>
+    </Implementation>
+    <Action Name="ACT_AirReset" Id="{ebf5f432-9067-494f-8c31-9c3f775e70e2}">
+      <Implementation>
+        <ST><![CDATA[// Air Suply
+
+fAirRead := 0.0003 * (INT_TO_REAL(GVL_IO.dw_T12_EL3058.iMainAirPressure)); 
+GVL_IO.dw_SAFETY.bAirPressureOK := fAirRead>= 4.3;
+
+IF GVL_IO.dw_T04_EL1918.iResetButton THEN
+	bResetAirFlag:= TRUE;
+ELSIF tonDelAirReset[2].Q THEN
+    bResetAirFlag:= FALSE;	
+END_IF
+
+tonDelAirReset[1](IN:=GVL_IO.dw_SAFETY.bSafetyEstopDoorOK AND bResetAirFlag,PT:=T#200MS);
+tonDelAirReset[2](IN:=tonDelAirReset[1].Q,PT:=T#100MS);
+GVL_IO.dw_SAFETY.bResetAir := tonDelAirReset[1].Q;
+
+
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_Init" Id="{7861e408-5aab-4c2b-baf8-923cf80f508a}">
+      <Implementation>
+        <ST><![CDATA[IF stMachineStatus.bSystemInitialising AND GVL_IO.dw_SAFETY.bSafetyDoorLocked THEN
+	bMachineHoming := TRUE;
+ELSE
+	bMachineHoming := FALSE;
+END_IF
+
+rtrigHomeStation(CLK:= bMachineHoming AND GVL_IO.dw_SAFETY.bSafety_StatusOK);
+
+IF rtrigHomeStation.Q THEN
+   IF NOT GVL_Master.stStationSruct[1].bStationHomed THEN
+      GVL_Master.stStationSruct[1].bStationHomingRequest := TRUE; 
+   END_IF 
+   IF NOT GVL_Master.stStationSruct[2].bStationHomed THEN
+      GVL_Master.stStationSruct[2].bStationHomingRequest := TRUE;
+   END_IF
+   IF NOT GVL_Master.stStationSruct[3].bStationHomed THEN
+      GVL_Master.stStationSruct[3].bStationHomingRequest := TRUE;
+   END_IF    
+   IF NOT GVL_Master.stStationSruct[4].bStationHomed THEN
+      GVL_Master.stStationSruct[4].bStationHomingRequest := TRUE;
+   END_IF    
+END_IF
+IF GVL_Master.stStationSruct[1].bStationHomed THEN
+      GVL_Master.stStationSruct[1].bStationHomingRequest := FALSE;
+END_IF	  
+IF GVL_Master.stStationSruct[2].bStationHomed THEN
+      GVL_Master.stStationSruct[2].bStationHomingRequest := FALSE;
+END_IF	  
+IF GVL_Master.stStationSruct[3].bStationHomed THEN
+      GVL_Master.stStationSruct[3].bStationHomingRequest := FALSE;
+END_IF	  
+IF GVL_Master.stStationSruct[4].bStationHomed THEN
+      GVL_Master.stStationSruct[4].bStationHomingRequest := FALSE;
+END_IF	  
+
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_LinkIO" Id="{82f3ef60-eb4b-41c3-93e3-546098a5bbfa}">
+      <Implementation>
+        <ST><![CDATA[GVL_IO.dw_SAFETY.bLockDoorSafety :=  bLockDoor OR bManLockDoor ;   // bPartPrinting OR GVL_IO.dw_B15_MDU1000.bStatBusyPrint;
+
+// Auto Cycle - closed door
+tofResetSafety[1](IN:=stMachineStatus.bSystemReadyToStart,PT:= T#100MS);
+bLockDoor := stMachineStatus.bSystemAutoCycle OR btestclosedoor OR tofResetSafety[1].Q OR bDoorLock_DukaneHoming OR (GVL_Master.stMachineStatus.bManualMode AND Main_Nest.bManualLockDoor);
+
+IF stButtonsLamps.bStartButtonRisingEdge THEN
+	btestclosedoor := TRUE;
+ELSIF stButtonsLamps.bStopButtonFallingEdge THEN
+	btestclosedoor := FALSE;
+END_IF
+
+
+// Allarm Safety Off
+tofAllarmSignal(IN:= stMachineStatus.bSystemAutoCycle,PT:= T#500MS);
+tonAllarmSignal(IN:= stMachineStatus.bSystemAutoCycle AND(NOT stMasterControl.bNoStationImmediateFault),PT:=T#250MS);
+rtrigAllarmSignal(CLK:= tofAllarmSignal.Q AND NOT stMasterControl.bNoStationImmediateFault);   // tonAllarmSignal.Q);
+rtrigAllarmError(CLK:= (NOT stMasterControl.bNoStationImmediateFault) OR (NOT stMasterControl.bNoMachineImmediateFault) OR (NOT stMasterControl.bNoCycleStopFault) );
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_ResetDukane" Id="{d5cf97ef-5c83-40da-b07f-422a4db641e1}">
+      <Implementation>
+        <ST><![CDATA[IF GVL_IO.dw_SAFETY.bSafetyEstopDoorPresOK AND GVL_IO.dw_T08_EL1889.iDukane_Home_ProgStatOut_1 THEN
+	bDoorLock_DukaneHoming := TRUE;
+ELSE 
+    bDoorLock_DukaneHoming := FALSE;	
+END_IF
+
+IF GVL_IO.dw_SAFETY.bSafetyEstopDorrPresLoc AND  GVL_IO.dw_T08_EL1889.iDukane_Home_ProgStatOut_1 THEN
+	bDukaneHoming := TRUE;
+ELSE
+    bDukaneHoming := FALSE;	
+END_IF
+
+
+IF bDukaneHoming THEN
+	GVL_IO.dw_T10_EL2809.qDukane_RelayActiveaWeldCycle := TRUE;
+	ELSE
+	GVL_IO.dw_T10_EL2809.qDukane_RelayActiveaWeldCycle := FALSE;	
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <LineIds Name="PRG_Safety">
+      <LineId Id="203" Count="2" />
+      <LineId Id="320" Count="0" />
+      <LineId Id="207" Count="18" />
+      <LineId Id="257" Count="0" />
+      <LineId Id="226" Count="5" />
+      <LineId Id="68" Count="0" />
+      <LineId Id="287" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_Safety.ACT_AirReset">
+      <LineId Id="2" Count="14" />
+      <LineId Id="21" Count="0" />
+      <LineId Id="19" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_Safety.ACT_Init">
+      <LineId Id="2" Count="34" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_Safety.ACT_LinkIO">
+      <LineId Id="4" Count="0" />
+      <LineId Id="6" Count="1" />
+      <LineId Id="10" Count="0" />
+      <LineId Id="8" Count="0" />
+      <LineId Id="17" Count="2" />
+      <LineId Id="21" Count="1" />
+      <LineId Id="20" Count="0" />
+      <LineId Id="14" Count="1" />
+      <LineId Id="12" Count="0" />
+      <LineId Id="16" Count="0" />
+      <LineId Id="13" Count="0" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="5" Count="0" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_Safety.ACT_ResetDukane">
+      <LineId Id="1" Count="1" />
+      <LineId Id="4" Count="1" />
+      <LineId Id="3" Count="0" />
+      <LineId Id="7" Count="0" />
+      <LineId Id="6" Count="0" />
+      <LineId Id="8" Count="0" />
+      <LineId Id="10" Count="1" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="13" Count="1" />
+      <LineId Id="12" Count="0" />
+      <LineId Id="15" Count="0" />
+      <LineId Id="17" Count="1" />
+      <LineId Id="16" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

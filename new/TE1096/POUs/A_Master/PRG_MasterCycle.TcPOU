@@ -1,0 +1,750 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="PRG_MasterCycle" Id="{f07e87e0-ad88-45bf-a29b-2826c432fc5c}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM PRG_MasterCycle
+VAR
+
+// 
+	 tonSeqTimer           : ARRAY [1..20] OF Tc2_Standard.TON;
+	 rtrigSeqTrig          : ARRAY [1..20] OF Tc2_Standard.R_TRIG;
+	 ftrigSeqTrig          : ARRAY [1..20] OF Tc2_Standard.F_TRIG;	
+     bSystemPressure       : BOOL;
+	 bTwoHandsOnMaster     : BOOL;
+	 bCycleResetRequest    : BOOL;
+
+//------------------------------------------------------------------------------------------------------------//
+	   bFirstScan 					: BOOL := TRUE; //PLC first scan flag
+	   bStateChanged				: BOOL;		//Manager state has changed
+	   A_ManagerRef				    : ST_StationControlStruct; 	//Manager structure
+       fbUpdateStateMonitor		    : FB_UpdateStateMonitor;	//Aux function for updating State Buffer
+	   sStateDescription			: STRING;	//Manager state description
+	   sStateMonitor				: ARRAY[0..N_STATE_MONITOR_LENGTH - 1] OF STRING;	//State buffer array - contains last N states of the module
+	   
+	   rtrigStationAborted			: TC2_Standard.R_TRIG; 	//Program aborted one-shot
+	   //rtrigFirstScanNest           : Tc2_Standard.R_TRIG;  //First scan trigger 
+//------------------------------------------------------------------------------------------------------------//	
+
+
+	tofEnableTwoHands: Tof;
+	//r_trigAllowToMove: R_TRIG;
+	//Modification 26/05/25 Sebastian Ulloa Init
+	rOneCyclePerTime		: RS;
+	rTwoHandsOnMasterInit	: R_Trig;
+	fTwoHandsOnMasterEnd	: F_Trig;
+	//Modification 26/05/25 Sebastian Ulloa End
+
+		//oldschoo1
+	tonTwoHandsSignal		:TC2_Standard.TON;
+	rtrigTwoHandsSignal		:TC2_Standard.R_TRIG;	
+	
+	
+END_VAR
+VAR_IN_OUT
+	 stStationStruct       : ST_StandardStationStruct;
+END_VAR
+VAR CONSTANT
+	  N_STATE_MONITOR_LENGTH		: INT := 20;	//State buffer length	
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//Actions
+ACT_IO();
+ACT_TimeTrig();
+
+
+IF rtrigSeqTrig[13].Q OR rtrigSeqTrig[14].Q OR rtrigSeqTrig[15].Q OR rtrigSeqTrig[5].Q THEN
+	stStationStruct.nState := 100;
+END_IF
+
+
+
+
+
+CASE stStationStruct.nState OF
+100: 
+IF bStateChanged THEN
+   sStateDescription:='RESET Machine - Waiting for signal';
+END_IF
+   GVL_Master.stStationSruct[1].bStationRequest := FALSE;
+   GVL_Master.stStationSruct[2].bStationRequest := FALSE;
+   GVL_Master.stStationSruct[3].bStationRequest := FALSE;
+   GVL_Master.stStationSruct[4].bStationRequest := FALSE;
+   
+   GVL_Master.stStationSruct[1].bStationInitRequest := FALSE; // Table  
+   GVL_Master.stStationSruct[2].bStationInitRequest := FALSE; // Dukane
+   GVL_Master.stStationSruct[3].bStationInitRequest := FALSE; // Camera
+   GVL_Master.stStationSruct[4].bStationInitRequest := FALSE; // Nest
+   
+   GVL_Master.stStationSruct[1].bStationAcknowledge := FALSE;
+   GVL_Master.stStationSruct[2].bStationAcknowledge := FALSE;
+   GVL_Master.stStationSruct[3].bStationAcknowledge := FALSE;
+   GVL_Master.stStationSruct[4].bStationAcknowledge := FALSE;
+   
+   bCycleResetRequest := FALSE;
+   
+// Rset Ducane
+IF stMachineStatus.bSystemInitialising AND bSystemPressure THEN
+   stStationStruct.nState:= 120;
+END_IF
+120:
+IF bStateChanged THEN
+   sStateDescription:='Homeing - Dukane';
+END_IF
+   GVL_Master.stStationSruct[2].bStationInitRequest := TRUE; // Dukane
+   GVL_Master.stStationSruct[3].bStationInitRequest := TRUE; // Camera
+   GVL_Master.stStationSruct[4].bStationInitRequest := TRUE; // Nest
+IF GVL_Master.stStationSruct[2].bStationInitDone THEN
+   GVL_Master.stStationSruct[2].bStationInitRequest := FALSE;
+   stStationStruct.nState:= 140;
+   // ELSIF is HOMED
+   
+END_IF
+140:
+IF bStateChanged THEN
+   sStateDescription:='Aknowledge Station Homed';
+END_IF
+IF GVL_Master.stStationSruct[2].bStationInitDone THEN
+   GVL_Master.stStationSruct[2].bStationAcknowledge := TRUE;
+   stStationStruct.nState:= 160;
+END_IF
+160: 
+IF bStateChanged THEN
+   sStateDescription:='Station Dukane Homed';
+END_IF
+IF NOT GVL_Master.stStationSruct[2].bStationHomed THEN
+   GVL_Master.stStationSruct[2].bStationAcknowledge := FALSE;
+   stStationStruct.nState:= 200;
+END_IF
+200:
+IF bStateChanged THEN
+   sStateDescription:='Aknowlede - Nest';
+END_IF
+IF GVL_Master.stStationSruct[4].bStationInitDone THEN
+   GVL_Master.stStationSruct[4].bStationAcknowledge := TRUE;
+   stStationStruct.nState:= 220;
+END_IF
+220: 
+IF bStateChanged THEN
+   sStateDescription:='Station Nest Homed';
+END_IF
+IF GVL_Master.stStationSruct[4].bStationHomed THEN
+   GVL_Master.stStationSruct[4].bStationAcknowledge := FALSE;
+   stStationStruct.nState:= 240;
+END_IF
+240:
+IF bStateChanged THEN
+   sStateDescription:='Aknowlede - Camera';
+END_IF
+IF GVL_Master.stStationSruct[3].bStationInitDone THEN
+   GVL_Master.stStationSruct[3].bStationAcknowledge := TRUE;
+   stStationStruct.nState:= 260;
+END_IF
+260:
+IF bStateChanged THEN
+   sStateDescription:='Station Nest Homed';
+END_IF
+IF GVL_Master.stStationSruct[3].bStationHomed THEN
+   GVL_Master.stStationSruct[3].bStationAcknowledge := FALSE;
+   stStationStruct.nState:= 300;
+END_IF
+300:
+// Reset Table
+IF bStateChanged THEN
+   sStateDescription:='Homing - Table';
+END_IF
+IF GVL_Master.stStationSruct[2].bStationHomed AND GVL_Master.stStationSruct[3].bStationHomed AND GVL_Master.stStationSruct[4].bStationHomed THEN
+   GVL_Master.stStationSruct[1].bStationInitRequest := TRUE;
+END_IF   
+IF GVL_Master.stStationSruct[1].bStationInitDone THEN
+   GVL_Master.stStationSruct[1].bStationInitRequest := FALSE;
+   stStationStruct.nState:= 400;
+END_IF
+400:
+IF bStateChanged THEN
+   sStateDescription:='Aknowledge - Table';
+END_IF
+IF  GVL_Master.stStationSruct[1].bStationInitDone THEN
+    GVL_Master.stStationSruct[1].bStationAcknowledge := TRUE;
+	stStationStruct.nState:= 450;
+END_IF
+450:
+IF bStateChanged THEN
+   sStateDescription:='Homing - Table - Done';
+END_IF
+IF  GVL_Master.stStationSruct[1].bStationHomed THEN
+    GVL_Master.stStationSruct[1].bStationAcknowledge := FALSE;
+	stStationStruct.nState:= 470;
+END_IF
+470:
+IF bStateChanged THEN
+   sStateDescription:='Homing - All Station - Done';
+END_IF
+
+IF  stMasterControl.bAllStationsHomed THEN
+    GVL_Master.stStationSruct[1].bStationAcknowledge := FALSE;
+	GVL_Master.stStationSruct[2].bStationAcknowledge := FALSE;
+	GVL_Master.stStationSruct[3].bStationAcknowledge := FALSE;
+	GVL_Master.stStationSruct[4].bStationAcknowledge := FALSE;
+	GVL_Master.stStationSruct[1].bStationInitRequest := FALSE;
+	GVL_Master.stStationSruct[2].bStationInitRequest := FALSE;
+	GVL_Master.stStationSruct[3].bStationInitRequest := FALSE;
+	GVL_Master.stStationSruct[4].bStationInitRequest := FALSE;
+	stStationStruct.nState:= 500;
+END_IF
+
+500:
+IF bStateChanged THEN
+   sStateDescription:='All Stations Homed';
+END_IF
+IF GVL_Master.stStationSruct[1].bStationHomed AND GVL_Master.stStationSruct[2].bStationHomed AND
+   GVL_Master.stStationSruct[3].bStationHomed AND GVL_Master.stStationSruct[4].bStationHomed THEN
+stStationStruct.nState:= 1000;
+END_IF
+//============== Homed ========================================================
+1000:
+IF bStateChanged THEN
+   sStateDescription:='Ready To Start';
+END_IF
+IF stMachineStatus.bImmediateStopped OR stMachineStatus.bImmediateFault OR stMachineStatus.bCycleStopFault THEN
+	stStationStruct.nState:= 100;
+ELSIF 	stMachineStatus.bSystemAutoCycle THEN
+	stStationStruct.nState:= 1002;
+ELSIF stStationStruct.bStationManualRequest THEN
+    stStationStruct.nState:= 4000;	
+END_IF
+
+
+//============== Auto Cycle ====================================================
+1002:
+IF bStateChanged THEN
+   sStateDescription:='Check before - Auto Cycle';
+END_IF
+IF stMachineStatus.bImmediateStopped OR stMachineStatus.bImmediateFault OR stMachineStatus.bCycleStopFault THEN
+	stStationStruct.nState:= 100;
+ELSE
+     stStationStruct.nState:= 1004;	
+END_IF
+1004:
+IF bStateChanged THEN
+   sStateDescription:='Check before - Process Part';
+END_IF
+IF (GVL_HMI.dwNest[nTablProcesPos].nNestCode = 1) THEN
+	GVL_Master.stStationSruct[2].bStationRequest := TRUE;
+ELSE
+    stStationStruct.nState:= 1006;	
+END_IF	
+IF GVL_Master.stStationSruct[2].bStationInProgress THEN
+   GVL_Master.stStationSruct[2].bStationRequest := FALSE;
+   stStationStruct.nState:= 1006;
+END_IF
+1006:
+IF bStateChanged THEN
+   sStateDescription:='Check before - Inspection Part';
+END_IF
+IF GVL_HMI.dwNest[nTablScanPos].bNestPartProced AND GVL_HMI.dwNest[nTablScanPos].bNestPartScan THEN
+	 stStationStruct.nState:= 1008;
+ELSIF GVL_HMI.dwNest[nTablScanPos].bNestPartProced AND NOT GVL_HMI.dwNest[nTablScanPos].bNestPartScan AND (GVL_HMI.dwNest[nTablProcesPos].nNestCode = 4) THEN
+	GVL_Master.stStationSruct[3].bStationRequest := TRUE;
+	stStationStruct.nState:= 1007;
+ELSIF GVL_HMI.dwNest[nTablScanPos].bNestPartProced AND NOT GVL_HMI.dwNest[nTablScanPos].bNestPartScan AND (GVL_HMI.dwNest[nTablProcesPos].nNestCode = 5) THEN
+	stStationStruct.nState:= 1008;	
+ELSIF GVL_HMI.dwNest[nTablScanPos].nNestCode = 0 THEN
+	stStationStruct.nState:= 1008;
+ELSIF GVL_HMI.dwNest[nTablScanPos].nNestCode = 1 THEN
+	GVL_HMI.dwNest[nTablScanPos].nNestCode := 5;	
+    GVL_HMI.dwNest[nTablScanPos].nReasonCode := 5; // Part Not Welded	
+	stStationStruct.nState:= 1008;
+ELSIF (* NOT GVL_HMI.dwNest[nTablScanPos].bNestPartProced AND *)((GVL_HMI.dwNest[nTablScanPos].nNestCode = 5) OR (GVL_HMI.dwNest[nTablScanPos].nNestCode = 4)) THEN
+	GVL_HMI.dwNest[nTablScanPos].nNestCode := 5;	
+    GVL_HMI.dwNest[nTablScanPos].nReasonCode := 4; // Part Not Welded	
+    stStationStruct.nState:= 1008;    	
+END_IF
+
+1007:
+IF bStateChanged THEN
+   sStateDescription:='Check before - Inspection Part in Progress';
+END_IF
+IF GVL_Master.stStationSruct[3].bStationInProgress THEN
+   GVL_Master.stStationSruct[3].bStationRequest := FALSE;
+   stStationStruct.nState:= 1008;
+END_IF
+1008:
+IF bStateChanged THEN
+   sStateDescription:='Waiting for Finishing Pre Auto Cycle';
+END_IF
+IF GVL_Master.stStationSruct[2].bStationNotMoving AND GVL_Master.stStationSruct[3].bStationNotMoving AND GVL_Master.stStationSruct[4].bStationNotMoving THEN
+	stStationStruct.nState:= 1010;
+	GVL_HMI.bFailedPart_OpenDialog	:=	FALSE;
+	GVL_HMI.bFailedPart_Confirmation	:=	FALSE;
+	GVL_HMI.bGoodPart_OpenDialog	:=	FALSE;
+	//GVL_HMI.bGoodPart_Confirmation	:=	FALSE; Modification 26/05/25 Sebastian Ulloa (No acknowledge in good parts)
+END_IF
+
+1010:
+	IF bStateChanged THEN sStateDescription:='Auto Cycle'; END_IF
+	(*
+	IF tofEnableTwoHands.q AND//r_trigAllowToMove.Q AND
+	((GVL_HMI.dwNest[nTablLoadPos].nNestCode=1) OR (GVL_HMI.dwNest[nTablLoadPos].nNestCode=0))
+	AND	
+	NOT (GVL_HMI.bFailedPart_OpenDialog OR
+	GVL_HMI.bFailedPart_Confirmation) AND
+	NOT (GVL_HMI.bGoodPart_OpenDialog 
+	(*OR GVL_HMI.bGoodPart_Confirmation Modification 26/05/25 Sebastian Ulloa (No acknowledge in good parts)*))
+			THEN
+				stStationStruct.nState:= 1060;
+	ELSIF tofEnableTwoHands.q AND //r_trigAllowToMove.Q AND
+		((GVL_HMI.dwNest[nTablLoadPos].nNestCode=4) OR (GVL_HMI.dwNest[nTablLoadPos].nNestCode=5)) 
+			THEN	
+				stStationStruct.nState:= 1010;	--- lol 
+	END_IF
+	*)
+		
+	//oldschoo1
+	IF 		((GVL_HMI.dwNest[nTablLoadPos].nNestCode=1) OR (GVL_HMI.dwNest[nTablLoadPos].nNestCode=0))AND	
+			NOT (GVL_HMI.bFailedPart_OpenDialog OR GVL_HMI.bFailedPart_Confirmation) 				  AND
+			NOT  GVL_HMI.bGoodPart_OpenDialog
+			THEN
+				IF rtrigTwoHandsSignal.q THEN
+				stStationStruct.nState:= 1060;
+				END_IF	
+	END_IF
+			
+	//Exit if stop conditions
+	IF stMachineStatus.bImmediateStopped OR stMachineStatus.bImmediateFault OR stMachineStatus.bCycleStopFault THEN
+		stStationStruct.nState:= 100;
+	ELSIF 	stMachineStatus.bSystemStopping THEN
+		GVL_Master.stStationSruct[1].bStationStopRequest := TRUE;
+		GVL_Master.stStationSruct[2].bStationStopRequest := TRUE;
+		GVL_Master.stStationSruct[3].bStationStopRequest := TRUE;
+		GVL_Master.stStationSruct[4].bStationStopRequest := TRUE; 
+		stStationStruct.nState:= 1000;
+	END_IF
+
+1060:
+IF bStateChanged THEN
+   sStateDescription:='Check Conditions of the Nests';
+END_IF
+IF ((GVL_HMI.dwNest[nTablProcesPos].nNestCode = 0) AND NOT GVL_HMI.dwNest[nTablProcesPos].bNestPartProced) AND ((GVL_HMI.dwNest[nTablScanPos].nNestCode = 0) AND NOT GVL_HMI.dwNest[nTablScanPos].bNestPartScan) THEN
+    stStationStruct.nState:= 1200;
+ELSIF GVL_HMI.dwNest[nTablProcesPos].bNestPartProced AND ((GVL_HMI.dwNest[nTablScanPos].nNestCode = 0) AND NOT GVL_HMI.dwNest[nTablScanPos].bNestPartScan) THEN
+    stStationStruct.nState:= 1200;
+ELSIF ((GVL_HMI.dwNest[nTablProcesPos].nNestCode = 0) AND NOT GVL_HMI.dwNest[nTablProcesPos].bNestPartProced) AND (GVL_HMI.dwNest[nTablScanPos].bNestPartScan) THEN
+    stStationStruct.nState:= 1200;
+ELSIF (GVL_HMI.dwNest[nTablProcesPos].nNestCode = 0) AND ((GVL_HMI.dwNest[nTablScanPos].nNestCode = 4) OR (GVL_HMI.dwNest[nTablScanPos].nNestCode = 5)) THEN
+    stStationStruct.nState:= 1200;	
+ELSIF GVL_HMI.dwNest[nTablProcesPos].bNestPartProced AND (GVL_HMI.dwNest[nTablScanPos].bNestPartScan) THEN
+    stStationStruct.nState:= 1200;
+ELSIF (GVL_HMI.dwNest[nTablProcesPos].nNestCode = 1) AND (GVL_HMI.dwNest[nTablScanPos].bNestPartScan) THEN	
+	 stStationStruct.nState:= 1100;
+ELSIF (GVL_HMI.dwNest[nTablProcesPos].nNestCode = 1) AND NOT (GVL_HMI.dwNest[nTablScanPos].bNestPartScan) THEN	
+	 stStationStruct.nState:= 1100;	 
+ELSE 
+	stStationStruct.nState:= 1100;
+END_IF
+1100:
+IF bStateChanged THEN
+   sStateDescription:='Check Unloading Nest';
+END_IF
+IF GVL_HMI.dwNest[nTablUnloadPos].bNestEmpty THEN
+	stStationStruct.nState:= 1120;
+END_IF
+1120:
+IF bStateChanged THEN
+   sStateDescription:='Check Camera';
+END_IF
+IF GVL_HMI.dwNest[nTablScanPos].bNestPartScan AND  (GVL_HMI.dwNest[nTablScanPos].nNestCode = 4 OR GVL_HMI.dwNest[nTablScanPos].nNestCode = 5) THEN
+	stStationStruct.nState:= 1140;
+ELSIF NOT GVL_HMI.dwNest[nTablScanPos].bNestPartScan AND GVL_HMI.dwNest[nTablScanPos].nNestCode = 4 THEN
+	stStationStruct.nState:= 1130;
+ELSIF NOT GVL_HMI.dwNest[nTablScanPos].bNestPartScan AND GVL_HMI.dwNest[nTablScanPos].nNestCode = 5 THEN
+	stStationStruct.nState:= 1140;
+ELSIF GVL_HMI.dwNest[nTablScanPos].nNestCode = 1 OR GVL_HMI.dwNest[nTablScanPos].nNestCode = 0 OR GVL_HMI.dwNest[nTablScanPos].nNestCode = 3 THEN
+	stStationStruct.nState:= 1140;
+END_IF
+
+1130:
+IF bStateChanged THEN
+   sStateDescription:='Trigger Camera';
+END_IF
+GVL_Master.stStationSruct[3].bStationRequest := TRUE;
+IF GVL_Master.stStationSruct[3].bStationInProgress THEN
+   GVL_Master.stStationSruct[3].bStationRequest := FALSE;
+   stStationStruct.nState:= 1140;
+END_IF
+1140:
+IF bStateChanged THEN
+   sStateDescription:='Check Dukane';
+END_IF
+IF GVL_HMI.dwNest[nTablProcesPos].nNestCode = 2 OR GVL_HMI.dwNest[nTablProcesPos].nNestCode = 0 OR GVL_HMI.dwNest[nTablProcesPos].nNestCode = 4 OR GVL_HMI.dwNest[nTablProcesPos].nNestCode = 5 THEN
+	stStationStruct.nState:= 1190;
+ELSIF GVL_HMI.dwNest[nTablProcesPos].nNestCode = 1 THEN
+	stStationStruct.nState:= 1150;
+END_IF
+
+1150:
+IF bStateChanged THEN
+   sStateDescription:='Trigger Dukane';
+END_IF
+GVL_Master.stStationSruct[2].bStationRequest := TRUE;
+IF GVL_Master.stStationSruct[2].bStationInProgress THEN
+   GVL_Master.stStationSruct[2].bStationRequest := FALSE;
+   stStationStruct.nState:= 1160;
+END_IF
+1160:
+IF bStateChanged THEN
+   sStateDescription:='Check if Nest Done';
+END_IF
+IF GVL_Master.stStationSruct[4].bStationNotMoving AND NOT GVL_Master.stStationSruct[2].bStationInProgress THEN
+   stStationStruct.nState:= 1190;
+ELSIF NOT GVL_Master.stStationSruct[4].bStationNotMoving AND NOT GVL_Master.stStationSruct[2].bStationInProgress THEN
+   stStationStruct.nState:= 1170;
+ELSIF NOT GVL_Master.stStationSruct[4].bStationNotMoving AND GVL_Master.stStationSruct[2].bStationInProgress THEN
+   stStationStruct.nState:= 1180;
+END_IF
+1170:
+IF bStateChanged THEN
+   sStateDescription:='Nest Trigger In error';
+END_IF
+   stStationStruct.nState:= 9000;
+1180:
+IF bStateChanged THEN
+   sStateDescription:='Finish Cycle with Dukane';
+END_IF
+IF GVL_Master.stStationSruct[4].bStationNotMoving AND NOT GVL_Master.stStationSruct[2].bStationInProgress THEN
+   stStationStruct.nState:= 1190;
+END_IF
+1190:
+IF bStateChanged THEN
+   sStateDescription:='Wait for Stations Done';
+END_IF
+GVL_Master.stStationSruct[1].bStationRequest := FALSE;
+GVL_Master.stStationSruct[2].bStationRequest := FALSE;
+GVL_Master.stStationSruct[3].bStationRequest := FALSE;
+GVL_Master.stStationSruct[4].bStationRequest := FALSE;
+IF GVL_Master.stStationSruct[2].bStationNotMoving AND GVL_Master.stStationSruct[3].bStationNotMoving AND GVL_Master.stStationSruct[4].bStationNotMoving 
+//AND rtrigTwoHandsSignal.q ---o1
+THEN
+ 
+   stStationStruct.nState:= 1200;
+   //stStationStruct.nState:= 1195;
+END_IF
+1195:
+IF bStateChanged THEN
+   sStateDescription:='Go Back to Start';
+END_IF
+ stStationStruct.nState:= 1010;
+
+1200: 
+IF bStateChanged THEN
+   sStateDescription:='Move Table';
+END_IF
+ GVL_Master.stStationSruct[1].bStationRequest := TRUE;
+IF  GVL_Master.stStationSruct[1].bStationInProgress THEN
+    stStationStruct.nState:= 1220;
+END_IF
+1220:
+IF bStateChanged THEN
+   sStateDescription:='Table In Progress';
+END_IF
+ GVL_Master.stStationSruct[1].bStationRequest := FALSE;
+IF NOT  GVL_Master.stStationSruct[1].bStationRequest THEN
+	stStationStruct.nState:= 1240;
+END_IF
+1240:
+IF bStateChanged THEN
+   sStateDescription:='Waiting Table finished';
+END_IF
+IF GVL_Master.stStationSruct[1].bStationNotMoving AND tonSeqTimer[1].Q THEN
+stStationStruct.nState:= 1300;
+END_IF
+1300: 
+IF bStateChanged THEN
+   sStateDescription:='Check if Camera do job';
+END_IF
+IF GVL_HMI.dwNest[nTablScanPos].bNestPartScan AND  (GVL_HMI.dwNest[nTablScanPos].nNestCode = 4 OR GVL_HMI.dwNest[nTablScanPos].nNestCode = 5) THEN
+	stStationStruct.nState:= 1330;
+ELSIF NOT GVL_HMI.dwNest[nTablScanPos].bNestPartScan AND GVL_HMI.dwNest[nTablScanPos].nNestCode = 4 THEN
+	stStationStruct.nState:= 1310;
+ELSIF NOT GVL_HMI.dwNest[nTablScanPos].bNestPartScan AND GVL_HMI.dwNest[nTablScanPos].nNestCode = 5 THEN
+	stStationStruct.nState:= 1330;
+ELSIF GVL_HMI.dwNest[nTablScanPos].nNestCode = 1 OR GVL_HMI.dwNest[nTablScanPos].nNestCode = 0 OR GVL_HMI.dwNest[nTablScanPos].nNestCode = 3 THEN
+	stStationStruct.nState:= 1330;
+END_IF
+1310:
+IF bStateChanged THEN
+   sStateDescription:='Trigger Camera';
+END_IF
+GVL_Master.stStationSruct[3].bStationRequest := TRUE;
+IF GVL_Master.stStationSruct[3].bStationInProgress THEN
+	stStationStruct.nState:= 1320;
+END_IF
+1320:
+IF bStateChanged THEN
+   sStateDescription:='UnTrigger Camera';
+END_IF
+GVL_Master.stStationSruct[3].bStationRequest := FALSE;
+IF GVL_Master.stStationSruct[3].bStationInProgress THEN
+   stStationStruct.nState:= 1330;
+END_IF
+1330:
+IF bStateChanged THEN
+   sStateDescription:='Check Dukane';
+END_IF
+IF GVL_HMI.dwNest[nTablProcesPos].nNestCode = 2 OR GVL_HMI.dwNest[nTablProcesPos].nNestCode = 0 OR GVL_HMI.dwNest[nTablProcesPos].nNestCode = 4 OR GVL_HMI.dwNest[nTablProcesPos].nNestCode = 5 THEN
+	stStationStruct.nState:= 1360;
+ELSIF GVL_HMI.dwNest[nTablProcesPos].nNestCode = 1 THEN
+	stStationStruct.nState:= 1340;
+END_IF
+1340:
+IF bStateChanged THEN
+   sStateDescription:='Trigger Dukane';
+END_IF
+GVL_Master.stStationSruct[2].bStationRequest := TRUE;
+IF GVL_Master.stStationSruct[2].bStationInProgress  THEN
+	stStationStruct.nState:= 1350;
+END_IF
+1350:
+IF bStateChanged THEN
+   sStateDescription:='Dukane In Progress';
+END_IF
+GVL_Master.stStationSruct[2].bStationRequest := FALSE;
+IF GVL_Master.stStationSruct[2].bStationInProgress THEN
+	stStationStruct.nState:= 1360;
+END_IF
+1360:
+IF bStateChanged THEN
+   sStateDescription:='Waiting for Finished';
+END_IF
+IF GVL_Master.stStationSruct[2].bStationNotMoving AND GVL_Master.stStationSruct[4].bStationNotMoving THEN
+	stStationStruct.nState:= 1400;
+END_IF
+1400:
+IF bStateChanged THEN
+   sStateDescription:='Clear all Tags';
+END_IF
+GVL_Master.stStationSruct[1].bStationRequest := FALSE;
+GVL_Master.stStationSruct[2].bStationRequest := FALSE;
+GVL_Master.stStationSruct[3].bStationRequest := FALSE;
+GVL_Master.stStationSruct[4].bStationRequest := FALSE;
+IF GVL_Master.stStationSruct[2].bStationNotMoving AND GVL_Master.stStationSruct[3].bStationNotMoving AND GVL_Master.stStationSruct[4].bStationNotMoving THEN
+   stStationStruct.nState:= 1450;
+END_IF
+1450:
+IF bStateChanged THEN
+   sStateDescription:='Check Cycle Conditions';
+END_IF
+IF stMachineStatus.bImmediateStopped OR stMachineStatus.bImmediateFault OR stMachineStatus.bCycleStopFault THEN
+	stStationStruct.nState:= 100;
+ELSIF 	stMachineStatus.bSystemAutoCycle THEN
+	stStationStruct.nState:= 1010;
+ELSIF stMachineStatus.bSystemStopping THEN
+    stStationStruct.nState:= 1470;
+ELSIF stMachineStatus.bCycleStopped OR stMachineStatus.bSystemInitialising THEN
+    stStationStruct.nState:= 1470;
+END_IF
+1470:
+IF bStateChanged THEN
+   sStateDescription:='Stopping';
+END_IF
+GVL_Master.stStationSruct[1].bStationStopRequest := TRUE;
+GVL_Master.stStationSruct[2].bStationStopRequest := TRUE;
+GVL_Master.stStationSruct[3].bStationStopRequest := TRUE;
+GVL_Master.stStationSruct[4].bStationStopRequest := TRUE;
+IF GVL_Master.stStationSruct[1].bStationCycleStopped AND GVL_Master.stStationSruct[2].bStationCycleStopped AND GVL_Master.stStationSruct[3].bStationCycleStopped AND GVL_Master.stStationSruct[4].bStationCycleStopped THEN
+   stStationStruct.nState:= 1000;
+END_IF
+
+
+//========== Manual Mode ========================================================
+4000:
+IF bStateChanged THEN
+   sStateDescription:='Manual Mode';
+END_IF
+IF NOT stStationStruct.bStationManualRequest THEN
+    stStationStruct.nState:= 1000;	
+END_IF
+
+
+	
+END_CASE
+
+(*********************** STATE BUFFER ***********************)
+fbUpdateStateMonitor(	bEnable := TRUE,
+						bStateInterrupt := bFirstScan OR rtrigStationAborted.Q,
+					 	nActState := stStationStruct.nState,
+					 	bStateChanged => bStateChanged,
+					 	sStateDescr := sStateDescription,
+					 	sStateMonitor := sStateMonitor);
+						
+bFirstScan := FALSE; //Clear flag	]]></ST>
+    </Implementation>
+    <Action Name="ACT_IO" Id="{33378be1-a027-4b35-beb4-1459baa2dd21}">
+      <Implementation>
+        <ST><![CDATA[// Signals to Master 
+stStationStruct.bStationHomed          := stStationStruct.nState=1000;
+stStationStruct.bStationCycleStopped   := stStationStruct.nState = 1000;
+stStationStruct.bStationCycleCondition := stStationStruct.nState >=1010 AND stStationStruct.nState <3000;
+stStationStruct.bStationInProgress     := stStationStruct.nState >1100 AND stStationStruct.nState <3000;
+stStationStruct.bStationInProgressInit := stStationStruct.nState >100 AND stStationStruct.nState <=900;
+stStationStruct.bStationNotMoving      := stStationStruct.nState = 1010;
+stStationStruct.bStationInitDone       := stStationStruct.nState =600;
+stStationStruct.bStationWaiting        := stStationStruct.nState >1000 AND stStationStruct.nState <1010;
+
+
+
+bSystemPressure := GVL_IO.dw_SAFETY.bSafetyEstopDoorPresOK;
+
+
+(*nonsense
+bTwoHandsOnMaster := GVL_IO.dw_SAFETY.bTwoHandsOut;
+r_trigAllowToMove(clk:= bTwoHandsOnMaster AND NOT tofEnableTwoHands.Q AND NOT rOneCyclePerTime.Q1);
+tofEnableTwoHands(in:=r_trigAllowToMove.Q,pt:=T#2S);
+//Modification 26/05/25 Sebastian Ulloa Init (Only one cycle per time, even if the operator hold his hands in work position)
+rTwoHandsOnMasterInit(CLK := bTwoHandsOnMaster);
+fTwoHandsOnMasterEnd(CLK := bTwoHandsOnMaster);
+rOneCyclePerTime(SET := rTwoHandsOnMasterInit.Q, RESET1 := fTwoHandsOnMasterEnd.Q);
+//Modification 26/05/25 Sebastian Ulloa End
+*)
+
+//oldschoo1
+tonTwoHandsSignal(in:=GVL_IO.dw_SAFETY.bTwoHandsOut,pt:=T#700MS);
+rtrigTwoHandsSignal(CLK:=tonTwoHandsSignal.q);
+
+
+
+
+IF GVL_Master.stStationSruct[1].bStationCycleStopped OR GVL_Master.stStationSruct[1].bStationAbort OR (GVL_Master.stStationSruct[1].nState =100) THEN
+	GVL_Master.stStationSruct[1].bStationStopRequest := FALSE;
+END_IF
+
+IF GVL_Master.stStationSruct[2].bStationCycleStopped OR GVL_Master.stStationSruct[2].bStationAbort OR (GVL_Master.stStationSruct[2].nState =100) THEN
+	GVL_Master.stStationSruct[2].bStationStopRequest := FALSE;
+END_IF
+
+IF GVL_Master.stStationSruct[3].bStationCycleStopped OR GVL_Master.stStationSruct[3].bStationAbort OR (GVL_Master.stStationSruct[3].nState =100) THEN
+	GVL_Master.stStationSruct[3].bStationStopRequest := FALSE;
+END_IF
+
+IF GVL_Master.stStationSruct[4].bStationCycleStopped OR GVL_Master.stStationSruct[4].bStationAbort OR (GVL_Master.stStationSruct[4].nState =100) THEN
+	GVL_Master.stStationSruct[4].bStationStopRequest := FALSE;
+END_IF
+
+IF rtrigSeqTrig[1].Q  OR rtrigSeqTrig[2].Q OR rtrigSeqTrig[3].Q OR rtrigSeqTrig[4].Q THEN
+	bCycleResetRequest := TRUE;	
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_TimeTrig" Id="{55ad65b1-37a4-4be4-bac4-351affb102ba}">
+      <Implementation>
+        <ST><![CDATA[// R-Triggers
+rtrigSeqTrig[1](CLK:=(GVL_Master.stStationSruct[1].nState =100) );
+rtrigSeqTrig[2](CLK:=(GVL_Master.stStationSruct[2].nState =100) );
+rtrigSeqTrig[3](CLK:=(GVL_Master.stStationSruct[3].nState =100) );
+rtrigSeqTrig[4](CLK:=(GVL_Master.stStationSruct[4].nState =100) );
+rtrigSeqTrig[5](CLK:=bCycleResetRequest);
+rtrigSeqTrig[6](CLK:=);
+rtrigSeqTrig[7](CLK:=);
+rtrigSeqTrig[8](CLK:=);
+rtrigSeqTrig[9](CLK:=);
+rtrigSeqTrig[10](CLK:=);
+rtrigSeqTrig[11](CLK:=);
+rtrigSeqTrig[12](CLK:=);
+rtrigSeqTrig[13](CLK:=stMachineStatus.bImmediateStopped);
+rtrigSeqTrig[14](CLK:=stMachineStatus.bImmediateFault);
+rtrigSeqTrig[15](CLK:=stMachineStatus.bCycleStopFault);
+
+// F-Triggers
+ftrigSeqTrig[1](CLK:= );
+ftrigSeqTrig[2](CLK:= );
+ftrigSeqTrig[3](CLK:= );
+ftrigSeqTrig[4](CLK:= );
+ftrigSeqTrig[5](CLK:= );
+ftrigSeqTrig[6](CLK:= );
+ftrigSeqTrig[7](CLK:= );
+ftrigSeqTrig[8](CLK:= );
+ftrigSeqTrig[9](CLK:= );
+ftrigSeqTrig[10](CLK:= );
+ftrigSeqTrig[11](CLK:= );
+ftrigSeqTrig[12](CLK:= );
+ftrigSeqTrig[13](CLK:= );
+ftrigSeqTrig[14](CLK:= );
+ftrigSeqTrig[15](CLK:= );
+
+// Timers
+tonSeqTimer[1](IN:=(stStationStruct.nState = 1240),PT:=T#200MS);
+tonSeqTimer[2](IN:=,PT:=T#100MS);
+tonSeqTimer[3](IN:=,PT:=T#100MS);
+tonSeqTimer[4](IN:=,PT:=T#100MS);
+tonSeqTimer[5](IN:=,PT:=T#100MS);
+tonSeqTimer[6](IN:=,PT:=T#100MS);
+tonSeqTimer[7](IN:=,PT:=T#100MS);
+tonSeqTimer[8](IN:=,PT:=T#100MS);
+tonSeqTimer[9](IN:=,PT:=T#100MS);
+tonSeqTimer[10](IN:=,PT:=T#100MS);
+tonSeqTimer[11](IN:=,PT:=T#100MS);
+tonSeqTimer[12](IN:=,PT:=T#100MS);
+tonSeqTimer[13](IN:=,PT:=T#100MS);
+tonSeqTimer[14](IN:=,PT:=T#100MS);
+tonSeqTimer[15](IN:=,PT:=T#100MS);]]></ST>
+      </Implementation>
+    </Action>
+    <LineIds Name="PRG_MasterCycle">
+      <LineId Id="775" Count="167" />
+      <LineId Id="1291" Count="34" />
+      <LineId Id="1378" Count="2" />
+      <LineId Id="1382" Count="0" />
+      <LineId Id="1374" Count="0" />
+      <LineId Id="1381" Count="0" />
+      <LineId Id="1375" Count="0" />
+      <LineId Id="1383" Count="0" />
+      <LineId Id="1326" Count="15" />
+      <LineId Id="1416" Count="3" />
+      <LineId Id="1289" Count="1" />
+      <LineId Id="943" Count="0" />
+      <LineId Id="1502" Count="37" />
+      <LineId Id="963" Count="10" />
+      <LineId Id="1250" Count="1" />
+      <LineId Id="974" Count="243" />
+      <LineId Id="80" Count="0" />
+    </LineIds>
+    <LineIds Name="PRG_MasterCycle.ACT_IO">
+      <LineId Id="2" Count="0" />
+      <LineId Id="42" Count="6" />
+      <LineId Id="39" Count="2" />
+      <LineId Id="8" Count="0" />
+      <LineId Id="1" Count="0" />
+      <LineId Id="55" Count="18" />
+      <LineId Id="14" Count="0" />
+      <LineId Id="11" Count="0" />
+      <LineId Id="15" Count="1" />
+      <LineId Id="18" Count="0" />
+      <LineId Id="20" Count="1" />
+      <LineId Id="19" Count="0" />
+      <LineId Id="22" Count="2" />
+      <LineId Id="17" Count="0" />
+      <LineId Id="26" Count="2" />
+      <LineId Id="25" Count="0" />
+      <LineId Id="30" Count="0" />
+      <LineId Id="29" Count="0" />
+      <LineId Id="31" Count="1" />
+    </LineIds>
+    <LineIds Name="PRG_MasterCycle.ACT_TimeTrig">
+      <LineId Id="13" Count="0" />
+      <LineId Id="2" Count="0" />
+      <LineId Id="7" Count="0" />
+      <LineId Id="39" Count="9" />
+      <LineId Id="52" Count="1" />
+      <LineId Id="51" Count="0" />
+      <LineId Id="6" Count="0" />
+      <LineId Id="12" Count="0" />
+      <LineId Id="3" Count="0" />
+      <LineId Id="27" Count="3" />
+      <LineId Id="9" Count="1" />
+      <LineId Id="31" Count="7" />
+      <LineId Id="4" Count="0" />
+      <LineId Id="11" Count="0" />
+      <LineId Id="5" Count="0" />
+      <LineId Id="1" Count="0" />
+      <LineId Id="14" Count="12" />
+    </LineIds>
+  </POU>
+</TcPlcObject>
