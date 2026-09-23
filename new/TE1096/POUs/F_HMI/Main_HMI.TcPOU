@@ -3,17 +3,36 @@
   <POU Name="Main_HMI" Id="{6d2bfdfc-003c-4e02-82f1-0f5f5fe5e83e}" SpecialFunc="None">
     <Declaration><![CDATA[PROGRAM Main_HMI
 VAR
+	
+	fbWritePersistentData		:FB_WritePersistentData;
+	fWritePersistentData		: F_TRIG;
+	
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[
+      <ST><![CDATA[ACT_SavePersistentVariables();
 PRG_HMI();
 ]]></ST>
     </Implementation>
+    <Action Name="ACT_SavePersistentVariables" Id="{cefdb6b4-8666-42ec-915e-52d05413d6b5}">
+      <Implementation>
+        <ST><![CDATA[fWritePersistentData(CLK := nMainFrameNumber = 6);
+
+fbWritePersistentData(	PORT 				:= 851,
+						START 				:= fWritePersistentData.Q,);
+]]></ST>
+      </Implementation>
+    </Action>
     <LineIds Name="Main_HMI">
       <LineId Id="6" Count="0" />
       <LineId Id="5" Count="0" />
       <LineId Id="7" Count="0" />
+    </LineIds>
+    <LineIds Name="Main_HMI.ACT_SavePersistentVariables">
+      <LineId Id="3" Count="1" />
+      <LineId Id="2" Count="0" />
+      <LineId Id="5" Count="0" />
+      <LineId Id="1" Count="0" />
     </LineIds>
   </POU>
 </TcPlcObject>

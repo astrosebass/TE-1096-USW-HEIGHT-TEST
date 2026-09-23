@@ -30,12 +30,12 @@
     <HmiCommunicationRouterPort>10115</HmiCommunicationRouterPort>
     <HmiCommunicationServerAuthPort>13005</HmiCommunicationServerAuthPort>
     <HmiInitial>1.12.760.59</HmiInitial>
-    <HmiRecent>1.12.762.46</HmiRecent>
+    <HmiRecent>1.12.762.56</HmiRecent>
     <HmiServerNodeAdvancedView>False</HmiServerNodeAdvancedView>
     <HmiTmcFiles>[]</HmiTmcFiles>
     <HmiCompanyName>Tegan Innovations LTD.</HmiCompanyName>
     <HmiCompanyWebsite>https://tegan.ie/</HmiCompanyWebsite>
-    <PinVersion>True (Version 1.12.762.46)</PinVersion>
+    <PinVersion>True (Version 1.12.762.56)</PinVersion>
   </PropertyGroup>
   <PropertyGroup>
     <TwinCATHmi_Tasks>$(TcHmiDirectory)\MSBuild\Beckhoff.TwinCAT.HMI.tasks</TwinCATHmi_Tasks>

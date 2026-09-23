@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<TcSmProject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2012/07/TcSmProject" TcSmVersion="1.0" TcVersion="3.1.4024.62">
+<TcSmProject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2012/07/TcSmProject" TcSmVersion="1.0" TcVersion="3.1.4024.53">
 	<DataTypes>
 		<DataType>
 			<Name GUID="{71B58F72-0E49-50EB-B8E4-1CCD027538EC}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..8] OF BOOL</Name>
@@ -353,7 +353,7 @@
 		</System>
 		<Plc>
 			<Project GUID="{AA1FBBE6-6005-412D-843C-84B294079EF3}" Name="TE1096" PrjFilePath="TE1096\TE1096.plcproj" TmcFilePath="TE1096\TE1096.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcPath="TE1096\TE1096.tmc" TmcHash="{EC0EEC81-C1EE-651B-C3CF-89C883962DE7}">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcPath="TE1096\TE1096.tmc" TmcHash="{78E360BE-465E-39DC-6A40-672AA03C4F97}">
 					<Name>TE1096 Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="1" ContextId="1" AreaNo="16">
@@ -1270,7 +1270,7 @@ Flags]]></Comment>
 			</Project>
 		</Safety>
 		<Io>
-			<Device Id="2" DevType="111" DevFlags="#x0003" AmsPort="28674" AmsNetId="172.18.233.21.3.1" RemoteName="Device 2 (EtherCAT)" InfoImageId="2">
+			<Device Id="2" DevType="111" DevFlags="#x0003" AmsPort="28674" AmsNetId="192.168.7.75.3.1" RemoteName="Device 2 (EtherCAT)" InfoImageId="2">
 				<Name>Device 2 (EtherCAT)</Name>
 				<AddressInfo>
 					<Pnp>
@@ -2606,7 +2606,7 @@ Bit1: Value bigger/equal Limit2]]></Comment>
 					<Box Id="12" BoxType="9106" BoxFlags="#x00000020">
 						<Name>Term 12 (EL6631)</Name>
 						<ImageId>124</ImageId>
-						<EtherCAT SlaveType="5" AdsServerAddress="ac12e91502010000" FixedAdsServerNetId="true" PdiType="#x0c08" ExecIo="true" MboxDataLinkLayer="true" StateMBoxPolling="true" CycleMBoxPollingTime="0" CoeType="47" FoeType="1" VendorId="#x00000002" ProductCode="#x19e73052" RevisionNo="#x00120000" InfoDataAddr="true" InfoDataNetId="true" OwnAddrExtern="true" TimeoutStateChange1="10000" TimeoutStateChange3="20000" GenerateOwnNetId="true" InitializeOwnNetId="true" PortPhys="51" MaxSlotCount="256" MaxSlotGroupCount="1" SlotPdoIncrement="1" SlotIndexIncrement="16" Type="EL6631 PROFINET IO Controller" Desc="EL6631" PortABoxInfo="#x0100000b">
+						<EtherCAT SlaveType="5" AdsServerAddress="c0a8074b02010000" FixedAdsServerNetId="true" PdiType="#x0c08" ExecIo="true" MboxDataLinkLayer="true" StateMBoxPolling="true" CycleMBoxPollingTime="0" CoeType="47" FoeType="1" VendorId="#x00000002" ProductCode="#x19e73052" RevisionNo="#x00120000" InfoDataAddr="true" InfoDataNetId="true" OwnAddrExtern="true" TimeoutStateChange1="10000" TimeoutStateChange3="20000" GenerateOwnNetId="true" InitializeOwnNetId="true" PortPhys="51" MaxSlotCount="256" MaxSlotGroupCount="1" SlotPdoIncrement="1" SlotIndexIncrement="16" Type="EL6631 PROFINET IO Controller" Desc="EL6631" PortABoxInfo="#x0100000b">
 							<SyncMan>001000042600010001000000400000040004001026010000</SyncMan>
 							<SyncMan>001400042200010002000000400000040004001422010000</SyncMan>
 							<SyncMan>00180b006400010003000000000000000000001864010000</SyncMan>
@@ -2696,9 +2696,9 @@ Bit1: Value bigger/equal Limit2]]></Comment>
 				</Box>
 				<EtherCAT/>
 			</Device>
-			<Device Id="1" DevType="119" AmsPort="28673" AmsNetId="172.18.233.21.2.1" RemoteName="Device 1 (EL6631)">
+			<Device Id="1" DevType="119" AmsPort="28673" AmsNetId="192.168.7.75.2.1" RemoteName="Device 1 (EL6631)">
 				<Name>Device 1 (EL6631)</Name>
-				<DevData>000000000c00000000000000a08601005465726d2031322028454c3636333129000000000000000000000000000000000000000000000000000000000000000000000000000001001507a8c000ffffff00010599cd4f040000000000000000000000000000000000000000000000000000000000000000000000000000000000</DevData>
+				<DevData>000000000c00000000000000a08601005465726d2031322028454c36363331290000000000000000000000000000000000000000000000000000000000000000000000000000010093c7fea90000ffff000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000</DevData>
 				<Image Id="3" AddrType="4" ImageType="3" SizeIn="11" SizeOut="56">
 					<Name>Image</Name>
 				</Image>
